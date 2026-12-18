@@ -25,8 +25,12 @@
   --card-shadow: 0 8px 32px rgba(31, 38, 135, 0.06);
 }
 
+/*
+ * Dark palette. It applies when the device prefers dark (unless the teacher chose light with the toggle),
+ * or when the teacher chose dark. The toggle sets data-theme="light" | "dark" on <html>.
+ */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --brand: #81c784;
     --brand-2: #4caf50;
     --brand-deep: #0b2603;
@@ -42,6 +46,27 @@
     --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --brand: #81c784;
+  --brand-2: #4caf50;
+  --brand-deep: #0b2603;
+  --brand-tint: rgba(129, 199, 132, 0.14);
+  --on-brand: #0b2603;
+  --ink: #eef2ec;
+  --text: #dce3da;
+  --muted: #9aaa9b;
+  --surface: #141a15;
+  --card: rgba(30, 38, 31, 0.85);
+  --card-border: rgba(255, 255, 255, 0.06);
+  --line: #2a332b;
+  --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 @theme inline {

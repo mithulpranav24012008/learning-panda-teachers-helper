@@ -65,6 +65,7 @@ If the data repo is elsewhere, set `DATA_REPO_PATH`. Without embeddings the app 
 - **Syllabus:** every Class 10 and 12 chapter; each opens the workspace set to that chapter.
 - **History:** every kit is saved on this computer; search, reopen or delete it.
 - **About:** how it works, measured results and its limits.
+- **Light / dark mode:** the sun/moon button in the header switches theme; the choice is remembered in this browser (by default the device setting is followed).
 
 ## Evaluation
 

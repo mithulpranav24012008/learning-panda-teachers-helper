@@ -19,7 +19,7 @@ flowchart LR
     VEC[(Vectors<br/>multilingual-e5-small, 384 dims)]
     APP[(app.db<br/>teachers, saved kits)]
   end
-  GEMINI[[Google Gemini API<br/>3.5 Flash-Lite, 3.1 Flash-Lite fallback]]
+  GEMINI[[Google Gemini API<br/>3.1 Flash-Lite, 3.5 Flash-Lite fallback]]
   UI <--> API --> AGENT --> SEARCH
   SEARCH --> FTS & VEC
   AGENT <--> GEMINI

@@ -11,9 +11,18 @@ export const metadata: Metadata = {
   description: "Teaching kits for CBSE Class 10 and 12 topics in English and Hindi, grounded in the NCERT textbooks.",
 };
 
+/**
+ * Applies the teacher's saved light/dark choice before the first paint, so the page never flashes the
+ * wrong theme. With no saved choice, the device setting (prefers-color-scheme) decides.
+ */
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("ptc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${inter.variable} ${devanagari.variable} h-full antialiased`}>
+    <html lang="en" className={`${jakarta.variable} ${inter.variable} ${devanagari.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

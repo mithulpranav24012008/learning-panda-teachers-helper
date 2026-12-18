@@ -8,7 +8,9 @@ Each entry notes the evaluation metric it moved, once the eval harness exists (D
 - Eval cache key now includes the search code, so search changes re-run the agent eval.
 - The fallback-model notice is no longer a warning (it is a normal path; the kit footer names the model).
 - Accessibility: in-text links are always underlined. Phones: the header no longer sticks to the top (it took 40% of the screen).
+- Light / dark mode toggle in every header (and on sign-in). It follows the device setting until a teacher chooses, then remembers the choice in the browser; an inline script in `<head>` applies it before the first paint, so there is no flash of the wrong theme.
 - Screenshots (`docs/screenshots/`, `scripts/screenshots.ts`), architecture doc, demo-video script (`DEMO.md`), final README.
+- Models swapped: `gemini-3.5-flash-lite` returned HTTP 503 (overloaded) on nearly every call today, so every kit paid for a failed attempt before the fallback answered. `gemini-3.1-flash-lite` (which wrote most of today's kits as the fallback, all passing) is now the main model, with 3.5 as the fallback.
 
 | Retrieval recall@5 | Class filter | Open |
 |---|---|---|

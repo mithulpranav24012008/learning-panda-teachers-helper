@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { ThemeToggle } from "./theme-toggle";
 
 const LINKS = [
   { href: "/", label: "Workspace", hi: "कार्यक्षेत्र" },
@@ -42,6 +43,9 @@ export function SiteNav({ teacher, hindi = false }: { teacher?: string | null; h
           </button>
         </span>
       )}
+      <span className="ml-1">
+        <ThemeToggle hindi={hindi} />
+      </span>
     </nav>
   );
 }

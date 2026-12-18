@@ -11,14 +11,14 @@ export function gemini(): GoogleGenAI {
 
 export const models = {
   get generate() {
-    return process.env.GEMINI_MODEL_GENERATE || "gemini-3.5-flash-lite";
+    return process.env.GEMINI_MODEL_GENERATE || "gemini-3.1-flash-lite";
   },
   get fast() {
-    return process.env.GEMINI_MODEL_FAST || "gemini-3.5-flash-lite";
+    return process.env.GEMINI_MODEL_FAST || "gemini-3.1-flash-lite";
   },
   /** A different model to try when the main one is overloaded (HTTP 503) or slow. */
   get fallback() {
-    return process.env.GEMINI_MODEL_FALLBACK || "gemini-3.1-flash-lite";
+    return process.env.GEMINI_MODEL_FALLBACK || "gemini-3.5-flash-lite";
   },
 };
 
