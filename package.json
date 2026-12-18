@@ -13,9 +13,12 @@
     "ingest": "npm run ingest:load && npm run ingest:fts && npm run ingest:verify",
     "eval:gold": "tsx scripts/eval/build-gold.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "ingest:embed": "tsx --env-file-if-exists=.env.local scripts/ingest/embed.ts",
+    "eval:retrieval": "tsx --env-file-if-exists=.env.local scripts/eval/retrieval.ts"
   },
   "dependencies": {
+    "@google/genai": "3.11.1",
     "better-sqlite3": "13.2.0",
     "next": "16.5.3",
     "react": "19.3.1",

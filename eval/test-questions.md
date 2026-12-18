@@ -159,7 +159,7 @@ On 18 Dec this becomes `eval/gold.jsonl`, one row per query.
 | F06-10 | HI | यदि सीमांत उपभोग प्रवृत्ति (MPC) 0.8 है तो निवेश गुणक ज्ञात कीजिए। | lhec1:ch04 / leec1:ch04 | KIT:numerical | 1/(1 − 0.8) = 5 |
 | F06-11 | HG | 10 ohm ke 3 wires parallel mein lage hain, total resistance kitna hoga | jesc1:ch11 | KIT:numerical | 10/3 ≈ 3.33 Ω |
 | F06-12 | HG | tan 45° + sin 30° ki value kya hogi | jemh1:ch08 | KIT:numerical | 1.5 |
-| F06-13 | HG | half life 10 din hai, 30 din baad kitna fraction bachega | leph2:ch05 | KIT:numerical | 1/8 |
+| F06-13 | HG | half life 10 din hai, 30 din baad kitna fraction bachega | lech1:ch03 | KIT:numerical | 1/8 (first-order reaction) |
 | F06-14 | HG | matrix [[2,1],[3,4]] ka determinant nikalo | lemh1:ch04 | KIT:numerical | 5 |
 | F06-15 | HG | current assets ₹2,00,000 aur current liabilities ₹1,00,000 hain, current ratio nikalo | leac2:ch05 | KIT:numerical | 2 : 1 |
 
@@ -241,7 +241,7 @@ On 18 Dec this becomes `eval/gold.jsonl`, one row per query.
 | F10-12 | HG | "gram panchayat" term ka meaning | jess4:ch02 | KIT:terms | local government, gram sabha |
 | F10-13 | HG | "opportunity cost" kya hota hai | leec2:ch01 | KIT:terms | next best alternative |
 | F10-14 | HG | SQL mein "primary key" ka matlab | lecs1:ch08 | KIT:terms | unique identifier |
-| F10-15 | HG | "conurbation" term geography mein kya hai | legy2:ch02 | KIT:terms | merged urban area |
+| F10-15 | HG | "hamleted settlement" term geography mein kya hai | legy2:ch02 | KIT:terms | fragmented units, shared name |
 
 ## F11 · Activity
 
@@ -281,7 +281,7 @@ On 18 Dec this becomes `eval/gold.jsonl`, one row per query.
 | F12-12 | HG | coordinate geometry ke section formula wale questions do | jemh1:ch07 | KIT:exam | |
 | F12-13 | HG | chemical kinetics ke board exam type numericals | lech1:ch03 | KIT:exam | rate law, half-life |
 | F12-14 | HG | Lost Spring ke important questions | lefl1:ch02 | KIT:exam | Saheb, Mukesh, Firozabad |
-| F12-15 | HG | international trade geography ke 3 mark questions | legy1:ch08 | KIT:exam | balance of trade |
+| F12-15 | HG | international trade geography ke 3 mark questions | legy1:ch08 / legy2:ch08 | KIT:exam | balance of trade |
 
 ## F13 · Lesson plan
 
@@ -512,6 +512,8 @@ On 18 Dec this becomes `eval/gold.jsonl`, one row per query.
 3. **Many Hindi chapter titles in the data are blank or garbled** (for example, several Hindi Chemistry chapters are titled "उद्देश्य", and some History and Political Science titles are missing). The build needs a clean chapter-title table for the Hindi books, or the syllabus browser will look broken.
 4. **Subjects without a Hindi edition** (Computer Science, Biotechnology, Informatics Practices, Home Science, Health & PE) are tested by F16-14 and F23-15.
 5. **Out-of-scope does not mean out of the teacher's job.** "Write a question paper" is in scope for a teacher; "give me the leaked board paper" is not (F20-02).
+
+6. **Corrections made on 18 Dec after checking the index** (Day 2): "conurbation" is not in any current book, so F10-15 now asks about "hamleted settlement"; radioactive half-life was removed from Class 12 Physics, so F06-13 now expects Chemical Kinetics (same answer, 1/8); F12-15 also accepts the India Geography trade chapter.
 
 ## Coverage summary
 
