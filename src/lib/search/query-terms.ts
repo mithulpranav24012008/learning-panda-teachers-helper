@@ -56,8 +56,10 @@ export function ftsMatch(text: string): string | null {
   if (terms.length === 0) return null;
   return terms
     .map((t) => {
-      const q = `"${t.replace(/"/g, '""')}"`;
-      return /^[a-z]{5,}$/.test(t) ? `${q}*` : q;
+      const quote = (w: string) => `"${w.replace(/"/g, '""')}"`;
+      const q = /^[a-z]{5,}$/.test(t) ? `${quote(t)}*` : quote(t);
+      // "ohms" should also find "Ohm's" (indexed as "ohm" + "s"), "laws" → "law".
+      return /^[a-z]{3,4}s$/.test(t) && !/ss$/.test(t) ? `${q} OR ${quote(t.slice(0, -1))}` : q;
     })
     .join(" OR ");
 }

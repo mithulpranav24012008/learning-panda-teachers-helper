@@ -23,6 +23,7 @@ describe("queryTerms", () => {
 describe("ftsMatch", () => {
   it("quotes and ORs terms, with prefix match for longer English words", () => {
     expect(ftsMatch("electricity and magnetism")).toBe('"electricity"* OR "magnetism"*');
+    expect(ftsMatch("ohms law")).toBe('"ohms" OR "ohm" OR "law"');
     expect(ftsMatch("जैव प्रक्रम")).toBe('"जैव" OR "प्रक्रम"');
   });
 

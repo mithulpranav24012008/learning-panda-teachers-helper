@@ -1,0 +1,134 @@
+import fs from "node:fs";
+import path from "node:path";
+import { ThinkingLevel } from "@google/genai";
+import { errorStatus, gemini, models, withRetry } from "../lib/gemini/client";
+import type { SearchHit } from "../lib/search/types";
+import { kitJsonSchema, kitSchemaFor, type Kit, type SectionName } from "./schema";
+import { sourceBlocks } from "./retrieve";
+import type { FollowUp, Intent } from "./types";
+
+/** Which kit sections each kind of request gets. A plain topic gets the full kit. */
+export const SECTIONS_BY_INTENT: Record<Intent, SectionName[]> = {
+  explain: ["simple_explanation", "detailed_explanation", "examples", "stories", "mnemonics", "terms", "misconceptions", "activity", "exam"],
+  definition: ["simple_explanation", "terms", "examples", "misconceptions"],
+  compare: ["simple_explanation", "detailed_explanation", "terms", "misconceptions"],
+  process: ["simple_explanation", "detailed_explanation", "mnemonics"],
+  numerical: ["simple_explanation", "numerical", "misconceptions"],
+  example: ["simple_explanation", "examples"],
+  story: ["simple_explanation", "stories"],
+  mnemonic: ["simple_explanation", "mnemonics", "terms"],
+  activity: ["simple_explanation", "activity"],
+  exam: ["simple_explanation", "exam"],
+  lesson_plan: ["simple_explanation", "lesson_plan", "activity"],
+  summary: ["simple_explanation", "summary", "terms"],
+  diagram: ["simple_explanation", "diagram"],
+  links: ["simple_explanation", "links"],
+};
+
+const FOLLOWUP_INSTRUCTIONS: Record<Exclude<FollowUp, null>, string> = {
+  simpler: "Rewrite the material at a simpler level for students who are finding it hard: shorter sentences, more everyday words, one idea at a time.",
+  another: "Give new, different items from the earlier kit (different examples, stories or mnemonics); do not repeat earlier ones.",
+  language: "Give the same material in the requested language.",
+  shorter: "Make it much shorter: keep only the most important points, as brief bullet-style items.",
+  add: "Add what the teacher asks for to the earlier material.",
+};
+
+let systemPrompt: string | null = null;
+function kitSystemPrompt(): string {
+  systemPrompt ??= fs.readFileSync(path.join(process.cwd(), "prompts", "system", "kit.md"), "utf8");
+  return systemPrompt;
+}
+
+export interface GenerateInput {
+  query: string;
+  intent: Intent;
+  language: "en" | "hi";
+  classLevel: number | null;
+  /** The teacher wants material for a class other than the book's. */
+  requestedClass: number | null;
+  followUp: FollowUp;
+  previousTopic?: string;
+  sources: SearchHit[];
+  /** Feedback from a failed verification, for the one retry. */
+  feedback?: string[];
+}
+
+export function buildUserMessage(input: GenerateInput, sections: SectionName[]): string {
+  const lines = [`TEACHER REQUEST: ${input.query}`, `OUTPUT LANGUAGE: ${input.language === "hi" ? "hi (Hindi, Devanagari)" : "en (English)"}`];
+  if (input.classLevel) lines.push(`CLASS LEVEL OF THE BOOK: Class ${input.classLevel}`);
+  if (input.requestedClass && input.requestedClass !== input.classLevel) {
+    lines.push(
+      `THE TEACHER WANTS THIS FOR CLASS ${input.requestedClass}. The book material is Class ${input.classLevel ?? "10/12"}. ` +
+        `Write a grade_note saying so, and pitch the explanation for Class ${input.requestedClass} while keeping every fact correct.`,
+    );
+  }
+  if (input.followUp) {
+    lines.push(`FOLLOW-UP to an earlier kit${input.previousTopic ? ` on "${input.previousTopic}"` : ""}: ${FOLLOWUP_INSTRUCTIONS[input.followUp]}`);
+  }
+  lines.push(`SECTIONS TO FILL: ${sections.join(", ")}`);
+  if (input.feedback?.length) {
+    lines.push(
+      "A CHECK OF YOUR LAST ANSWER FOUND THESE PROBLEMS. Fix them: remove or correct anything not supported by the SOURCES, and cite correct source ids.",
+      ...input.feedback.map((f) => `- ${f}`),
+    );
+  }
+  lines.push("", "SOURCES:", sourceBlocks(input.sources));
+  return lines.join("\n");
+}
+
+export interface Generated {
+  kit: Kit;
+  model: string;
+  fellBack: boolean;
+}
+
+const PRIMARY_TIMEOUT_MS = Number(process.env.GEN_TIMEOUT_MS ?? 30_000);
+const FALLBACK_TIMEOUT_MS = 60_000;
+
+async function callModel(model: string, userMessage: string, sections: SectionName[], timeoutMs: number) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await withRetry(
+      () =>
+        gemini().models.generateContent({
+          model,
+          contents: userMessage,
+          config: {
+            systemInstruction: kitSystemPrompt(),
+            responseMimeType: "application/json",
+            responseJsonSchema: kitJsonSchema(sections),
+            temperature: 0.4,
+            abortSignal: controller.signal,
+            ...(model.includes("lite") ? {} : { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }),
+          },
+        }),
+      { retries: 1, baseDelayMs: 1500 },
+    );
+    return res.text ?? "";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function parseKit(text: string, sections: SectionName[], language: "en" | "hi"): Kit {
+  const json = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
+  json.language = language; // the request decides the language, not the model
+  return kitSchemaFor(sections).parse(json) as unknown as Kit;
+}
+
+/** Generate one kit: the main model first, then the fast model if it is slow, overloaded or returns bad JSON. */
+export async function generateKit(input: GenerateInput): Promise<Generated> {
+  const sections = SECTIONS_BY_INTENT[input.intent];
+  const message = buildUserMessage(input, sections);
+  try {
+    const text = await callModel(models.generate, message, sections, PRIMARY_TIMEOUT_MS);
+    return { kit: parseKit(text, sections, input.language), model: models.generate, fellBack: false };
+  } catch (err) {
+    const status = errorStatus(err);
+    const reason = (err as Error)?.name === "AbortError" ? "timeout" : status ? `HTTP ${status}` : (err as Error)?.message?.slice(0, 80);
+    console.warn(`[generate] ${models.generate} failed (${reason}); falling back to ${models.fast}`);
+    const text = await callModel(models.fast, message, sections, FALLBACK_TIMEOUT_MS);
+    return { kit: parseKit(text, sections, input.language), model: models.fast, fellBack: true };
+  }
+}

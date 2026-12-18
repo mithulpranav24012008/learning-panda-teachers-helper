@@ -11,7 +11,7 @@ export function gemini(): GoogleGenAI {
 
 export const models = {
   get generate() {
-    return process.env.GEMINI_MODEL_GENERATE || "gemini-3.8-flash";
+    return process.env.GEMINI_MODEL_GENERATE || "gemini-3.5-flash-lite";
   },
   get fast() {
     return process.env.GEMINI_MODEL_FAST || "gemini-3.5-flash-lite";

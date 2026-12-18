@@ -15,7 +15,7 @@ import { CHUNKS_FILE, INDEX_DIR } from "./paths";
 const PARTIAL = path.join(INDEX_DIR, "embeddings.partial.jsonl");
 export const VECTORS_FILE = path.join(INDEX_DIR, "vectors.bin");
 export const VECTOR_IDS_FILE = path.join(INDEX_DIR, "vector-ids.json");
-const BATCH = Number(process.env.EMBED_BATCH ?? 50);
+const BATCH = Number(process.env.EMBED_BATCH ?? 20);
 const MAX_CHARS = 3000;
 
 /** The text we embed for a chunk: where it is in the book, then its own text (without overlap). */
@@ -57,18 +57,38 @@ async function main() {
   const out = fs.createWriteStream(PARTIAL, { flags: "a" });
   const t0 = Date.now();
   let n = 0;
+  // A queue of batches. A batch that keeps hitting the per-minute token limit is split in half
+  // (a batch of long Hindi chunks can be bigger than one minute's allowance on its own).
+  const queue: Chunk[][] = [];
+  for (let i = 0; i < todo.length; i += BATCH) queue.push(todo.slice(i, i + BATCH));
+  let batches = 0;
   try {
-    for (let i = 0; i < todo.length; i += BATCH) {
-      const batch = todo.slice(i, i + BATCH);
-      const res = await withRetry(
-        () =>
-          gemini().models.embedContent({
-            model: models.embed,
-            contents: batch.map(embedText),
-            config: { taskType: "RETRIEVAL_DOCUMENT", outputDimensionality: EMBED_DIMS },
-          }),
-        { retries: 10, onRetry: (a, d, s, e) => console.log(`  retry ${a} after ${Math.round(d / 1000)}s (HTTP ${s}${quotaName(e) ? `, ${quotaName(e)}` : ""})`) },
-      );
+    while (queue.length) {
+      const batch = queue.shift()!;
+      let res;
+      try {
+        res = await withRetry(
+          () =>
+            gemini().models.embedContent({
+              model: models.embed,
+              contents: batch.map(embedText),
+              config: { taskType: "RETRIEVAL_DOCUMENT", outputDimensionality: EMBED_DIMS },
+            }),
+          { retries: 4, onRetry: (a, d, s, e) => console.log(`  retry ${a} after ${Math.round(d / 1000)}s (HTTP ${s}${quotaName(e) ? `, ${quotaName(e)}` : ""})`) },
+        );
+      } catch (err) {
+        if (err instanceof QuotaExhaustedError) throw err;
+        if (batch.length > 1) {
+          const half = Math.ceil(batch.length / 2);
+          console.log(`  batch of ${batch.length} keeps failing; splitting into ${half} + ${batch.length - half}`);
+          queue.unshift(batch.slice(0, half), batch.slice(half));
+        } else {
+          console.log(`  ${batch[0].id} keeps failing; waiting 2 minutes and retrying later`);
+          queue.push(batch);
+          await new Promise((r) => setTimeout(r, 120_000));
+        }
+        continue;
+      }
       const embs = res.embeddings ?? [];
       if (embs.length !== batch.length) throw new Error(`Expected ${batch.length} embeddings, got ${embs.length}`);
       batch.forEach((c, k) => {
@@ -77,7 +97,7 @@ async function main() {
         out.write(JSON.stringify({ id: c.id, v }) + "\n");
       });
       n += batch.length;
-      if ((i / BATCH) % 10 === 0 || n === todo.length) {
+      if (++batches % 10 === 0 || queue.length === 0) {
         const rate = n / ((Date.now() - t0) / 60000);
         const eta = rate > 0 ? Math.round((todo.length - n) / rate) : 0;
         console.log(`  ${done.size}/${chunks.length} (${rate.toFixed(0)}/min, ~${eta} min left)`);

@@ -45,3 +45,6 @@ next-env.d.ts
 
 # generated data and indexes (rebuilt with `npm run ingest`)
 /data/
+
+# local agent runs
+/eval/runs/

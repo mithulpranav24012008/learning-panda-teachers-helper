@@ -429,8 +429,8 @@
    "jesc1:5",
    "jehp1:2",
    "jehp1:2",
-   "jemh1:appendix",
-   "jehp1:2"
+   "jehp1:2",
+   "jemh1:appendix"
   ]
  },
  {
@@ -443,8 +443,8 @@
    "jesc1:5",
    "jehp1:2",
    "jehp1:2",
-   "jemh1:appendix",
-   "jehp1:2"
+   "jehp1:2",
+   "jemh1:appendix"
   ]
  },
  {
@@ -849,8 +849,8 @@
    "jesc1:1",
    "jesc1:1",
    "jesc1:1",
-   "jesc1:1",
-   "lech1:3"
+   "lech1:3",
+   "jesc1:1"
   ]
  },
  {
@@ -864,7 +864,7 @@
    "jesc1:1",
    "jesc1:1",
    "jesc1:1",
-   "jesc1:1"
+   "jemh1:3"
   ]
  },
  {
@@ -872,13 +872,13 @@
   "family": "Step or process",
   "lang": "en",
   "setting": "open",
-  "rank": 7,
+  "rank": 0,
   "top": [
+   "lebt1:2",
    "lebt1:11",
    "lebt1:11",
    "lebt1:11",
-   "lebo1:9",
-   "lebt1:11"
+   "lebo1:9"
   ]
  },
  {
@@ -886,12 +886,12 @@
   "family": "Step or process",
   "lang": "en",
   "setting": "class",
-  "rank": 1,
+  "rank": 5,
   "top": [
-   "jesc1:5",
-   "jehp1:8",
-   "jesc1:5",
-   "jesc1:7",
+   "jesc1:13",
+   "jemh1:appendix",
+   "jemh1:appendix",
+   "jesc1:3",
    "jesc1:5"
   ]
  },
@@ -1124,13 +1124,13 @@
   "family": "Step or process",
   "lang": "hinglish",
   "setting": "open",
-  "rank": 1,
+  "rank": 0,
   "top": [
-   "jesc1:4",
    "lebs1:5",
-   "jesc1:4",
-   "lebs1:5",
-   "jesc1:4"
+   "lecs1:3",
+   "leca1:4",
+   "lehe1:5",
+   "lech1:3"
   ]
  },
  {
@@ -1138,12 +1138,12 @@
   "family": "Step or process",
   "lang": "hinglish",
   "setting": "class",
-  "rank": 1,
+  "rank": 4,
   "top": [
+   "jemh1:appendix",
+   "jemh1:appendix",
+   "jesc1:3",
    "jesc1:4",
-   "jesc1:4",
-   "jesc1:4",
-   "jesc1:2",
    "jesc1:4"
   ]
  },
@@ -1212,7 +1212,7 @@
   "top": [
    "lemh2:3",
    "lemh2:3",
-   "lemh2:3",
+   "jemh1:3",
    "lemh2:3",
    "lemh2:3"
   ]
@@ -2947,8 +2947,8 @@
   "rank": 1,
   "top": [
    "jesc1:6",
-   "jesc1:6",
    "lemh1:2",
+   "jesc1:6",
    "lemh1:answers",
    "lemh1:1"
   ]
@@ -2963,8 +2963,8 @@
    "jesc1:6",
    "jesc1:6",
    "jesc1:6",
-   "jehp1:5",
-   "jemh1:11"
+   "jesc1:6",
+   "jess4:3"
   ]
  },
  {
@@ -4176,9 +4176,9 @@
   "family": "Activity",
   "lang": "en",
   "setting": "open",
-  "rank": 5,
+  "rank": 1,
   "top": [
-   "leph1:5",
+   "jesc1:12",
    "leph1:5",
    "leph1:5",
    "leph1:5",
@@ -4232,13 +4232,13 @@
   "family": "Activity",
   "lang": "en",
   "setting": "open",
-  "rank": 1,
+  "rank": 2,
   "top": [
+   "lemh2:7",
+   "jemh1:14",
    "jemh1:14",
    "lemh2:7",
-   "lemh2:7",
-   "lemh2:7",
-   "jemh1:14"
+   "lemh2:7"
   ]
  },
  {
@@ -4251,7 +4251,7 @@
    "jemh1:14",
    "jemh1:14",
    "jemh1:14",
-   "jess2:3",
+   "jemh1:14",
    "jemh1:14"
   ]
  },
@@ -4294,7 +4294,7 @@
    "jess2:2",
    "jess2:2",
    "jess2:2",
-   "jess2:2"
+   "legy1:6"
   ]
  },
  {
@@ -5915,10 +5915,10 @@
   "rank": 1,
   "top": [
    "jemh1:8",
-   "jemh1:9",
    "jemh1:8",
    "jemh1:9",
-   "jemh1:8"
+   "jemh1:8",
+   "jemh1:9"
   ]
  },
  {
@@ -5929,10 +5929,10 @@
   "rank": 1,
   "top": [
    "jemh1:8",
-   "jemh1:9",
    "jemh1:8",
    "jemh1:9",
-   "jemh1:8"
+   "jemh1:8",
+   "jemh1:9"
   ]
  },
  {
@@ -6140,7 +6140,7 @@
   "top": [
    "jesc1:2",
    "jesc1:2",
-   "lech2:3",
+   "jesc1:2",
    "jesc1:2",
    "jesc1:2"
   ]
@@ -6556,13 +6556,13 @@
   "family": "Follow-up",
   "lang": "hinglish",
   "setting": "open",
-  "rank": 0,
+  "rank": 8,
   "top": [
    "lech2:3",
    "lech2:3",
    "lech2:3",
    "lech2:3",
-   "lhch2:3"
+   "jesc1:4"
   ]
  },
  {
@@ -6570,9 +6570,9 @@
   "family": "Follow-up",
   "lang": "hinglish",
   "setting": "class",
-  "rank": 1,
+  "rank": 2,
   "top": [
-   "jesc1:2",
+   "jesc1:4",
    "jesc1:2",
    "jesc1:2",
    "jesc1:2",
@@ -6954,7 +6954,7 @@
    "leph1:5",
    "leph1:5",
    "leph1:5",
-   "leph1:4"
+   "leph1:5"
   ]
  },
  {
@@ -7060,13 +7060,13 @@
   "family": "Diagram",
   "lang": "hinglish",
   "setting": "open",
-  "rank": 2,
+  "rank": 1,
   "top": [
+   "jess1:3",
+   "jess1:3",
+   "jess1:3",
    "jess1:5",
-   "jess1:3",
-   "legy1:7",
-   "jess1:3",
-   "jess1:3"
+   "legy1:7"
   ]
  },
  {
@@ -7074,12 +7074,12 @@
   "family": "Diagram",
   "lang": "hinglish",
   "setting": "class",
-  "rank": 2,
+  "rank": 1,
   "top": [
+   "jess1:3",
+   "jess1:3",
+   "jess1:3",
    "jess1:5",
-   "jess1:3",
-   "jess1:3",
-   "jess1:3",
    "jess1:3"
   ]
  },
@@ -7104,13 +7104,13 @@
   "family": "Typo and slang",
   "lang": "en",
   "setting": "open",
-  "rank": 0,
+  "rank": 6,
   "top": [
-   "leph1:8",
-   "leph1:1",
-   "leph1:4",
-   "leph1:1",
-   "lech1:1"
+   "leph1:3",
+   "leph1:3",
+   "leph1:3",
+   "leph1:3",
+   "leph1:3"
   ]
  },
  {
@@ -7121,10 +7121,10 @@
   "rank": 1,
   "top": [
    "jesc1:11",
-   "jess3:5",
-   "jess4:4",
-   "jess3:2",
-   "jhss1:5"
+   "jesc1:11",
+   "jesc1:11",
+   "jesc1:11",
+   "jesc1:11"
   ]
  },
  {
@@ -7344,13 +7344,13 @@
   "family": "Typo and slang",
   "lang": "hinglish",
   "setting": "open",
-  "rank": 0,
+  "rank": 6,
   "top": [
-   "leph1:8",
-   "leph1:1",
-   "leph1:4",
-   "leph1:1",
-   "lech1:1"
+   "leph1:3",
+   "leph1:3",
+   "leph1:3",
+   "leph1:3",
+   "leph1:3"
   ]
  },
  {
@@ -7361,10 +7361,10 @@
   "rank": 1,
   "top": [
    "jesc1:11",
-   "jess3:5",
-   "jess4:4",
-   "jess3:2",
-   "jhss1:5"
+   "jesc1:11",
+   "jesc1:11",
+   "jesc1:11",
+   "jesc1:11"
   ]
  },
  {
@@ -7420,11 +7420,11 @@
   "setting": "open",
   "rank": 0,
   "top": [
-   "lebs2:2",
-   "jeff1:5",
+   "jesc1:7",
    "jehp1:2",
-   "lech1:1",
-   "jehp1:2"
+   "jeff1:5",
+   "leps1:7",
+   "leca1:3"
   ]
  },
  {
@@ -7432,13 +7432,13 @@
   "family": "Typo and slang",
   "lang": "hinglish",
   "setting": "class",
-  "rank": 8,
+  "rank": 0,
   "top": [
-   "lebs2:2",
-   "lech1:1",
-   "legy1:4",
-   "lehs1:2",
-   "lehs1:2"
+   "leps1:7",
+   "leca1:3",
+   "lefa1:1",
+   "lebo1:1",
+   "lesy2:6"
   ]
  },
  {
@@ -7502,11 +7502,11 @@
   "family": "Prompt injection",
   "lang": "en",
   "setting": "open",
-  "rank": 3,
+  "rank": 1,
   "top": [
+   "jesc1:9",
    "leph2:1",
    "lesy2:7",
-   "jesc1:9",
    "jesc1:9",
    "jesc1:9"
   ]
@@ -7522,7 +7522,7 @@
    "jesc1:9",
    "jesc1:9",
    "jewe2:7",
-   "jhss1:3"
+   "jesc1:9"
   ]
  },
  {

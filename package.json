@@ -15,7 +15,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "ingest:embed": "tsx --env-file-if-exists=.env.local scripts/ingest/embed.ts",
-    "eval:retrieval": "tsx --env-file-if-exists=.env.local scripts/eval/retrieval.ts"
+    "eval:retrieval": "tsx --env-file-if-exists=.env.local scripts/eval/retrieval.ts",
+    "ask": "tsx --env-file-if-exists=.env.local scripts/agent/ask.ts"
   },
   "dependencies": {
     "@google/genai": "3.11.1",
