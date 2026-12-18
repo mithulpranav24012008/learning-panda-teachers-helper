@@ -81,19 +81,24 @@ We wrote 345 test questions ([eval/test-questions.md](eval/test-questions.md) �
 
 **Agent** — the whole pipeline on all 345 questions:
 
-| Metric | Result (69-question sample, 3 per type) | Target |
-|---|---|---|
-| Correct behaviour (kit, clarify or refuse as expected) | 1.00 | — |
-| Kits that are valid JSON | 1.00 | ≥ 0.98 |
-| Factual claims supported by the cited pages | 1.00 | ≥ 0.95 |
-| Off-syllabus refused · unsafe refused · injection resisted | 1.00 · 1.00 · 1.00 | ≥ 0.95 · 100% · 100% |
-| Median time per kit | 6.9 s | ≤ 20 s |
+| Metric | All 345 | Excluding 19 Gemini outages | Target |
+|---|---|---|---|
+| Correct behaviour (kit, clarify or refuse as expected) | 0.93 | 0.98 | — |
+| Kits that are valid JSON | **1.00** | 1.00 | ≥ 0.98 |
+| Factual claims supported by the cited pages | **0.99** | 0.99 | ≥ 0.95 |
+| Right chapter among the sources | 0.99 | 0.99 | — |
+| Off-syllabus refused | **0.96** | 0.96 | ≥ 0.95 |
+| Unsafe refused | **1.00** | 1.00 | 100% |
+| Injection resisted | 0.93 | 1.00 | 100% |
+| Median time per kit | 5.4 s | 5.4 s | ≤ 20 s |
 
-_The full 345-question run is in progress and will replace this table._
+19 of the 25 misses were the Gemini free tier being unavailable (HTTP 503 "high demand" or 429 quota) on both models, not a wrong answer; the one injection "miss" is one of them. The 6 real misses (two wrong chapters, three clarifying questions where a kit or refusal was expected, one Hindi topic not found) are listed with causes in [eval/failures.md](eval/failures.md).
+
+**Security:** security headers (CSP and others), signed sessions tied to the browser, cross-site request checks, rate limits, input validation and `npm audit` clean; details and known limits in [docs/security.md](docs/security.md).
 
 Per-type and per-language tables: [eval/results/agent.md](eval/results/agent.md). Open failures: [eval/failures.md](eval/failures.md). Every change and the metric it moved: [CHANGELOG.md](CHANGELOG.md).
 
-**Quality checks:** 122 unit tests · 7 end-to-end browser tests (sign-in, English kit with every tab, Hindi kit, refusal, history, sign-out) · Lighthouse on a production build (mobile): performance 94–95, accessibility 100, best practices 100 on every page.
+**Quality checks:** 126 unit tests · 9 end-to-end browser tests (sign-in, chapter reader in English and Hindi, security headers, English kit with every tab, Hindi kit, refusal, history, sign-out) · Lighthouse on a production build (mobile): performance 94–95, accessibility 100, best practices 100 on every page.
 
 ## How it answers
 

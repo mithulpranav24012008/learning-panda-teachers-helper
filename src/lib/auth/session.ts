@@ -55,18 +55,39 @@ export function decodeSession(value: string | undefined, key = authSecret(), now
   }
 }
 
+export const DEVICE_COOKIE = "ptc_device";
+
+/** A new random browser id for demo sign-in. */
+export function newDeviceId(): string {
+  return crypto.randomBytes(18).toString("base64url");
+}
+
+/** Only well-formed device ids are trusted (they are random, so this only rejects junk). */
+export function validDeviceId(v: string | undefined): v is string {
+  return Boolean(v && /^[A-Za-z0-9_-]{20,40}$/.test(v));
+}
+
 /**
- * Session for a demo teacher. Signing in again with the same name returns the same teacher,
- * so saved kits are still there (this is a local, single-school demo login, not real authentication).
+ * Session for a demo teacher. A teacher is a name in one browser (device id): signing in again in the
+ * same browser with the same name returns the same teacher and their saved kits, while the same name
+ * typed in another browser is a different teacher, so nobody can open someone else's history by name.
  */
-export function createTeacherSession(name: string): Session {
+export function createTeacherSession(name: string, device: string): Session {
   const clean = name.replace(/\s+/g, " ").trim().slice(0, 60) || "Demo Teacher";
   const db = appDb();
-  const existing = db.prepare("SELECT id FROM teachers WHERE name = ? ORDER BY created_at LIMIT 1").get(clean) as { id: string } | undefined;
+  const existing = db.prepare("SELECT id FROM teachers WHERE name = ? AND device = ? ORDER BY created_at LIMIT 1").get(clean, device) as { id: string } | undefined;
   const id = existing?.id ?? crypto.randomUUID();
-  if (!existing) db.prepare("INSERT INTO teachers (id, name) VALUES (?, ?)").run(id, clean);
+  if (!existing) db.prepare("INSERT INTO teachers (id, name, device) VALUES (?, ?, ?)").run(id, clean, device);
   return { id, name: clean, role: "teacher", exp: Date.now() + SESSION_DAYS * 86_400_000 };
 }
+
+export const deviceCookieOptions = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+  maxAge: 365 * 86_400,
+};
 
 export const cookieOptions = {
   httpOnly: true,

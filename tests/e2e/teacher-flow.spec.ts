@@ -32,6 +32,29 @@ test("a teacher signs in with the demo login", async () => {
   await expect(page.getByText(teacherName)).toBeVisible();
 });
 
+test("a syllabus chapter opens its book pages, in English and Hindi", async () => {
+  await page.goto("/syllabus");
+  await page.getByText("Science", { exact: true }).click();
+  await page.getByRole("link", { name: /11\s+Electricity/ }).click();
+  await expect(page).toHaveURL(/\/syllabus\/jesc1\/11$/);
+  await expect(page.getByRole("heading", { level: 1, name: /Electricity/ })).toBeVisible();
+  await expect(page.getByText(/^Pages? \d/).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Make a teaching kit for this chapter" })).toHaveAttribute("href", /chapter=jesc1(%3A|:)11/);
+  await page.getByRole("link", { name: "हिन्दी में पढ़ें" }).click();
+  await expect(page).toHaveURL(/\/syllabus\/jhsc1\/11$/);
+  await expect(page.getByRole("heading", { level: 1, name: /विद्युत/ })).toBeVisible();
+  await page.goto("/");
+});
+
+test("pages send security headers", async () => {
+  const res = await page.request.get("/sign-in");
+  const h = res.headers();
+  expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(h["x-frame-options"]).toBe("DENY");
+  expect(h["x-content-type-options"]).toBe("nosniff");
+  expect(h["x-powered-by"]).toBeUndefined();
+});
+
 test("an English kit for a picked chapter, with every tab and sources", async () => {
   await page.getByRole("radio", { name: "English" }).click();
   await page.getByLabel("Subject").selectOption("Science");

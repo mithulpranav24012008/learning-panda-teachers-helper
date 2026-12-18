@@ -14,6 +14,8 @@ const { deleteKit, getKit, listKits, saveKit } = await import("@/lib/history");
 const { rateLimit } = await import("@/lib/api/rate-limit");
 
 const key = Buffer.from("test-secret");
+const DEVICE = "device-aaaaaaaaaaaaaaaaaaaa";
+const OTHER_DEVICE = "device-bbbbbbbbbbbbbbbbbbbb";
 
 describe("sessions", () => {
   const s = { id: "t1", name: "Mrs. Sharma", role: "teacher" as const, exp: Date.now() + 60_000 };
@@ -37,25 +39,31 @@ describe("sessions", () => {
   });
 
   it("generates and keeps a secret when AUTH_SECRET is not set", () => {
-    const session = createTeacherSession("Secret Test");
+    const session = createTeacherSession("Secret Test", DEVICE);
     const cookie = encodeSession(session);
     expect(fs.existsSync(path.join(tmp, "auth-secret"))).toBe(true);
     expect(decodeSession(cookie)?.name).toBe("Secret Test");
   });
 
   it("reads the session from a request's Cookie header", () => {
-    const session = createTeacherSession("Header Test");
+    const session = createTeacherSession("Header Test", DEVICE);
     const req = new Request("http://localhost/api/history", { headers: { cookie: `a=1; ${SESSION_COOKIE}=${encodeURIComponent(encodeSession(session))}` } });
     expect(sessionFromRequest(req)?.id).toBe(session.id);
     expect(sessionFromRequest(new Request("http://localhost/"))).toBeNull();
   });
 
   it("returns the same teacher when signing in again with the same name", () => {
-    const a = createTeacherSession("  Mr.   Verma ");
-    const b = createTeacherSession("Mr. Verma");
+    const a = createTeacherSession("  Mr.   Verma ", DEVICE);
+    const b = createTeacherSession("Mr. Verma", DEVICE);
     expect(a.name).toBe("Mr. Verma");
     expect(b.id).toBe(a.id);
-    expect(createTeacherSession("").name).toBe("Demo Teacher");
+    expect(createTeacherSession("", DEVICE).name).toBe("Demo Teacher");
+  });
+
+  it("gives the same name in another browser a different teacher", () => {
+    const here = createTeacherSession("Mrs. Iyer", DEVICE);
+    const elsewhere = createTeacherSession("Mrs. Iyer", OTHER_DEVICE);
+    expect(elsewhere.id).not.toBe(here.id);
   });
 });
 
@@ -72,8 +80,8 @@ describe("history", () => {
   let owner: string;
   let other: string;
   beforeAll(() => {
-    owner = createTeacherSession("History Owner").id;
-    other = createTeacherSession("Someone Else").id;
+    owner = createTeacherSession("History Owner", DEVICE).id;
+    other = createTeacherSession("Someone Else", DEVICE).id;
   });
 
   it("saves and lists kits newest first, only for their owner", () => {
@@ -111,5 +119,33 @@ describe("rateLimit", () => {
     expect(blocked.retryAfterS).toBe(60);
     expect(rateLimit("k", 3, 60_000, t + 60_001).ok).toBe(true);
     expect(rateLimit("other-key", 3, 60_000, t + 10).ok).toBe(true);
+  });
+});
+
+const { crossSiteBlocked } = await import("@/lib/api/same-origin");
+const { validDeviceId, newDeviceId } = await import("@/lib/auth/session");
+
+describe("crossSiteBlocked", () => {
+  const req = (headers: Record<string, string>) => new Request("http://localhost:3000/api/query", { method: "POST", headers: { host: "localhost:3000", ...headers } });
+
+  it("allows same-origin requests and requests without browser headers", () => {
+    expect(crossSiteBlocked(req({ origin: "http://localhost:3000", "sec-fetch-site": "same-origin" }))).toBeNull();
+    expect(crossSiteBlocked(req({}))).toBeNull();
+  });
+
+  it("blocks requests from other sites", () => {
+    expect(crossSiteBlocked(req({ origin: "https://evil.example", "sec-fetch-site": "cross-site" }))?.status).toBe(403);
+    expect(crossSiteBlocked(req({ origin: "https://evil.example" }))?.status).toBe(403);
+    expect(crossSiteBlocked(req({ "sec-fetch-site": "same-site" }))?.status).toBe(403);
+    expect(crossSiteBlocked(req({ origin: "not a url" }))?.status).toBe(403);
+  });
+});
+
+describe("device ids", () => {
+  it("accepts generated ids and rejects junk", () => {
+    expect(validDeviceId(newDeviceId())).toBe(true);
+    expect(validDeviceId("short")).toBe(false);
+    expect(validDeviceId("a".repeat(30) + "<script>")).toBe(false);
+    expect(validDeviceId(undefined)).toBe(false);
   });
 });

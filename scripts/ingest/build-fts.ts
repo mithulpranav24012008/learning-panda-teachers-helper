@@ -14,7 +14,8 @@ import { FTS_TOKENIZER } from "../../src/lib/search/fts-schema";
 async function main() {
   if (!fs.existsSync(CHUNKS_FILE)) throw new Error("Run `npm run ingest:load` first.");
   fs.mkdirSync(INDEX_DIR, { recursive: true });
-  if (fs.existsSync(FTS_DB)) fs.rmSync(FTS_DB);
+  // Remove the old index and its write-ahead files (stop running servers first: they keep the old index open).
+  for (const f of [FTS_DB, `${FTS_DB}-wal`, `${FTS_DB}-shm`]) if (fs.existsSync(f)) fs.rmSync(f);
 
   const db = new Database(FTS_DB);
   db.pragma("journal_mode = WAL");
@@ -34,6 +35,7 @@ async function main() {
       page_end INTEGER,
       quality TEXT NOT NULL,
       pair_book_code TEXT,
+      overlap_chars INTEGER NOT NULL DEFAULT 0,
       text TEXT NOT NULL
     );
     CREATE INDEX chunks_filter ON chunks(class, subject, medium);
@@ -47,9 +49,9 @@ async function main() {
 
   const insert = db.prepare(`
     INSERT INTO chunks (id, book_code, class, subject, medium, part, chapter, chapter_title, section,
-                        page_start, page_end, quality, pair_book_code, text)
+                        page_start, page_end, quality, pair_book_code, overlap_chars, text)
     VALUES (@id, @book_code, @class, @subject, @medium, @part, @chapter, @chapter_title, @section,
-            @page_start, @page_end, @quality, @pair_book_code, @text)
+            @page_start, @page_end, @quality, @pair_book_code, @overlap_chars, @text)
   `);
   const batch = db.transaction((rows: Chunk[]) => {
     for (const r of rows) insert.run(r);

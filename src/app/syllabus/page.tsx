@@ -26,7 +26,7 @@ export default async function SyllabusPage({ searchParams }: { searchParams: Sea
     <PageShell
       teacher={teacher.name}
       title="Syllabus"
-      intro={`Every NCERT book for Class ${cls} in our library (English and Hindi medium): ${subjects.length} subjects, ${chapterCount} chapters. Pick a chapter to open the workspace on it.`}
+      intro={`Every NCERT book for Class ${cls} in our library (English and Hindi medium): ${subjects.length} subjects, ${chapterCount} chapters. Pick a chapter to read it and make a teaching kit for it.`}
     >
       <nav aria-label="Class" className="flex gap-2">
         {(["10", "12"] as const).map((c) => (
@@ -60,7 +60,7 @@ export default async function SyllabusPage({ searchParams }: { searchParams: Sea
                     {b.chapters.map((c) => (
                       <li key={c.chapter}>
                         <Link
-                          href={`/?class=${cls}&subject=${encodeURIComponent(s.name)}&chapter=${b.book_code}:${c.chapter}${b.medium === "hi" ? "&lang=hi" : ""}`}
+                          href={`/syllabus/${b.book_code}/${c.chapter}`}
                           className="flex gap-2 rounded-lg px-2 py-1 text-sm hover:bg-brand-tint"
                         >
                           <span className="w-6 shrink-0 text-right text-muted">{c.chapter}</span>

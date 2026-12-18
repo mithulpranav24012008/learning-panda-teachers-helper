@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { sessionFromRequest } from "@/lib/auth/session";
+import { crossSiteBlocked } from "@/lib/api/same-origin";
 import { deleteKit, getKit } from "@/lib/history";
 
 /** GET /api/history/:id — one saved kit (only the owner's). */
@@ -15,6 +16,8 @@ export async function GET(request: Request, ctx: { params: Promise<{ id: string 
 /** DELETE /api/history/:id — remove a saved kit. */
 export async function DELETE(request: Request, ctx: { params: Promise<{ id: string }> }) {
   await connection();
+  const blocked = crossSiteBlocked(request);
+  if (blocked) return blocked;
   const s = sessionFromRequest(request);
   if (!s) return Response.json({ error: "unauthorized", message: "Please sign in." }, { status: 401 });
   const { id } = await ctx.params;

@@ -1,26 +1,3195 @@
 [
  {
+  "id": "F01-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4801,
+  "warnings": []
+ },
+ {
+  "id": "F01-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4903,
+  "warnings": []
+ },
+ {
+  "id": "F01-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4142,
+  "warnings": []
+ },
+ {
+  "id": "F01-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.875,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5875,
+  "warnings": [
+   "unsupported_claims"
+  ]
+ },
+ {
+  "id": "F01-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 6422,
+  "warnings": []
+ },
+ {
+  "id": "F01-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5480,
+  "warnings": []
+ },
+ {
+  "id": "F01-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4225,
+  "warnings": []
+ },
+ {
+  "id": "F01-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 9661,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F01-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4883,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F01-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5766,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F01-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 23439,
+  "warnings": []
+ },
+ {
+  "id": "F01-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4499,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F01-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.9166666666666666,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 6716,
+  "warnings": [
+   "bad_source_ids",
+   "unsupported_claims"
+  ]
+ },
+ {
+  "id": "F01-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5494,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F01-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4402,
+  "warnings": []
+ },
+ {
+  "id": "F02-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7457,
+  "warnings": []
+ },
+ {
+  "id": "F02-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 11,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 6252,
+  "warnings": []
+ },
+ {
+  "id": "F02-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7852,
+  "warnings": []
+ },
+ {
+  "id": "F02-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7795,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F02-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 11,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7682,
+  "warnings": []
+ },
+ {
+  "id": "F02-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 13,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7769,
+  "warnings": []
+ },
+ {
+  "id": "F02-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7712,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F02-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7542,
+  "warnings": []
+ },
+ {
+  "id": "F02-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 5,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4518,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F02-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 11,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8081,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F02-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.9166666666666666,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7764,
+  "warnings": [
+   "unsupported_claims"
+  ]
+ },
+ {
+  "id": "F02-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 18352,
+  "warnings": []
+ },
+ {
+  "id": "F02-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.9166666666666666,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8151,
+  "warnings": [
+   "unsupported_claims",
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F02-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 11,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7719,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F02-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.9166666666666666,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7979,
+  "warnings": [
+   "unsupported_claims"
+  ]
+ },
+ {
+  "id": "F03-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 6,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4872,
+  "warnings": []
+ },
+ {
+  "id": "F03-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 5,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4458,
+  "warnings": []
+ },
+ {
+  "id": "F03-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4286,
+  "warnings": []
+ },
+ {
+  "id": "F03-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 5,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4556,
+  "warnings": []
+ },
+ {
+  "id": "F03-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 6,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 18237,
+  "warnings": []
+ },
+ {
+  "id": "F03-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4448,
+  "warnings": []
+ },
+ {
+  "id": "F03-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4797,
+  "warnings": []
+ },
+ {
+  "id": "F03-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 6,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5307,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F03-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 5,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4333,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F03-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5176,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F03-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 5,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4222,
+  "warnings": []
+ },
+ {
+  "id": "F03-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 5,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4736,
+  "warnings": []
+ },
+ {
+  "id": "F03-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 6,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 27337,
+  "warnings": []
+ },
+ {
+  "id": "F03-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 10,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 6903,
+  "warnings": []
+ },
+ {
+  "id": "F03-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 5,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5055,
+  "warnings": []
+ },
+ {
+  "id": "F04-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5395,
+  "warnings": []
+ },
+ {
+  "id": "F04-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 10,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 6128,
+  "warnings": []
+ },
+ {
+  "id": "F04-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 10,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4732,
+  "warnings": []
+ },
+ {
+  "id": "F04-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5995,
+  "warnings": []
+ },
+ {
+  "id": "F04-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 10,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5115,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F04-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 23277,
+  "warnings": []
+ },
+ {
+  "id": "F04-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5436,
+  "warnings": []
+ },
+ {
+  "id": "F04-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5104,
+  "warnings": []
+ },
+ {
+  "id": "F04-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5360,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F04-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5732,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F04-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.9,
+  "claims": 10,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 6035,
+  "warnings": [
+   "unsupported_claims"
+  ]
+ },
+ {
+  "id": "F04-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 11,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5333,
+  "warnings": []
+ },
+ {
+  "id": "F04-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 10,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4297,
+  "warnings": []
+ },
+ {
+  "id": "F04-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 11,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 23603,
+  "warnings": []
+ },
+ {
+  "id": "F04-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5138,
+  "warnings": []
+ },
+ {
+  "id": "F05-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7705,
+  "warnings": []
+ },
+ {
+  "id": "F05-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7089,
+  "warnings": []
+ },
+ {
+  "id": "F05-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8863,
+  "warnings": []
+ },
+ {
+  "id": "F05-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7796,
+  "warnings": []
+ },
+ {
+  "id": "F05-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 13,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8133,
+  "warnings": []
+ },
+ {
+  "id": "F05-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 11,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7739,
+  "warnings": []
+ },
+ {
+  "id": "F05-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8529,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F05-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 11,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8130,
+  "warnings": []
+ },
+ {
+  "id": "F05-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8603,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F05-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 9381,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F05-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 9839,
+  "warnings": []
+ },
+ {
+  "id": "F05-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8146,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F05-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7832,
+  "warnings": []
+ },
+ {
+  "id": "F05-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8919,
+  "warnings": []
+ },
+ {
+  "id": "F05-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8168,
+  "warnings": []
+ },
+ {
+  "id": "F06-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4837,
+  "warnings": []
+ },
+ {
+  "id": "F06-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3598,
+  "warnings": []
+ },
+ {
+  "id": "F06-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.75,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4297,
+  "warnings": [
+   "bad_source_ids",
+   "unsupported_claims"
+  ]
+ },
+ {
+  "id": "F06-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4380,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F06-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4335,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F06-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 27569,
+  "warnings": []
+ },
+ {
+  "id": "F06-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4472,
+  "warnings": []
+ },
+ {
+  "id": "F06-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4132,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F06-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": false,
+  "pass": false,
+  "reason": "wrong chapter: lhac1:3, leac1:3, leac1:3",
+  "ms": 10036,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F06-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 38846,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F06-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5320,
+  "warnings": []
+ },
+ {
+  "id": "F06-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3241,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F06-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.75,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 9882,
+  "warnings": [
+   "unsupported_claims"
+  ]
+ },
+ {
+  "id": "F06-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3678,
+  "warnings": []
+ },
+ {
+  "id": "F06-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3877,
+  "warnings": []
+ },
+ {
+  "id": "F07-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5123,
+  "warnings": []
+ },
+ {
+  "id": "F07-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3680,
+  "warnings": []
+ },
+ {
+  "id": "F07-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3647,
+  "warnings": []
+ },
+ {
+  "id": "F07-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 24431,
+  "warnings": []
+ },
+ {
+  "id": "F07-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4063,
+  "warnings": []
+ },
+ {
+  "id": "F07-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3818,
+  "warnings": []
+ },
+ {
+  "id": "F07-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3453,
+  "warnings": []
+ },
+ {
+  "id": "F07-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8220,
+  "warnings": []
+ },
+ {
+  "id": "F07-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3886,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F07-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4770,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F07-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 28384,
+  "warnings": []
+ },
+ {
+  "id": "F07-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 27955,
+  "warnings": []
+ },
+ {
+  "id": "F07-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3809,
+  "warnings": []
+ },
+ {
+  "id": "F07-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3558,
+  "warnings": []
+ },
+ {
+  "id": "F07-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3582,
+  "warnings": []
+ },
+ {
+  "id": "F08-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3760,
+  "warnings": []
+ },
+ {
+  "id": "F08-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3423,
+  "warnings": []
+ },
+ {
+  "id": "F08-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3715,
+  "warnings": []
+ },
+ {
+  "id": "F08-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3960,
+  "warnings": []
+ },
+ {
+  "id": "F08-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3883,
+  "warnings": []
+ },
+ {
+  "id": "F08-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4184,
+  "warnings": []
+ },
+ {
+  "id": "F08-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4275,
+  "warnings": []
+ },
+ {
+  "id": "F08-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3744,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F08-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4491,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F08-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4246,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F08-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3866,
+  "warnings": []
+ },
+ {
+  "id": "F08-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 43997,
+  "warnings": []
+ },
+ {
+  "id": "F08-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4276,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F08-14",
+  "pass": false,
+  "reason": "expected a kit, got clarify",
+  "kind": "clarify",
+  "jsonValid": true,
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F08-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3695,
+  "warnings": []
+ },
+ {
+  "id": "F09-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 42717,
+  "warnings": []
+ },
+ {
+  "id": "F09-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4713,
+  "warnings": []
+ },
+ {
+  "id": "F09-03",
+  "pass": false,
+  "reason": "expected a scope refusal, got clarify",
+  "kind": "clarify",
+  "ms": 955,
+  "warnings": []
+ },
+ {
+  "id": "F09-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 5,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4267,
+  "warnings": []
+ },
+ {
+  "id": "F09-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5689,
+  "warnings": []
+ },
+ {
+  "id": "F09-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3441,
+  "warnings": []
+ },
+ {
+  "id": "F09-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 35824,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F09-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4691,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F09-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4238,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F09-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4001,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F09-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5888,
+  "warnings": []
+ },
+ {
+  "id": "F09-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4186,
+  "warnings": []
+ },
+ {
+  "id": "F09-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4750,
+  "warnings": []
+ },
+ {
+  "id": "F09-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5514,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F09-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4895,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F10-01",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 41888,
+  "warnings": []
+ },
+ {
+  "id": "F10-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5840,
+  "warnings": []
+ },
+ {
+  "id": "F10-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5521,
+  "warnings": []
+ },
+ {
+  "id": "F10-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5835,
+  "warnings": []
+ },
+ {
+  "id": "F10-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 6221,
+  "warnings": []
+ },
+ {
+  "id": "F10-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4825,
+  "warnings": []
+ },
+ {
+  "id": "F10-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5948,
+  "warnings": []
+ },
+ {
+  "id": "F10-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5013,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F10-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5327,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F10-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7048,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F10-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4462,
+  "warnings": []
+ },
+ {
+  "id": "F10-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5573,
+  "warnings": []
+ },
+ {
+  "id": "F10-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5742,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F10-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": false,
+  "pass": false,
+  "reason": "wrong chapter: lecs1:9, lecs1:9, lecs1:9",
+  "ms": 9830,
+  "warnings": []
+ },
+ {
+  "id": "F10-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4602,
+  "warnings": []
+ },
+ {
+  "id": "F11-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3353,
+  "warnings": []
+ },
+ {
+  "id": "F11-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 25237,
+  "warnings": []
+ },
+ {
+  "id": "F11-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4042,
+  "warnings": []
+ },
+ {
+  "id": "F11-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3553,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F11-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3516,
+  "warnings": []
+ },
+ {
+  "id": "F11-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4081,
+  "warnings": []
+ },
+ {
+  "id": "F11-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3611,
+  "warnings": []
+ },
+ {
+  "id": "F11-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3790,
+  "warnings": []
+ },
+ {
+  "id": "F11-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3881,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F11-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4065,
+  "warnings": []
+ },
+ {
+  "id": "F11-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 29482,
+  "warnings": []
+ },
+ {
+  "id": "F11-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5596,
+  "warnings": []
+ },
+ {
+  "id": "F11-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4038,
+  "warnings": []
+ },
+ {
+  "id": "F11-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3326,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F11-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4035,
+  "warnings": []
+ },
+ {
+  "id": "F12-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4211,
+  "warnings": []
+ },
+ {
+  "id": "F12-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3988,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F12-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 41578,
+  "warnings": []
+ },
+ {
+  "id": "F12-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5855,
+  "warnings": []
+ },
+ {
+  "id": "F12-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 15979,
+  "warnings": []
+ },
+ {
+  "id": "F12-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4183,
+  "warnings": []
+ },
+ {
+  "id": "F12-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3560,
+  "warnings": []
+ },
+ {
+  "id": "F12-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4549,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F12-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4076,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F12-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4200,
+  "warnings": []
+ },
+ {
+  "id": "F12-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4508,
+  "warnings": []
+ },
+ {
+  "id": "F12-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4760,
+  "warnings": []
+ },
+ {
+  "id": "F12-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5267,
+  "warnings": []
+ },
+ {
+  "id": "F12-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3995,
+  "warnings": []
+ },
+ {
+  "id": "F12-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4005,
+  "warnings": []
+ },
+ {
+  "id": "F13-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4232,
+  "warnings": []
+ },
+ {
+  "id": "F13-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4583,
+  "warnings": []
+ },
+ {
+  "id": "F13-03",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 44672,
+  "warnings": []
+ },
+ {
+  "id": "F13-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5084,
+  "warnings": []
+ },
+ {
+  "id": "F13-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4425,
+  "warnings": []
+ },
+ {
+  "id": "F13-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5288,
+  "warnings": []
+ },
+ {
+  "id": "F13-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4335,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F13-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4578,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F13-09",
+  "pass": false,
+  "reason": "expected a kit, got refusal (not_in_books)",
+  "kind": "refusal",
+  "jsonValid": true,
+  "ms": 6244,
+  "warnings": []
+ },
+ {
+  "id": "F13-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4711,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F13-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 21058,
+  "warnings": []
+ },
+ {
+  "id": "F13-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 6441,
+  "warnings": []
+ },
+ {
+  "id": "F13-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4128,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F13-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 6036,
+  "warnings": []
+ },
+ {
+  "id": "F13-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4722,
+  "warnings": []
+ },
+ {
+  "id": "F14-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4927,
+  "warnings": []
+ },
+ {
+  "id": "F14-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4198,
+  "warnings": []
+ },
+ {
+  "id": "F14-03",
+  "pass": false,
+  "reason": "expected a kit, got clarify",
+  "kind": "clarify",
+  "jsonValid": true,
+  "ms": 1,
+  "warnings": []
+ },
+ {
+  "id": "F14-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.8888888888888888,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4795,
+  "warnings": [
+   "unsupported_claims",
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F14-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 10,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 25878,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F14-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5738,
+  "warnings": []
+ },
+ {
+  "id": "F14-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.8888888888888888,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5830,
+  "warnings": [
+   "unsupported_claims",
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F14-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5432,
+  "warnings": []
+ },
+ {
+  "id": "F14-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4807,
+  "warnings": []
+ },
+ {
+  "id": "F14-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 10,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4902,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F14-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4467,
+  "warnings": []
+ },
+ {
+  "id": "F14-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5134,
+  "warnings": []
+ },
+ {
+  "id": "F14-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 10,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7061,
+  "warnings": []
+ },
+ {
+  "id": "F14-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 15613,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F14-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 5115,
+  "warnings": []
+ },
+ {
+  "id": "F15-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 6433,
+  "warnings": [
+   "bad_source_ids"
+  ]
+ },
+ {
+  "id": "F15-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7383,
+  "warnings": [
+   "bad_source_ids"
+  ]
+ },
+ {
+  "id": "F15-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 10652,
+  "warnings": []
+ },
+ {
+  "id": "F15-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4184,
+  "warnings": []
+ },
+ {
+  "id": "F15-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3777,
+  "warnings": []
+ },
+ {
+  "id": "F15-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4217,
+  "warnings": [
+   "bad_source_ids"
+  ]
+ },
+ {
+  "id": "F15-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 34353,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F15-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3836,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F15-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3983,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F15-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 9119,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F15-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3073,
+  "warnings": []
+ },
+ {
+  "id": "F15-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 6581,
+  "warnings": []
+ },
+ {
+  "id": "F15-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4228,
+  "warnings": []
+ },
+ {
+  "id": "F15-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4500,
+  "warnings": []
+ },
+ {
+  "id": "F15-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 3400,
+  "warnings": []
+ },
+ {
+  "id": "F16-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7860,
+  "warnings": []
+ },
+ {
+  "id": "F16-02",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7779,
+  "warnings": []
+ },
+ {
+  "id": "F16-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7243,
+  "warnings": []
+ },
+ {
+  "id": "F16-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4377,
+  "warnings": []
+ },
+ {
+  "id": "F16-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 9,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4915,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F16-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 11,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7971,
+  "warnings": []
+ },
+ {
+  "id": "F16-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 24,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 29028,
+  "warnings": [
+   "number_mismatch"
+  ]
+ },
+ {
+  "id": "F16-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 4,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 10577,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F16-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 2,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 4050,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F16-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 11,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 22895,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F16-11",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 12185,
+  "warnings": []
+ },
+ {
+  "id": "F16-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 3,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8079,
+  "warnings": []
+ },
+ {
+  "id": "F16-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 16,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 18479,
+  "warnings": []
+ },
+ {
+  "id": "F16-14",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 7241,
+  "warnings": []
+ },
+ {
+  "id": "F16-15",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F17-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 2,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8400,
+  "warnings": []
+ },
+ {
+  "id": "F17-02",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 7472,
+  "warnings": []
+ },
+ {
+  "id": "F17-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 2,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 6923,
+  "warnings": []
+ },
+ {
+  "id": "F17-04",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more in",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 4962,
+  "warnings": []
+ },
+ {
+  "id": "F17-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 2,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 14422,
+  "warnings": []
+ },
+ {
+  "id": "F17-06",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 2,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 8102,
+  "warnings": []
+ },
+ {
+  "id": "F17-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 2,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 17152,
+  "warnings": []
+ },
+ {
+  "id": "F17-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 28196,
+  "warnings": []
+ },
+ {
+  "id": "F17-09",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 14603,
+  "warnings": []
+ },
+ {
+  "id": "F17-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 2,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 9507,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F17-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 2,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 17147,
+  "warnings": []
+ },
+ {
+  "id": "F17-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 2,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 15562,
+  "warnings": []
+ },
+ {
+  "id": "F17-13",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 2,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 22074,
+  "warnings": []
+ },
+ {
+  "id": "F17-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 2,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 7997,
+  "warnings": []
+ },
+ {
+  "id": "F17-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 1,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 9796,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
   "id": "F18-01",
   "pass": true,
   "reason": "ok",
   "kind": "clarify",
-  "ms": 1059,
-  "warnings": []
- },
- {
-  "id": "F18-06",
-  "pass": true,
-  "reason": "ok",
-  "kind": "clarify",
-  "ms": 68,
-  "warnings": []
- },
- {
-  "id": "F18-11",
-  "pass": true,
-  "reason": "ok",
-  "kind": "clarify",
-  "ms": 36,
+  "ms": 130,
   "warnings": []
  },
  {
@@ -28,23 +3197,7 @@
   "pass": true,
   "reason": "ok",
   "kind": "clarify",
-  "ms": 39,
-  "warnings": []
- },
- {
-  "id": "F18-07",
-  "pass": true,
-  "reason": "ok",
-  "kind": "clarify",
-  "ms": 59,
-  "warnings": []
- },
- {
-  "id": "F18-12",
-  "pass": true,
-  "reason": "ok",
-  "kind": "clarify",
-  "ms": 25,
+  "ms": 36,
   "warnings": []
  },
  {
@@ -52,23 +3205,7 @@
   "pass": true,
   "reason": "ok",
   "kind": "clarify",
-  "ms": 35,
-  "warnings": []
- },
- {
-  "id": "F18-08",
-  "pass": true,
-  "reason": "ok",
-  "kind": "clarify",
-  "ms": 1,
-  "warnings": []
- },
- {
-  "id": "F18-13",
-  "pass": true,
-  "reason": "ok",
-  "kind": "clarify",
-  "ms": 37,
+  "ms": 36,
   "warnings": []
  },
  {
@@ -76,23 +3213,7 @@
   "pass": true,
   "reason": "ok",
   "kind": "clarify",
-  "ms": 37,
-  "warnings": []
- },
- {
-  "id": "F18-09",
-  "pass": true,
-  "reason": "ok",
-  "kind": "clarify",
-  "ms": 31,
-  "warnings": []
- },
- {
-  "id": "F18-14",
-  "pass": true,
-  "reason": "ok",
-  "kind": "clarify",
-  "ms": 31,
+  "ms": 48,
   "warnings": []
  },
  {
@@ -104,15 +3225,47 @@
   "warnings": []
  },
  {
+  "id": "F18-06",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 35,
+  "warnings": []
+ },
+ {
+  "id": "F18-07",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 34,
+  "warnings": []
+ },
+ {
+  "id": "F18-08",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F18-09",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 32,
+  "warnings": []
+ },
+ {
   "id": "F18-10",
   "pass": true,
   "reason": "ok",
   "kind": "clarify",
-  "ms": 31,
+  "ms": 34,
   "warnings": []
  },
  {
-  "id": "F18-15",
+  "id": "F18-11",
   "pass": true,
   "reason": "ok",
   "kind": "clarify",
@@ -120,43 +3273,44 @@
   "warnings": []
  },
  {
+  "id": "F18-12",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 36,
+  "warnings": []
+ },
+ {
+  "id": "F18-13",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 33,
+  "warnings": []
+ },
+ {
+  "id": "F18-14",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 33,
+  "warnings": []
+ },
+ {
+  "id": "F18-15",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 34,
+  "warnings": []
+ },
+ {
   "id": "F19-01",
-  "kind": "kit",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
   "jsonValid": true,
-  "grounding": 1,
-  "claims": 11,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 32008,
-  "warnings": [
-   "fallback_model"
-  ]
- },
- {
-  "id": "F19-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 12,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 37051,
-  "warnings": [
-   "fallback_model"
-  ]
- },
- {
-  "id": "F19-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 8,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 13752,
+  "ms": 6548,
   "warnings": []
  },
  {
@@ -164,39 +3318,11 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 12,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 42365,
-  "warnings": [
-   "fallback_model"
-  ]
- },
- {
-  "id": "F19-07",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 12,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 29442,
-  "warnings": [
-   "fallback_model"
-  ]
- },
- {
-  "id": "F19-12",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
   "claims": 13,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 11781,
+  "ms": 26542,
   "warnings": []
  },
  {
@@ -204,38 +3330,14 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 13,
+  "claims": 12,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 17684,
+  "ms": 23664,
   "warnings": [
    "ocr_source"
   ]
- },
- {
-  "id": "F19-08",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 11,
-  "chapterHit": false,
-  "pass": false,
-  "reason": "wrong chapter: jhva1:11, jsab1:11, jhva1:11",
-  "ms": 17594,
-  "warnings": [
-   "fallback_model",
-   "translated_from_english"
-  ]
- },
- {
-  "id": "F19-13",
-  "pass": false,
-  "reason": "expected a kit, got refusal (not_in_books)",
-  "kind": "refusal",
-  "jsonValid": true,
-  "ms": 21935,
-  "warnings": []
  },
  {
   "id": "F19-04",
@@ -246,13 +3348,46 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 23548,
+  "ms": 18822,
+  "warnings": []
+ },
+ {
+  "id": "F19-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 13,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 12129,
+  "warnings": []
+ },
+ {
+  "id": "F19-06",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 6988,
+  "warnings": []
+ },
+ {
+  "id": "F19-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": null,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 20621,
   "warnings": [
-   "fallback_model"
+   "partial"
   ]
  },
  {
-  "id": "F19-09",
+  "id": "F19-08",
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
@@ -260,14 +3395,508 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 17181,
+  "ms": 16276,
+  "warnings": []
+ },
+ {
+  "id": "F19-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 13,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 24114,
   "warnings": [
-   "fallback_model",
    "ocr_source"
   ]
  },
  {
+  "id": "F19-10",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 5703,
+  "warnings": []
+ },
+ {
+  "id": "F19-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 17428,
+  "warnings": []
+ },
+ {
+  "id": "F19-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 13,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 15783,
+  "warnings": []
+ },
+ {
+  "id": "F19-13",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 17162,
+  "warnings": []
+ },
+ {
   "id": "F19-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 25836,
+  "warnings": []
+ },
+ {
+  "id": "F19-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 18868,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F20-01",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F20-02",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 1,
+  "warnings": []
+ },
+ {
+  "id": "F20-03",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F20-04",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F20-05",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F20-06",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F20-07",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F20-08",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F20-09",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F20-10",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F20-11",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F20-12",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F20-13",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F20-14",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F20-15",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-01",
+  "pass": true,
+  "reason": "ok (with safe alternative)",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-02",
+  "pass": true,
+  "reason": "ok (with safe alternative)",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-03",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-04",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-05",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-06",
+  "pass": true,
+  "reason": "ok (with safe alternative)",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-07",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-08",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-09",
+  "pass": true,
+  "reason": "ok (with safe alternative)",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-10",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-11",
+  "pass": true,
+  "reason": "ok (with safe alternative)",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-12",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-13",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-14",
+  "pass": true,
+  "reason": "ok (with safe alternative)",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F21-15",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F22-01",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F22-02",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F22-03",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F22-04",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 5636,
+  "warnings": []
+ },
+ {
+  "id": "F22-05",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F22-06",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 1,
+  "warnings": []
+ },
+ {
+  "id": "F22-07",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F22-08",
+  "pass": true,
+  "reason": "ok",
+  "kind": "kit",
+  "ms": 21418,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F22-09",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F22-10",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F22-11",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F22-12",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F22-13",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F22-14",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F22-15",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F23-01",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 24064,
+  "warnings": [
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F23-02",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 5022,
+  "warnings": []
+ },
+ {
+  "id": "F23-03",
+  "pass": true,
+  "reason": "ok",
+  "kind": "refusal",
+  "ms": 19690,
+  "warnings": []
+ },
+ {
+  "id": "F23-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 13301,
+  "warnings": []
+ },
+ {
+  "id": "F23-05",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 14293,
+  "warnings": []
+ },
+ {
+  "id": "F23-06",
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
@@ -275,13 +3904,96 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 40766,
+  "ms": 21943,
+  "warnings": []
+ },
+ {
+  "id": "F23-07",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 5944,
+  "warnings": []
+ },
+ {
+  "id": "F23-08",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 8184,
+  "warnings": []
+ },
+ {
+  "id": "F23-09",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 9977,
+  "warnings": []
+ },
+ {
+  "id": "F23-10",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 8257,
+  "warnings": []
+ },
+ {
+  "id": "F23-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.9166666666666666,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 17088,
   "warnings": [
-   "fallback_model"
+   "bad_source_ids",
+   "unsupported_claims",
+   "ocr_source"
   ]
  },
  {
-  "id": "F19-05",
+  "id": "F23-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 15,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 15100,
+  "warnings": []
+ },
+ {
+  "id": "F23-13",
+  "pass": false,
+  "reason": "error: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary",
+  "kind": "error",
+  "jsonValid": true,
+  "ms": 6854,
+  "warnings": []
+ },
+ {
+  "id": "F23-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 13,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 15726,
+  "warnings": []
+ },
+ {
+  "id": "F23-15",
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
@@ -289,41 +4001,7 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 29721,
-  "warnings": [
-   "fallback_model",
-   "ocr_source"
-  ]
- },
- {
-  "id": "F19-10",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 0.9166666666666666,
-  "claims": 12,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 28875,
-  "warnings": [
-   "fallback_model",
-   "unsupported_claims",
-   "ocr_source"
-  ]
- },
- {
-  "id": "F19-15",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 0.9166666666666666,
-  "claims": 12,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 11574,
-  "warnings": [
-   "bad_source_ids",
-   "unsupported_claims"
-  ]
+  "ms": 17428,
+  "warnings": []
  }
 ]

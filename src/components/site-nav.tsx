@@ -29,7 +29,7 @@ export function SiteNav({ teacher, hindi = false }: { teacher?: string | null; h
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-pill px-3 py-1.5 font-semibold ${active ? "bg-brand-tint text-brand" : "text-ink hover:bg-brand-tint"}`}
+            className={`rounded-pill px-3 py-1.5 font-semibold no-underline transition-colors ${active ? "bg-brand-tint text-brand" : "text-muted hover:text-ink"}`}
           >
             {hindi ? l.hi : l.label}
           </Link>
@@ -38,7 +38,7 @@ export function SiteNav({ teacher, hindi = false }: { teacher?: string | null; h
       {teacher && (
         <span className="ml-1 flex items-center gap-2 border-l border-line pl-3">
           <span className="max-w-[10rem] truncate text-muted" title={teacher}>{teacher}</span>
-          <button type="button" onClick={signOut} className="rounded-pill px-3 py-1.5 font-semibold text-ink hover:bg-brand-tint">
+          <button type="button" onClick={signOut} className="rounded-pill px-3 py-1.5 font-bold text-ink hover:bg-brand-tint">
             {hindi ? "साइन आउट" : "Sign out"}
           </button>
         </span>
@@ -53,11 +53,11 @@ export function SiteNav({ teacher, hindi = false }: { teacher?: string | null; h
 export function BrandMark() {
   return (
     <Link href="/" className="flex items-center gap-3 no-underline">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl text-lg font-extrabold text-on-brand" style={{ backgroundImage: "linear-gradient(135deg, var(--brand), var(--brand-2))" }} aria-hidden>
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl text-lg font-extrabold text-white" style={{ backgroundImage: "linear-gradient(135deg, #1f6d00, #2a7f0a)" }} aria-hidden>
         P
       </span>
       <span>
-        <span className="block font-display text-base font-extrabold leading-tight text-ink">Panda Teacher Companion</span>
+        <span className="block font-display text-base font-extrabold leading-tight tracking-tight text-ink">Panda Teacher Companion</span>
         <span className="block text-xs text-muted">For teachers · CBSE Class 10 &amp; 12</span>
       </span>
     </Link>

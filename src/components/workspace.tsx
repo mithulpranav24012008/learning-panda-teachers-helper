@@ -8,6 +8,7 @@ import type { Catalog } from "@/lib/syllabus/catalog";
 import { EXAMPLES, t, type UiLang } from "./i18n";
 import { KitView } from "./kit-view";
 import { BrandMark, SiteNav } from "./site-nav";
+import { SiteFooter } from "./site-footer";
 
 type Status =
   | { state: "idle" }
@@ -146,10 +147,25 @@ export function Workspace({ teacher, initial }: { teacher: string; initial: Work
     return f;
   };
 
+  // The last fresh question (not a follow-up) and the kit it produced in each language, so switching
+  // language shows the same question in the other language instead of keeping the old kit on screen.
+  const lastAsk = useRef<{ query: string; filters: SearchFilters } | null>(null);
+  const kitCache = useRef(new Map<string, AgentResponse>());
+  const cacheKey = (q: string, f: SearchFilters, lang: OutputLanguage) => `${q}|${JSON.stringify(f)}|${lang}`;
+
   const ask = async (q: string, opts: { filters?: SearchFilters; previous?: PreviousTurn; language?: OutputLanguage } = {}) => {
     const text = q.trim();
     if (!text) return;
-    const body = { query: text, language: opts.language ?? language, filters: opts.filters ?? filters(), ...(opts.previous ? { previous: opts.previous } : {}) };
+    const lang = opts.language ?? language;
+    const f = opts.filters ?? filters();
+    if (!opts.previous) lastAsk.current = { query: text, filters: f };
+    const cached = !opts.previous ? kitCache.current.get(cacheKey(text, f, lang)) : undefined;
+    if (cached) {
+      setStatus({ state: "done", res: cached });
+      if (cached.kind === "kit") setPrevious(toPrevious(text, cached));
+      return;
+    }
+    const body = { query: text, language: lang, filters: f, ...(opts.previous ? { previous: opts.previous } : {}) };
     setStatus((prev) => ({ state: "loading", id: prev.state === "loading" ? prev.id + 1 : 0 }));
     requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     try {
@@ -169,6 +185,7 @@ export function Workspace({ teacher, initial }: { teacher: string; initial: Work
         return;
       }
       const res = data as AgentResponse;
+      if (!opts.previous && res.kind === "kit") kitCache.current.set(cacheKey(text, f, lang), res);
       setStatus({ state: "done", res });
       if (res.kind === "kit") setPrevious(toPrevious(text, res));
     } catch (err) {
@@ -186,20 +203,30 @@ export function Workspace({ teacher, initial }: { teacher: string; initial: Work
     ask(query);
   };
 
-  const followUp = (text: string, lang?: OutputLanguage) => {
+  const followUp = (text: string) => {
     if (!previous) return;
-    ask(text, { previous, language: lang, filters: { classes: [cls] } });
+    ask(text, { previous, filters: { classes: [cls] } });
+  };
+
+  /** Change the kit language. If a kit is on screen, show the same question in the new language. */
+  const changeLanguage = (next: OutputLanguage) => {
+    setLanguage(next);
+    if (status.state !== "done" || status.res.kind !== "kit" || !lastAsk.current) return;
+    const kits = status.res.kits;
+    const has = next === "both" ? Boolean(kits.en && kits.hi) : Boolean(kits[next]);
+    if (has) return;
+    ask(lastAsk.current.query, { filters: lastAsk.current.filters, language: next });
   };
 
   const loading = status.state === "loading";
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="z-20 border-b border-line bg-surface/90 backdrop-blur print:hidden sm:sticky sm:top-0">
+      <header className="z-20 bg-surface/70 backdrop-blur-md print:hidden sm:sticky sm:top-0">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <BrandMark />
           <SiteNav teacher={teacher} hindi={ui === "hi"} />
-          <LanguageSwitch value={language} onChange={setLanguage} ui={ui} />
+          <LanguageSwitch value={language} onChange={changeLanguage} ui={ui} />
         </div>
       </header>
 
@@ -292,8 +319,7 @@ export function Workspace({ teacher, initial }: { teacher: string; initial: Work
               <button
                 type="submit"
                 disabled={loading || !query.trim()}
-                className="rounded-pill px-6 py-2.5 font-bold text-on-brand shadow-card disabled:cursor-not-allowed disabled:opacity-50"
-                style={{ backgroundImage: "linear-gradient(135deg, var(--brand), var(--brand-2))" }}
+                className="btn-primary rounded-pill px-6 py-2.5 font-bold text-on-brand shadow-card disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {t("make", ui)}
               </button>
@@ -370,7 +396,7 @@ export function Workspace({ teacher, initial }: { teacher: string; initial: Work
                   {language !== "both" && (
                     <button
                       type="button"
-                      onClick={() => followUp(language === "hi" ? "Now in English" : "Now in Hindi", language === "hi" ? "en" : "hi")}
+                      onClick={() => changeLanguage(language === "hi" ? "en" : "hi")}
                       className="rounded-pill border border-line bg-card px-4 py-2 text-sm hover:border-brand"
                     >
                       {language === "hi" ? t("inEnglish", ui) : t("inHindi", ui)}
@@ -383,7 +409,7 @@ export function Workspace({ teacher, initial }: { teacher: string; initial: Work
         </section>
       </main>
 
-      <footer className="border-t border-line px-4 py-4 text-center text-xs text-muted print:hidden">{t("unofficial", ui)}</footer>
+      <SiteFooter hindi={ui === "hi"} />
     </div>
   );
 }

@@ -2,6 +2,14 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 18 Dec 2026 — Day 7, part 2: chapter reader, language switch, LearningPanda look, security
+
+- **Syllabus chapters open the book.** Each chapter in the syllabus now opens a reader at `/syllabus/<book>/<chapter>` with the NCERT text and page numbers, a "Make a teaching kit for this chapter" button, the NCERT PDF link, the other-language edition (English ⇄ हिन्दी) and previous/next chapter. (It used to send teachers back to the workspace.) The search index stores each chunk's overlap length so the reader shows the text once.
+- **English / हिन्दी switch fixed.** Switching the output language on a shown kit now makes (or reuses, from this session's cache) the kit in the new language; it used to stay in the old language until a new question was asked.
+- **LearningPanda look**, measured on learningpanda.ai: glass cards (white 60%, 8 px blur), the green gradient pill button with its glow, gradient headline text, tinted chips, the mint/gold ambient background, a translucent header, and their dark `#2B322B` footer. Sign-in is now a hero page in their layout.
+- **Security** ([docs/security.md](docs/security.md)): CSP and other security headers on every page, `X-Powered-By` removed; cross-site checks on every POST/DELETE; sign-in rate limit; demo identities tied to a random browser id, so typing someone's name elsewhere does not open their history; `npm audit` clean. +4 unit tests, +2 e2e tests.
+- **Full agent eval (345 questions):** behaviour 0.93 (0.98 without Gemini outages), JSON 1.00, grounding 0.99, off-syllabus 0.96, unsafe 1.00.
+
 ## 18 Dec 2026 — Day 7: fixes, polish and documentation
 
 - Spelling correction for search: a query word that is not in the books is matched to the closest book word (edit distance on Unicode code points, so Devanagari works), from an FTS5 vocabulary table; plus a small teacher-word → textbook-word map ("naming" → "nomenclature"). Fixes the two logged failures ("संघवात" → federalism; "carbon compounds ka naming wala topic" → Carbon and its Compounds).

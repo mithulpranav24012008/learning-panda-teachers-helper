@@ -37,5 +37,9 @@ export function appDb(): Database.Database {
     );
     CREATE INDEX IF NOT EXISTS kits_teacher ON kits(teacher_id, created_at DESC);
   `);
+  // Demo identities are bound to a browser (a random device id), not just a typed name.
+  const cols = db.prepare("PRAGMA table_info(teachers)").all() as { name: string }[];
+  if (!cols.some((c) => c.name === "device")) db.exec("ALTER TABLE teachers ADD COLUMN device TEXT");
+  db.exec("CREATE INDEX IF NOT EXISTS teachers_device ON teachers(device, name)");
   return db;
 }

@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { runAgent } from "@/agent";
 import { QueryRequest } from "@/lib/api/schemas";
 import { rateLimit } from "@/lib/api/rate-limit";
+import { crossSiteBlocked } from "@/lib/api/same-origin";
 import { QuotaExhaustedError } from "@/lib/gemini/client";
 import { sessionFromRequest } from "@/lib/auth/session";
 import { saveKit } from "@/lib/history";
@@ -9,6 +10,8 @@ import { saveKit } from "@/lib/history";
 /** POST /api/query — ask the agent. Body: { query, language?, filters?, previous? }. */
 export async function POST(request: Request) {
   await connection();
+  const blocked = crossSiteBlocked(request);
+  if (blocked) return blocked;
   const requestId = crypto.randomUUID().slice(0, 8);
   const t0 = Date.now();
 
