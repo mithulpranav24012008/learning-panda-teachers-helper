@@ -71,7 +71,8 @@ export async function withRetry<T>(fn: () => Promise<T>, opts: RetryOptions = {}
     } catch (err) {
       const status = errorStatus(err);
       const msg = (err as Error)?.message ?? "";
-      if (status === 429 && /per ?day|PerDay|daily/i.test(msg)) throw new QuotaExhaustedError(msg);
+      // Only a quota whose id is per-day means "stop for today"; per-minute limits are retried.
+      if (status === 429 && /PerDay/i.test(quotaName(err) ?? "")) throw new QuotaExhaustedError(msg);
       const retryable = status === 429 || status === 500 || status === 503 || status === 504;
       if (!retryable || attempt >= retries) throw err;
       const backoff = Math.min(maxDelayMs, baseDelayMs * 2 ** attempt) * (0.75 + Math.random() * 0.5);

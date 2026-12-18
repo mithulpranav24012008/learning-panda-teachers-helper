@@ -16,10 +16,12 @@
     "typecheck": "tsc --noEmit",
     "ingest:embed": "tsx --env-file-if-exists=.env.local scripts/ingest/embed.ts",
     "eval:retrieval": "tsx --env-file-if-exists=.env.local scripts/eval/retrieval.ts",
-    "ask": "tsx --env-file-if-exists=.env.local scripts/agent/ask.ts"
+    "ask": "tsx --env-file-if-exists=.env.local scripts/agent/ask.ts",
+    "eval:agent": "tsx --env-file-if-exists=.env.local scripts/eval/agent.ts"
   },
   "dependencies": {
     "@google/genai": "3.11.1",
+    "@huggingface/transformers": "4.3.2",
     "better-sqlite3": "13.2.0",
     "next": "16.5.3",
     "react": "19.3.1",

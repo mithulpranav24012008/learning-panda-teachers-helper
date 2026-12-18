@@ -39,6 +39,29 @@ function kitSystemPrompt(): string {
   return systemPrompt;
 }
 
+const exampleBlocks = new Map<string, Record<string, string>>();
+
+/** Style examples (prompts/examples/<lang>.md) for the requested sections, split by "## <section>" headings. */
+export function examplesFor(language: "en" | "hi", sections: SectionName[]): string {
+  if (!exampleBlocks.has(language)) {
+    const file = path.join(process.cwd(), "prompts", "examples", `${language}.md`);
+    const blocks: Record<string, string> = {};
+    if (fs.existsSync(file)) {
+      const parts = fs.readFileSync(file, "utf8").split(/^## (\w+)\s*$/m);
+      for (let i = 1; i < parts.length; i += 2) blocks[parts[i]] = parts[i + 1].trim();
+    }
+    exampleBlocks.set(language, blocks);
+  }
+  const blocks = exampleBlocks.get(language)!;
+  const picked = sections.filter((s) => blocks[s]).map((s) => `### ${s}\n${blocks[s]}`);
+  if (!picked.length) return "";
+  return [
+    "## Style examples",
+    "Written by the team about OTHER topics. Match their quality, level and format. Never copy their facts into this kit.",
+    ...picked,
+  ].join("\n\n");
+}
+
 export interface GenerateInput {
   query: string;
   intent: Intent;
@@ -65,6 +88,9 @@ export function buildUserMessage(input: GenerateInput, sections: SectionName[]):
   if (input.followUp) {
     lines.push(`FOLLOW-UP to an earlier kit${input.previousTopic ? ` on "${input.previousTopic}"` : ""}: ${FOLLOWUP_INSTRUCTIONS[input.followUp]}`);
   }
+  if (input.intent === "numerical") {
+    lines.push("NUMERICAL: solve with the numbers given in the TEACHER REQUEST above. Use worked examples in the SOURCES only for the method.");
+  }
   lines.push(`SECTIONS TO FILL: ${sections.join(", ")}`);
   if (input.feedback?.length) {
     lines.push(
@@ -85,7 +111,7 @@ export interface Generated {
 const PRIMARY_TIMEOUT_MS = Number(process.env.GEN_TIMEOUT_MS ?? 30_000);
 const FALLBACK_TIMEOUT_MS = 60_000;
 
-async function callModel(model: string, userMessage: string, sections: SectionName[], timeoutMs: number) {
+async function callModel(model: string, userMessage: string, sections: SectionName[], language: "en" | "hi", timeoutMs: number) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -95,7 +121,7 @@ async function callModel(model: string, userMessage: string, sections: SectionNa
           model,
           contents: userMessage,
           config: {
-            systemInstruction: kitSystemPrompt(),
+            systemInstruction: [kitSystemPrompt(), examplesFor(language, sections)].filter(Boolean).join("\n\n"),
             responseMimeType: "application/json",
             responseJsonSchema: kitJsonSchema(sections),
             temperature: 0.4,
@@ -122,13 +148,13 @@ export async function generateKit(input: GenerateInput): Promise<Generated> {
   const sections = SECTIONS_BY_INTENT[input.intent];
   const message = buildUserMessage(input, sections);
   try {
-    const text = await callModel(models.generate, message, sections, PRIMARY_TIMEOUT_MS);
+    const text = await callModel(models.generate, message, sections, input.language, PRIMARY_TIMEOUT_MS);
     return { kit: parseKit(text, sections, input.language), model: models.generate, fellBack: false };
   } catch (err) {
     const status = errorStatus(err);
     const reason = (err as Error)?.name === "AbortError" ? "timeout" : status ? `HTTP ${status}` : (err as Error)?.message?.slice(0, 80);
     console.warn(`[generate] ${models.generate} failed (${reason}); falling back to ${models.fast}`);
-    const text = await callModel(models.fast, message, sections, FALLBACK_TIMEOUT_MS);
+    const text = await callModel(models.fast, message, sections, input.language, FALLBACK_TIMEOUT_MS);
     return { kit: parseKit(text, sections, input.language), model: models.fast, fellBack: true };
   }
 }

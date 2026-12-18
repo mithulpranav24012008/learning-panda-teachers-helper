@@ -14,7 +14,7 @@ export function detectLanguage(query: string): InputLanguage {
 
 /** Order matters: the first matching pattern wins, so more specific intents come first. */
 const INTENT_PATTERNS: [Intent, RegExp][] = [
-  ["lesson_plan", /lesson plan|पाठ योजना|\bperiods?\b|कालांश/i],
+  ["lesson_plan", /lesson plan|\bplan\b.{0,30}\blesson|\blesson\b.{0,12}\bplan|पाठ योजना|\bperiods?\b|कालांश/i],
   ["summary", /summar|सारांश|\boverview\b/i],
   ["exam", /\bquestions?\b|\bexam\b|\bboard (exam|ke liye|paper)\b|\bmarks?\b|case[- ]based|प्रश्न|अंक के|\bpyq\b/i],
   ["mnemonic", /mnemonic|yaad|याद|\btrick\b|स्मृति सूत्र|memory aid/i],
@@ -23,7 +23,7 @@ const INTENT_PATTERNS: [Intent, RegExp][] = [
   ["diagram", /diagram|\bdraw\b|चित्र|ray diagram|\bmap\b|मानचित्र|labell?ed/i],
   ["links", /\blink\b|connect|relat(e|ion)|संबंध|जोड़/i],
   ["compare", /differen|compare|comparison|\bvs\.?\b|versus|अंतर|\bfark\b|तुलना/i],
-  ["numerical", /\b(find|calculate|compute)\b|ज्ञात कीजिए|nikalo|\bvalue\b|[=]|\d+\s*(Ω|ohm|cm|m|kg|v|a|w|°|%|rs|₹)\b/i],
+  ["numerical", /\b(find|calculate|compute)\b|ज्ञात (कीजिए|करें)|nikalo|\bvalue\b|[=]|\d+(?:\.\d+)?\s*(?:Ω|ohm|cm|mm|km|m|kg|g|s|v|a|w|j|n|d|°|%|rs|₹|सेमी|मीटर|मी|किग्रा|वोल्ट|ऐम्पियर|एम्पियर|ओम|वाट|डाइऑप्टर)(?![A-Za-z\u0900-\u097F])/i],
   ["example", /example|udaharan|उदाहरण/i],
   ["process", /\bsteps?\b|\bprocess\b|procedure|प्रक्रिया|चरण/i],
   ["definition", /\bmeaning\b|\bdefine\b|\bwhat (is|are|does)\b|kya (hai|hota|hoti)|क्या (है|होता)|किसे कहते|अर्थ|\bterm\b|अभिप्राय/i],

@@ -4459,8 +4459,8 @@
   "rank": 1,
   "top": [
    "jesc1:11",
-   "jesc1:11",
    "jesc1:12",
+   "jesc1:11",
    "jesc1:11",
    "jesc1:11"
   ]
@@ -4473,8 +4473,8 @@
   "rank": 1,
   "top": [
    "jesc1:11",
-   "jesc1:11",
    "jesc1:12",
+   "jesc1:11",
    "jesc1:11",
    "jesc1:11"
   ]
@@ -5296,13 +5296,13 @@
   "family": "Lesson plan",
   "lang": "hinglish",
   "setting": "open",
-  "rank": 0,
+  "rank": 1,
   "top": [
-   "lhch1:3",
-   "leip1:4",
-   "lhmh1:appendix",
-   "leip1:4",
-   "leip1:3"
+   "jesc1:5",
+   "lebo1:9",
+   "lebo1:9",
+   "lebo1:9",
+   "lebo1:9"
   ]
  },
  {
@@ -5310,13 +5310,13 @@
   "family": "Lesson plan",
   "lang": "hinglish",
   "setting": "class",
-  "rank": 8,
+  "rank": 1,
   "top": [
-   "jehp1:6",
-   "jehp1:1",
-   "jhsc1:10",
-   "jhmh1:6",
-   "jhsc1:10"
+   "jesc1:5",
+   "jesc1:5",
+   "jesc1:5",
+   "jesc1:5",
+   "jesc1:5"
   ]
  },
  {

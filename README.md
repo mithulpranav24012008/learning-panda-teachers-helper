@@ -4,7 +4,7 @@ An AI agent for teachers. Pick any CBSE Class 10 or 12 topic and get a ready-to-
 
 Team **Render Nest** · unofficial entry to the LearningPanda National AI Agents Hackathon 2026 (build window 18–25 Dec 2026).
 
-> **Status: in progress (Day 1 of 8).** Skeleton and data loading are done. The agent, evaluation and teaching UI are being built this week. See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
+> **Status: in progress (Day 4 of 8).** Data, hybrid search, the agent pipeline and the evaluation are done; the teaching UI comes next. See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Setup
 
@@ -16,8 +16,10 @@ git clone https://github.com/mithulpranav24012008/ncert-cbse-10-12.git
 cd learning-panda-teachers-helper
 npm install
 cp .env.example .env.local      # then add your Gemini API key
-npm run ingest                  # build data/processed and the search index
+npm run ingest                  # build data/processed and the keyword index
+npm run ingest:embed            # local embeddings (~20 min; downloads a 144 MB model once)
 npm test
+npm run ask -- "Explain refraction of light" --class=10
 npm run dev                     # http://localhost:3000
 ```
 
@@ -31,7 +33,20 @@ If the data repo is somewhere else, set `DATA_REPO_PATH` in `.env.local` or the 
 | `npm run ingest:load` | Reads the data repo, re-chunks, links English and Hindi editions, cleans chapter titles |
 | `npm run ingest:fts` | Builds the SQLite FTS5 keyword index |
 | `npm run ingest:verify` | Checks chunks and writes [docs/ingest-report.md](docs/ingest-report.md) |
+| `npm run ingest:embed` | Embeds every chunk with a local multilingual model (resumable) |
+| `npm run ask -- "question" [--class=10] [--lang=en\|hi\|both]` | Ask the agent from the command line |
+| `npm run eval:retrieval -- --mode=hybrid` | Search eval on the gold questions → `eval/results/` |
+| `npm run eval:agent -- --sample=3` | Agent eval (behaviour, grounding, safety) → `eval/results/agent.md`, `eval/failures.md` |
 | `npm test` | Unit tests |
+
+## How it answers
+
+1. **Rules first:** unsafe, off-syllabus and prompt-injection requests are refused before any search or model call.
+2. **Search:** keyword search (SQLite FTS5, Devanagari-aware) and vector search are combined with reciprocal-rank fusion. Class, subject and chapter mentioned in the question become filters. Short questions that match several chapters get a clarifying question.
+3. **Write:** Gemini writes the kit as JSON that must match a schema; every factual item cites the textbook chunks it came from.
+4. **Check:** a second model call checks every factual claim against those chunks. Too many unsupported claims → one rewrite; anything still unsupported is shown to the teacher as a warning.
+
+**Embeddings run locally** (`multilingual-e5-small`, 384 dimensions). We planned to use Gemini embeddings, but the free tier allows 1,000 embedding requests per day and each chunk counts as one, so indexing ~19,000 chunks would take ~19 days. The local model indexes everything in about 20 minutes, needs no key, and works offline.
 
 ## Documentation
 

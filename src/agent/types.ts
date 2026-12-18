@@ -67,7 +67,14 @@ export interface KitResponse {
   kits: Partial<Record<"en" | "hi", Kit>>;
   sources: SourceRef[];
   warnings: Warning[];
-  meta: { model: string; ms: number; retrieval: string; regenerated: boolean };
+  meta: {
+    model: string;
+    ms: number;
+    retrieval: string;
+    regenerated: boolean;
+    /** Per language: factual claims checked and how many were unsupported (null when the check could not run). */
+    grounding: Partial<Record<"en" | "hi", { claims: number; unsupported: number | null }>>;
+  };
 }
 
 export interface ClarifyResponse {

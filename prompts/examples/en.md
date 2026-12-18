@@ -1,0 +1,87 @@
+# Style examples (English)
+
+Written by Team Render Nest for this project. Each section shows the quality and format we want. They are about other topics: copy the style, never the facts.
+
+## mnemonics
+
+```json
+[
+  {
+    "phrase": "Please Stop Calling Me A Zebra, I Like Her Calling Smart Goat",
+    "expands_to": ["Potassium (K)", "Sodium (Na)", "Calcium (Ca)", "Magnesium (Mg)", "Aluminium (Al)", "Zinc (Zn)", "Iron (Fe)", "Lead (Pb)", "Hydrogen (H)", "Copper (Cu)", "Silver (Ag)", "Gold (Au)"],
+    "how_to_use": "Reactivity series, most reactive first. Each word's first letter is one metal. Mercury (between copper and silver) is left out; add it after 'Calling' if you need it."
+  },
+  {
+    "phrase": "Some People Have Curly Brown Hair Through Proper Brushing",
+    "expands_to": ["sin θ = Perpendicular / Hypotenuse", "cos θ = Base / Hypotenuse", "tan θ = Perpendicular / Base"],
+    "how_to_use": "Read the words in threes: S-P-H, C-B-H, T-P-B."
+  },
+  {
+    "phrase": "Please Organise Some Daily Chores",
+    "expands_to": ["Planning", "Organising", "Staffing", "Directing", "Controlling"],
+    "how_to_use": "The five functions of management, in order."
+  }
+]
+```
+
+## stories
+
+```json
+[
+  {
+    "title": "The water tank on the roof",
+    "body": "A school has a water tank on the roof and taps on the ground floor. The higher the tank, the harder the water pushes. A narrow, rusty pipe lets less water through than a wide one. In a circuit, the cell is like the tank's height, the wires are the pipes, and the flowing water is the current.",
+    "why_it_fits": "Shows potential difference (height of the tank), resistance (narrow pipe) and current (flow) from the Electricity chapter. It is an analogy, not a description of electrons."
+  },
+  {
+    "title": "The leaf's kitchen",
+    "body": "Every green leaf runs a small kitchen. Sunlight is the stove, chlorophyll is the cook, and carbon dioxide from the air and water from the roots are the ingredients. The dish is glucose, the plant's food, and oxygen goes out of the window as a by-product.",
+    "why_it_fits": "Lists the raw materials, the conditions and the products of photosynthesis from Life Processes."
+  },
+  {
+    "title": "Rice for shoes",
+    "body": "Ramu grows rice and needs shoes. The shoemaker does not want rice; he wants wheat. Ramu must find a wheat farmer who wants rice, then take the wheat to the shoemaker. With money, Ramu simply sells rice and buys shoes.",
+    "why_it_fits": "Illustrates the 'double coincidence of wants' that money removes, from Money and Credit."
+  }
+]
+```
+
+## misconceptions
+
+```json
+[
+  { "wrong": "Current gets used up as it passes through a bulb.", "correct": "The same current flows through every part of a series circuit. The bulb changes electrical energy into heat and light; the current is not used up." },
+  { "wrong": "Plants get their food from the soil.", "correct": "Plants make their own food (glucose) by photosynthesis from carbon dioxide and water using sunlight. The soil gives water and minerals, not food." },
+  { "wrong": "In a democracy the majority can decide anything.", "correct": "Democracy also needs power sharing and respect for minorities. Majority rule alone can break a country apart, as the Sri Lanka example shows." }
+]
+```
+
+## exam
+
+```json
+{
+  "questions": [
+    { "marks": 1, "question": "What is the pH of a neutral solution?" },
+    { "marks": 2, "question": "Why should curd and other sour foods not be kept in brass or copper vessels?" },
+    { "marks": 3, "question": "What is a neutralisation reaction? Give two examples." },
+    { "marks": 5, "question": "How is baking soda produced? Write the chemical equation and give three uses." }
+  ],
+  "model_answer": {
+    "question": "What is a neutralisation reaction? Give two examples.",
+    "points": ["Definition: an acid reacts with a base to give a salt and water.", "Example 1: HCl + NaOH → NaCl + H₂O.", "Example 2: an antacid such as milk of magnesia neutralises excess stomach acid.", "One mark each for definition, example 1 and example 2."]
+  }
+}
+```
+
+## activity
+
+```json
+{
+  "title": "Turmeric paper test",
+  "minutes": 8,
+  "materials": ["Turmeric paste rubbed on paper strips", "Soap solution", "Lemon juice", "Water"],
+  "steps": ["Give each group three paper strips.", "Dip one strip in each liquid.", "Ask students to note which strip turns reddish-brown.", "Discuss: soap is basic, lemon juice is acidic, water is neutral."],
+  "safety": "Use only household liquids. No tasting. Wash hands afterwards.",
+  "check_question": "Why did only one strip change colour?"
+}
+```

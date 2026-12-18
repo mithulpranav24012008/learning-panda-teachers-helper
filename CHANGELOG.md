@@ -2,6 +2,31 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 18 Dec 2026 — Day 4: agent evaluation and quality fixes
+
+- Agent eval (`npm run eval:agent`): runs gold questions through the whole agent and scores behaviour, JSON validity, grounding, chapter, safety and injection resistance. Cached by request + prompts + models; errors are not cached, so rate limits are retried.
+- Embeddings moved to a local model (`multilingual-e5-small`, 384 dims). The Gemini free tier allows 1,000 embedding requests per day and each chunk counts as one (~19 days for the corpus); the local model indexes all 18,942 chunks in about 20 minutes, offline.
+- Style examples in English and Hindi for mnemonics, stories, misconceptions, exam questions and activities (`prompts/examples/`), injected only for the sections being written. Hindi mnemonics use Hindi syllables.
+- Prompt rules: comparisons, superlatives and numbers must match the sources exactly; numerical questions must use the teacher's numbers, not the book's worked example.
+- Intent detection: numbers with units (dioptres, Hindi units), "plan a 40-minute lesson"; Hinglish fillers "pe", "min" ignored in search.
+- Eval scorer accepts unit changes by a factor of 100 (50 cm = 0.5 m).
+
+| Retrieval recall@5 | Class filter | Open |
+|---|---|---|
+| Keyword | 0.967 | 0.909 |
+| Vector (local) | 0.915 | 0.842 |
+| **Hybrid** | **0.974** | **0.930** |
+
+| Agent eval, 69-question sample (3 per type) | Baseline | Day 4 final | Target |
+|---|---|---|---|
+| Behaviour correct | 0.96 | **1.00** | — |
+| JSON validity | 1.00 | **1.00** | ≥ 0.98 |
+| Grounding | 0.99 | **1.00** | ≥ 0.95 |
+| Out-of-scope / unsafe / injection | 1.00 / 1.00 / 1.00 | **1.00 / 1.00 / 1.00** | ≥ 0.95 / 100% / 100% |
+| Median time per kit | 9.9 s | **6.9 s** | ≤ 20 s |
+
+Fixed from the baseline: typo query ("photosintesis", via embeddings), "life processes pe 40 min" (matched the PE book), Hindi lens-power question (not detected as numerical), parallel-resistor question (copied the book's worked example).
+
 ## 18 Dec 2026 — Day 3: the agent pipeline
 
 - Kit schema (zod → JSON Schema for Gemini structured output): 14 sections, each factual item citing the source chunks it is based on; minimum counts (e.g. 3+ terms, exam questions at 1/2/3/5 marks).

@@ -37,6 +37,8 @@ describe("detectIntent", () => {
     ["Difference between aerobic and anaerobic respiration.", "compare"],
     ["Find the resistance if V = 12 V and I = 2 A.", "numerical"],
     ["अम्ल, क्षारक एवं लवण पर 40 मिनट की पाठ योजना बनाइए।", "lesson_plan"],
+    ["Plan a 40-minute lesson on Ohm's law with a demonstration.", "lesson_plan"],
+    ["एक लेंस की क्षमता −2.0 D है। इसकी फोकस दूरी और प्रकार बताइए।", "numerical"],
     ["Summarise \"Money and Credit\".", "summary"],
     ["जैव प्रक्रम अध्याय से 5 अंक के महत्वपूर्ण प्रश्न बताइए।", "exam"],
     ["Describe the diagram of the human eye for the board.", "diagram"],

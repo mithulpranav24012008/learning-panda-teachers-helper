@@ -21,7 +21,7 @@ const STOPWORDS = new Set(
     // Hinglish (Roman Hindi)
     "kya kyu kyun kyon kaise kab kahan kaun kise kis ka ki ke ko mein me se par hai hain tha thi the ho hota hoti hote aur ya bhi to hi",
     "batao bataiye samjhao samjhaiye samjha do dijiye karo kar karna karwaun karein kijiye matlab meaning wala wali wale sir na",
-    "ek is us yeh woh ye ki liye simple words mein chhota short detail baccho bacchon ke liye",
+    "ek is us yeh woh ye ki liye simple words mein chhota short detail baccho bacchon ke liye pe min mins banao bana",
   ]
     .join(" ")
     .split(/\s+/),
