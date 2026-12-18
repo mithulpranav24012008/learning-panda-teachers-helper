@@ -1,0 +1,81 @@
+/**
+ * Step 2 of ingestion: build the keyword index (SQLite FTS5) from data/processed/chunks.jsonl.
+ * The tokenizer keeps combining marks inside tokens, so Devanagari words with matras stay whole.
+ *
+ * Usage: npm run ingest:fts
+ */
+import fs from "node:fs";
+import readline from "node:readline";
+import Database from "better-sqlite3";
+import type { Chunk } from "../../src/lib/syllabus/types";
+import { CHUNKS_FILE, FTS_DB, INDEX_DIR } from "./paths";
+import { FTS_TOKENIZER } from "../../src/lib/search/fts-schema";
+
+async function main() {
+  if (!fs.existsSync(CHUNKS_FILE)) throw new Error("Run `npm run ingest:load` first.");
+  fs.mkdirSync(INDEX_DIR, { recursive: true });
+  if (fs.existsSync(FTS_DB)) fs.rmSync(FTS_DB);
+
+  const db = new Database(FTS_DB);
+  db.pragma("journal_mode = WAL");
+  db.exec(`
+    CREATE TABLE chunks (
+      rowid INTEGER PRIMARY KEY,
+      id TEXT UNIQUE NOT NULL,
+      book_code TEXT NOT NULL,
+      class INTEGER NOT NULL,
+      subject TEXT NOT NULL,
+      medium TEXT NOT NULL,
+      part TEXT NOT NULL,
+      chapter INTEGER,
+      chapter_title TEXT NOT NULL,
+      section TEXT,
+      page_start INTEGER,
+      page_end INTEGER,
+      quality TEXT NOT NULL,
+      pair_book_code TEXT,
+      text TEXT NOT NULL
+    );
+    CREATE INDEX chunks_filter ON chunks(class, subject, medium);
+    CREATE INDEX chunks_chapter ON chunks(book_code, chapter);
+    CREATE VIRTUAL TABLE chunks_fts USING fts5(
+      text, chapter_title, section,
+      content='chunks', content_rowid='rowid',
+      tokenize="${FTS_TOKENIZER}"
+    );
+  `);
+
+  const insert = db.prepare(`
+    INSERT INTO chunks (id, book_code, class, subject, medium, part, chapter, chapter_title, section,
+                        page_start, page_end, quality, pair_book_code, text)
+    VALUES (@id, @book_code, @class, @subject, @medium, @part, @chapter, @chapter_title, @section,
+            @page_start, @page_end, @quality, @pair_book_code, @text)
+  `);
+  const batch = db.transaction((rows: Chunk[]) => {
+    for (const r of rows) insert.run(r);
+  });
+
+  const rl = readline.createInterface({ input: fs.createReadStream(CHUNKS_FILE), crlfDelay: Infinity });
+  let buf: Chunk[] = [];
+  let n = 0;
+  for await (const line of rl) {
+    if (!line.trim()) continue;
+    buf.push(JSON.parse(line));
+    if (buf.length >= 2000) {
+      batch(buf);
+      n += buf.length;
+      buf = [];
+    }
+  }
+  batch(buf);
+  n += buf.length;
+
+  db.exec(`INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild'); INSERT INTO chunks_fts(chunks_fts) VALUES('optimize');`);
+  db.close();
+  console.log(`Indexed ${n} chunks → ${FTS_DB}`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

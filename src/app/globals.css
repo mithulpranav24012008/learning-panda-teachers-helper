@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Light values were read from the live learningpanda.ai hackathon page
+ * (see docs/design-tokens.md). The site has no dark mode, so the dark values are our own,
+ * derived from the same greens.
+ */
+:root {
+  --brand: #1f6d00;
+  --brand-2: #2a7f0a;
+  --brand-deep: #113f04;
+  --brand-tint: rgba(22, 163, 74, 0.1);
+  --accent: #ffb300; /* fills and icons only: fails contrast as text */
+  --ink: #223141;
+  --text: #2e3a2f;
+  --muted: #5b6b7a;
+  --surface: #fffdf7;
+  --card: rgba(255, 255, 255, 0.75);
+  --card-border: rgba(255, 255, 255, 0.6);
+  --line: #e7e3d8;
+  --success: #388e3c;
+  --warning: #b45309;
+  --danger: #b91c1c;
+  --card-shadow: 0 8px 32px rgba(31, 38, 135, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: #81c784;
+    --brand-2: #4caf50;
+    --brand-deep: #0b2603;
+    --brand-tint: rgba(129, 199, 132, 0.14);
+    --ink: #eef2ec;
+    --text: #dce3da;
+    --muted: #9aaa9b;
+    --surface: #141a15;
+    --card: rgba(30, 38, 31, 0.85);
+    --card-border: rgba(255, 255, 255, 0.06);
+    --line: #2a332b;
+    --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-tint: var(--brand-tint);
+  --color-accent: var(--accent);
+  --color-ink: var(--ink);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-card-border: var(--card-border);
+  --color-line: var(--line);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-display: var(--font-jakarta), var(--font-devanagari), system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-devanagari), system-ui, sans-serif;
+  --radius-card: 24px;
+  --radius-pill: 9999px;
+  --shadow-card: var(--card-shadow);
+}
+
+body {
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-inter), var(--font-devanagari), system-ui, sans-serif;
+  line-height: 1.6; /* room for Devanagari matras */
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-jakarta), var(--font-devanagari), system-ui, sans-serif;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
