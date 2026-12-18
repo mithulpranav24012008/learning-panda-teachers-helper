@@ -1,0 +1,43 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type { KitResponse } from "@/agent/types";
+import { KitView } from "./kit-view";
+
+/** A saved kit with a two-step delete (the viewer blocks browser confirm dialogs, so the confirmation is in the page). */
+export function SavedKit({ id, res }: { id: string; res: KitResponse }) {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const ui = res.kits.en ? "en" : "hi";
+
+  const remove = async () => {
+    const r = await fetch(`/api/history/${id}`, { method: "DELETE" });
+    if (r.ok) {
+      router.replace("/history");
+      router.refresh();
+    }
+    else setError("Could not delete this kit. Please try again.");
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <KitView res={res} ui={ui} />
+      <div className="flex flex-wrap items-center gap-3 print:hidden">
+        {confirming ? (
+          <>
+            <span className="text-sm text-ink">Delete this kit from your history?</span>
+            <button type="button" onClick={remove} className="rounded-pill bg-danger px-4 py-2 text-sm font-semibold text-white">Delete</button>
+            <button type="button" onClick={() => setConfirming(false)} className="rounded-pill border border-line px-4 py-2 text-sm font-semibold">Keep it</button>
+          </>
+        ) : (
+          <button type="button" onClick={() => setConfirming(true)} className="rounded-pill border border-line px-4 py-2 text-sm font-semibold text-danger hover:border-danger">
+            Delete from history
+          </button>
+        )}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      </div>
+    </div>
+  );
+}

@@ -1,8 +1,10 @@
 import { connection } from "next/server";
 import { runAgent } from "@/agent";
 import { QueryRequest } from "@/lib/api/schemas";
-import { clientKey, rateLimit } from "@/lib/api/rate-limit";
+import { rateLimit } from "@/lib/api/rate-limit";
 import { QuotaExhaustedError } from "@/lib/gemini/client";
+import { sessionFromRequest } from "@/lib/auth/session";
+import { saveKit } from "@/lib/history";
 
 /** POST /api/query — ask the agent. Body: { query, language?, filters?, previous? }. */
 export async function POST(request: Request) {
@@ -10,7 +12,12 @@ export async function POST(request: Request) {
   const requestId = crypto.randomUUID().slice(0, 8);
   const t0 = Date.now();
 
-  const limit = rateLimit(clientKey(request.headers), Number(process.env.RATE_LIMIT_PER_MIN ?? 12), 60_000);
+  const session = sessionFromRequest(request);
+  if (!session) {
+    return Response.json({ error: "unauthorized", message: "Please sign in as a teacher." }, { status: 401, headers: { "X-Request-Id": requestId } });
+  }
+
+  const limit = rateLimit(session.id, Number(process.env.RATE_LIMIT_PER_MIN ?? 12), 60_000);
   if (!limit.ok) {
     return Response.json(
       { error: "too_many_requests", message: `Too many questions in a minute. Try again in ${limit.retryAfterS} seconds.` },
@@ -31,9 +38,10 @@ export async function POST(request: Request) {
 
   try {
     const res = await runAgent(parsed.data);
+    const historyId = res.kind === "kit" ? saveKit(session.id, parsed.data.query, res) : null;
     // Log without the question text or anything personal.
     console.log(`[query ${requestId}] ${res.kind} in ${Date.now() - t0} ms`);
-    return Response.json(res, { headers: { "X-Request-Id": requestId } });
+    return Response.json(historyId ? { ...res, history_id: historyId } : res, { headers: { "X-Request-Id": requestId } });
   } catch (err) {
     if (err instanceof QuotaExhaustedError) {
       return Response.json(

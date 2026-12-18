@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { requireTeacher } from "@/lib/auth/current";
+import { getKit } from "@/lib/history";
+import { PageShell } from "@/components/page-shell";
+import { SavedKit } from "@/components/saved-kit";
+
+export const metadata: Metadata = { title: "Saved kit · Panda Teacher Companion" };
+
+/** Reads the session cookie before rendering (to redirect signed-out visitors), so this route renders per request. */
+export const instant = false;
+
+/** One saved kit, shown exactly as it was generated. */
+export default async function SavedKitPage({ params }: { params: Promise<{ id: string }> }) {
+  const teacher = await requireTeacher();
+  await connection();
+  const { id } = await params;
+  const kit = getKit(teacher.id, id);
+  if (!kit) notFound();
+  const when = new Date(`${kit.created_at}Z`).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  return (
+    <PageShell
+      teacher={teacher.name}
+      title="Saved kit"
+      intro={
+        <>
+          You asked “{kit.query}” on {when}. <Link href="/history" className="text-brand underline-offset-2 hover:underline">Back to history</Link>
+        </>
+      }
+    >
+      <SavedKit id={kit.id} res={kit.response} />
+    </PageShell>
+  );
+}

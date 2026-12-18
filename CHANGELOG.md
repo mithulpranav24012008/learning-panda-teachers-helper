@@ -2,6 +2,17 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 18 Dec 2026 — Day 6: sign-in, history, syllabus browser, end-to-end tests
+
+- Teacher sign-in: demo-teacher login with HMAC-signed, httpOnly session cookies (7 days). The secret comes from `AUTH_SECRET`, or is generated once into `data/auth-secret`. Signing in again with the same name returns the same teacher. Only a display name is stored; no student data. Google sign-in is not set up (it needs OAuth credentials).
+- All app pages and `/api/query` now require sign-in; signed-out visitors are redirected to `/sign-in`.
+- History: every kit is saved per teacher in SQLite (`data/app.db`); `/history` lists and searches them, `/history/[id]` reopens one exactly as generated, with an in-page delete confirmation. API: `GET /api/history`, `GET|DELETE /api/history/[id]`, owner-only.
+- Syllabus browser (`/syllabus`): Class 10 and 12 subjects, books (English, Hindi, Sanskrit) and chapters; each chapter opens the workspace pre-set to it.
+- About page: what a kit contains, how the agent answers and checks itself, measured results, honest limits, sources and privacy.
+- Shared navigation with the teacher's name and sign-out.
+- Next.js 16 Cache Components: pages that read the session use `export const instant = false` and `connection()` so nothing session-dependent is pre-rendered.
+- Tests: 116 unit tests (adds sessions, history, rate limit) and 7 Playwright end-to-end tests covering sign-in, an English kit (all tabs), a Hindi kit, a refusal, history and sign-out. E2E uses Playwright's bundled Chromium: this Mac shuts down automated instances of the installed Chrome after 30 seconds.
+
 ## 18 Dec 2026 — Day 5: API and teaching workspace
 
 - API routes (Next.js 16 route handlers; `connection()` before database reads so nothing is pre-rendered at build):

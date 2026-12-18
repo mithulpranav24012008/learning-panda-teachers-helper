@@ -4,7 +4,7 @@ An AI agent for teachers. Pick any CBSE Class 10 or 12 topic and get a ready-to-
 
 Team **Render Nest** · unofficial entry to the LearningPanda National AI Agents Hackathon 2026 (build window 18–25 Dec 2026).
 
-> **Status: in progress (Day 5 of 8).** Data, hybrid search, the agent, the evaluation, the API and the teaching workspace are done; sign-in, history and the syllabus browser come next. See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
+> **Status: in progress (Day 6 of 8).** The full app works: sign-in, the teaching workspace, saved history, the syllabus browser and the About page, with unit and end-to-end tests. Day 7 is polish, the full evaluation and documentation. See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Setup
 
@@ -20,7 +20,7 @@ npm run ingest                  # build data/processed and the keyword index
 npm run ingest:embed            # local embeddings (~20 min; downloads a 144 MB model once)
 npm test
 npm run ask -- "Explain refraction of light" --class=10
-npm run dev                     # http://localhost:3000
+npm run dev                     # http://localhost:3000 → sign in as the demo teacher
 ```
 
 If the data repo is somewhere else, set `DATA_REPO_PATH` in `.env.local` or the shell.
@@ -38,6 +38,15 @@ If the data repo is somewhere else, set `DATA_REPO_PATH` in `.env.local` or the 
 | `npm run eval:retrieval -- --mode=hybrid` | Search eval on the gold questions → `eval/results/` |
 | `npm run eval:agent -- --sample=3` | Agent eval (behaviour, grounding, safety) → `eval/results/agent.md`, `eval/failures.md` |
 | `npm test` | Unit tests |
+| `npm run test:e2e` | End-to-end browser tests (needs the dev data and key; run `npx playwright install chromium --only-shell` once) |
+
+## Using it
+
+- **Sign in** with the demo-teacher button (optionally with your name). Signing in again with the same name brings back your saved kits.
+- **Workspace:** pick a class (and optionally subject and chapter), choose English, हिन्दी or both, and ask. Follow-up buttons make a kit simpler, shorter, give another example or switch language.
+- **Syllabus:** every Class 10 and 12 chapter; each opens the workspace set to that chapter.
+- **History:** every kit you make is saved on this computer; search, reopen or delete it.
+- **About:** how the agent works, measured results and its limits.
 
 ## How it answers
 

@@ -1,0 +1,115 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
+import type { KitResponse } from "@/agent/types";
+
+// Use a throwaway data folder so tests never touch the real app database.
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ptc-test-"));
+process.env.APP_DATA_DIR = tmp;
+delete process.env.AUTH_SECRET;
+
+const { createTeacherSession, decodeSession, encodeSession, sessionFromRequest, SESSION_COOKIE } = await import("@/lib/auth/session");
+const { deleteKit, getKit, listKits, saveKit } = await import("@/lib/history");
+const { rateLimit } = await import("@/lib/api/rate-limit");
+
+const key = Buffer.from("test-secret");
+
+describe("sessions", () => {
+  const s = { id: "t1", name: "Mrs. Sharma", role: "teacher" as const, exp: Date.now() + 60_000 };
+
+  it("round-trips a signed session", () => {
+    expect(decodeSession(encodeSession(s, key), key)).toEqual(s);
+  });
+
+  it("rejects a tampered payload or signature", () => {
+    const [payload, sig] = encodeSession(s, key).split(".");
+    const forged = Buffer.from(JSON.stringify({ ...s, id: "someone-else" })).toString("base64url");
+    expect(decodeSession(`${forged}.${sig}`, key)).toBeNull();
+    expect(decodeSession(`${payload}.${sig.slice(0, -2)}xx`, key)).toBeNull();
+    expect(decodeSession(encodeSession(s, Buffer.from("other-secret")), key)).toBeNull();
+  });
+
+  it("rejects expired sessions, junk and empty cookies", () => {
+    expect(decodeSession(encodeSession({ ...s, exp: Date.now() - 1 }, key), key)).toBeNull();
+    expect(decodeSession("not-a-session", key)).toBeNull();
+    expect(decodeSession(undefined, key)).toBeNull();
+  });
+
+  it("generates and keeps a secret when AUTH_SECRET is not set", () => {
+    const session = createTeacherSession("Secret Test");
+    const cookie = encodeSession(session);
+    expect(fs.existsSync(path.join(tmp, "auth-secret"))).toBe(true);
+    expect(decodeSession(cookie)?.name).toBe("Secret Test");
+  });
+
+  it("reads the session from a request's Cookie header", () => {
+    const session = createTeacherSession("Header Test");
+    const req = new Request("http://localhost/api/history", { headers: { cookie: `a=1; ${SESSION_COOKIE}=${encodeURIComponent(encodeSession(session))}` } });
+    expect(sessionFromRequest(req)?.id).toBe(session.id);
+    expect(sessionFromRequest(new Request("http://localhost/"))).toBeNull();
+  });
+
+  it("returns the same teacher when signing in again with the same name", () => {
+    const a = createTeacherSession("  Mr.   Verma ");
+    const b = createTeacherSession("Mr. Verma");
+    expect(a.name).toBe("Mr. Verma");
+    expect(b.id).toBe(a.id);
+    expect(createTeacherSession("").name).toBe("Demo Teacher");
+  });
+});
+
+describe("history", () => {
+  const res = (topic: string): KitResponse => ({
+    kind: "kit",
+    intent: "explain",
+    kits: { en: { language: "en", topic, in_syllabus: true, grade_note: "", simple_explanation: { text: "x", source_ids: [] } } },
+    sources: [{ id: "jesc1-ch09-001", book_code: "jesc1", book_title: "Science", class: 10, subject: "Science", medium: "en", chapter: 9, chapter_title: "Light – Reflection and Refraction", section: null, pages: "1", source_url: "", quality: "ok" }],
+    warnings: [],
+    meta: { model: "m", ms: 1, retrieval: "hybrid", regenerated: false, grounding: {} },
+  });
+
+  let owner: string;
+  let other: string;
+  beforeAll(() => {
+    owner = createTeacherSession("History Owner").id;
+    other = createTeacherSession("Someone Else").id;
+  });
+
+  it("saves and lists kits newest first, only for their owner", () => {
+    saveKit(owner, "Explain refraction", res("Refraction of light"));
+    saveKit(owner, "Ohm's law", res("Ohm's law"));
+    const items = listKits(owner);
+    expect(items.map((i) => i.topic)).toEqual(["Ohm's law", "Refraction of light"]);
+    expect(items[0]).toMatchObject({ class: 10, subject: "Science", language: "en" });
+    expect(listKits(other)).toEqual([]);
+  });
+
+  it("searches by question, topic or chapter", () => {
+    expect(listKits(owner, "explain").map((i) => i.topic)).toEqual(["Refraction of light"]); // question text
+    expect(listKits(owner, "ohm").map((i) => i.topic)).toEqual(["Ohm's law"]); // topic
+    expect(listKits(owner, "Reflection")).toHaveLength(2); // chapter title matches both
+    expect(listKits(owner, "100%")).toEqual([]); // wildcards are escaped
+  });
+
+  it("never returns or deletes another teacher's kit", () => {
+    const id = saveKit(owner, "Private", res("Private kit"));
+    expect(getKit(other, id)).toBeNull();
+    expect(deleteKit(other, id)).toBe(false);
+    expect(getKit(owner, id)?.response.kits.en?.topic).toBe("Private kit");
+    expect(deleteKit(owner, id)).toBe(true);
+    expect(getKit(owner, id)).toBeNull();
+  });
+});
+
+describe("rateLimit", () => {
+  it("allows up to the limit per window, then says when to retry", () => {
+    const t = 1_000_000;
+    for (let i = 0; i < 3; i++) expect(rateLimit("k", 3, 60_000, t + i).ok).toBe(true);
+    const blocked = rateLimit("k", 3, 60_000, t + 10);
+    expect(blocked.ok).toBe(false);
+    expect(blocked.retryAfterS).toBe(60);
+    expect(rateLimit("k", 3, 60_000, t + 60_001).ok).toBe(true);
+    expect(rateLimit("other-key", 3, 60_000, t + 10).ok).toBe(true);
+  });
+});

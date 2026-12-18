@@ -1,11 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { AgentResponse, KitResponse, OutputLanguage, PreviousTurn } from "@/agent/types";
 import type { SearchFilters } from "@/lib/search/types";
 import type { Catalog } from "@/lib/syllabus/catalog";
 import { EXAMPLES, t, type UiLang } from "./i18n";
 import { KitView } from "./kit-view";
+import { BrandMark, SiteNav } from "./site-nav";
 
 type Status =
   | { state: "idle" }
@@ -94,14 +96,23 @@ function MessageCard({ tone, children }: { tone: "info" | "stop" | "error"; chil
   return <div className={`rounded-card border bg-card p-6 shadow-card ${border}`}>{children}</div>;
 }
 
-export function Workspace() {
+export interface WorkspaceInitial {
+  cls: 10 | 12;
+  subject: string;
+  chapterKey: string;
+  query: string;
+  language: OutputLanguage;
+}
+
+export function Workspace({ teacher, initial }: { teacher: string; initial: WorkspaceInitial }) {
+  const router = useRouter();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [catalogError, setCatalogError] = useState(false);
-  const [cls, setCls] = useState<10 | 12>(10);
-  const [subject, setSubject] = useState("");
-  const [chapterKey, setChapterKey] = useState(""); // "book_code:chapter"
-  const [language, setLanguage] = useState<OutputLanguage>("en");
-  const [query, setQuery] = useState("");
+  const [cls, setCls] = useState<10 | 12>(initial.cls);
+  const [subject, setSubject] = useState(initial.subject);
+  const [chapterKey, setChapterKey] = useState(initial.chapterKey); // "book_code:chapter"
+  const [language, setLanguage] = useState<OutputLanguage>(initial.language);
+  const [query, setQuery] = useState(initial.query);
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const [previous, setPrevious] = useState<PreviousTurn | undefined>();
   const resultRef = useRef<HTMLDivElement>(null);
@@ -148,6 +159,10 @@ export function Workspace() {
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(90_000),
       });
+      if (r.status === 401) {
+        router.replace("/sign-in");
+        return;
+      }
       const data = await r.json();
       if (!r.ok) {
         setStatus({ state: "error", message: data.message ?? "Something went wrong.", retry: () => ask(q, opts) });
@@ -182,15 +197,8 @@ export function Workspace() {
     <div className="flex min-h-full flex-col">
       <header className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl text-lg font-extrabold text-on-brand" style={{ backgroundImage: "linear-gradient(135deg, var(--brand), var(--brand-2))" }} aria-hidden>
-              P
-            </span>
-            <div>
-              <p className="font-display text-base font-extrabold leading-tight text-ink">{t("appName", ui)}</p>
-              <p className="text-xs text-muted">{t("forTeachers", ui)}</p>
-            </div>
-          </div>
+          <BrandMark />
+          <SiteNav teacher={teacher} hindi={ui === "hi"} />
           <LanguageSwitch value={language} onChange={setLanguage} ui={ui} />
         </div>
       </header>

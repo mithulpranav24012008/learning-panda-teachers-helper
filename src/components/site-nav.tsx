@@ -1,0 +1,61 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+
+const LINKS = [
+  { href: "/", label: "Workspace", hi: "कार्यक्षेत्र" },
+  { href: "/syllabus", label: "Syllabus", hi: "पाठ्यक्रम" },
+  { href: "/history", label: "History", hi: "इतिहास" },
+  { href: "/about", label: "About", hi: "परिचय" },
+];
+
+/** Main navigation, the signed-in teacher's name and sign-out. */
+export function SiteNav({ teacher, hindi = false }: { teacher?: string | null; hindi?: boolean }) {
+  const path = usePathname();
+  const router = useRouter();
+  const signOut = async () => {
+    await fetch("/api/auth/sign-out", { method: "POST" });
+    router.replace("/sign-in");
+    router.refresh();
+  };
+  return (
+    <nav aria-label="Main" className="flex flex-wrap items-center gap-1 text-sm">
+      {LINKS.map((l) => {
+        const active = l.href === "/" ? path === "/" : path.startsWith(l.href);
+        return (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={active ? "page" : undefined}
+            className={`rounded-pill px-3 py-1.5 font-semibold ${active ? "bg-brand-tint text-brand" : "text-ink hover:bg-brand-tint"}`}
+          >
+            {hindi ? l.hi : l.label}
+          </Link>
+        );
+      })}
+      {teacher && (
+        <span className="ml-1 flex items-center gap-2 border-l border-line pl-3">
+          <span className="max-w-[10rem] truncate text-muted" title={teacher}>{teacher}</span>
+          <button type="button" onClick={signOut} className="rounded-pill px-3 py-1.5 font-semibold text-ink hover:bg-brand-tint">
+            {hindi ? "साइन आउट" : "Sign out"}
+          </button>
+        </span>
+      )}
+    </nav>
+  );
+}
+
+export function BrandMark() {
+  return (
+    <Link href="/" className="flex items-center gap-3 no-underline">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl text-lg font-extrabold text-on-brand" style={{ backgroundImage: "linear-gradient(135deg, var(--brand), var(--brand-2))" }} aria-hidden>
+        P
+      </span>
+      <span>
+        <span className="block font-display text-base font-extrabold leading-tight text-ink">Panda Teacher Companion</span>
+        <span className="block text-xs text-muted">For teachers · CBSE Class 10 &amp; 12</span>
+      </span>
+    </Link>
+  );
+}

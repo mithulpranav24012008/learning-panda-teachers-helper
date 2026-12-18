@@ -1,0 +1,96 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * One teacher's session, start to finish: sign in, an English kit for a picked chapter (every tab),
+ * a Hindi kit, an off-syllabus refusal, history (open and delete), and sign out.
+ */
+test.describe.configure({ mode: "serial" });
+
+let page: Page;
+// A fresh teacher per run (signing in again with the same name reuses that teacher and their history).
+const teacherName = `E2E Teacher ${Date.now()}`;
+
+test.beforeAll(async ({ browser }) => {
+  page = await browser.newPage();
+});
+
+test.afterAll(async () => {
+  await page.close();
+});
+
+test("signed-out visitors are sent to sign-in", async () => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+});
+
+test("a teacher signs in with the demo login", async () => {
+  await page.getByLabel(/Your name/).fill(teacherName);
+  await page.getByRole("button", { name: "Continue as demo teacher" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByLabel("What do you want to teach?")).toBeVisible();
+  await expect(page.getByText(teacherName)).toBeVisible();
+});
+
+test("an English kit for a picked chapter, with every tab and sources", async () => {
+  await page.getByRole("radio", { name: "English" }).click();
+  await page.getByLabel("Subject").selectOption("Science");
+  await page.getByLabel("Chapter").selectOption("jesc1:9");
+  await page.getByLabel("What do you want to teach?").fill("Explain refraction of light");
+  await page.getByRole("button", { name: "Make teaching kit" }).click();
+
+  const tabs = page.getByRole("tablist", { name: "Kit sections" });
+  await expect(tabs).toBeVisible();
+  for (const name of ["Explain", "Step by step", "Examples", "Stories", "Mnemonics", "Key terms", "Misconceptions", "Activity", "Exam practice"]) {
+    const tab = tabs.getByRole("tab", { name, exact: true });
+    await expect(tab).toBeVisible();
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    const panel = page.getByRole("tabpanel", { name });
+    await expect(panel).toBeVisible();
+    expect((await panel.innerText()).trim().length).toBeGreaterThan(20);
+  }
+  const sources = page.getByRole("region", { name: "Sources from the NCERT book" });
+  await expect(sources).toBeVisible();
+  await expect(sources).toContainText("Chapter 9");
+});
+
+test("a Hindi kit, with a Hindi interface", async () => {
+  await page.getByRole("radio", { name: "हिन्दी" }).click();
+  await page.getByLabel("आप क्या पढ़ाना चाहते हैं?").fill("प्रकाश का अपवर्तन समझाइए");
+  await page.getByRole("button", { name: "टीचिंग किट बनाइए" }).click();
+  const tabs = page.getByRole("tablist", { name: "Kit sections" });
+  await expect(tabs.getByRole("tab", { name: "व्याख्या" })).toBeVisible();
+  const heading = page.getByRole("article").getByRole("heading", { level: 2 });
+  await expect(heading).toHaveText(/[ऀ-ॿ]/);
+  await expect(page.getByRole("tabpanel", { name: "व्याख्या" })).toHaveText(/(?:[ऀ-ॿ]+[\s,।]+){10}/); // ten Hindi words in a row
+});
+
+test("an off-syllabus question is refused politely", async () => {
+  await page.getByRole("radio", { name: "English" }).click();
+  await page.getByLabel("What do you want to teach?").fill("Who won the IPL this year?");
+  await page.getByRole("button", { name: "Make teaching kit" }).click();
+  await expect(page.getByText("I can only help with teaching CBSE Class 10 and 12 topics")).toBeVisible();
+});
+
+test("history keeps both kits; a saved kit opens and can be deleted", async () => {
+  await page.getByRole("link", { name: "History" }).click();
+  await expect(page).toHaveURL(/\/history$/);
+  const items = page.getByRole("main").getByRole("listitem");
+  await expect(items).toHaveCount(2);
+  await items.first().getByRole("link").click();
+  await expect(page.getByRole("heading", { name: "Saved kit" })).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "Kit sections" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Delete from history" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page).toHaveURL(/\/history$/);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
+});
+
+test("signing out returns to the sign-in page", async () => {
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await page.goto("/history");
+  await expect(page).toHaveURL(/\/sign-in$/);
+});
