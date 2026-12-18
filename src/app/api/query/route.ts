@@ -1,0 +1,54 @@
+import { connection } from "next/server";
+import { runAgent } from "@/agent";
+import { QueryRequest } from "@/lib/api/schemas";
+import { clientKey, rateLimit } from "@/lib/api/rate-limit";
+import { QuotaExhaustedError } from "@/lib/gemini/client";
+
+/** POST /api/query — ask the agent. Body: { query, language?, filters?, previous? }. */
+export async function POST(request: Request) {
+  await connection();
+  const requestId = crypto.randomUUID().slice(0, 8);
+  const t0 = Date.now();
+
+  const limit = rateLimit(clientKey(request.headers), Number(process.env.RATE_LIMIT_PER_MIN ?? 12), 60_000);
+  if (!limit.ok) {
+    return Response.json(
+      { error: "too_many_requests", message: `Too many questions in a minute. Try again in ${limit.retryAfterS} seconds.` },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterS), "X-Request-Id": requestId } },
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "bad_request", message: "The request body must be JSON." }, { status: 400 });
+  }
+  const parsed = QueryRequest.safeParse(body);
+  if (!parsed.success) {
+    return Response.json({ error: "bad_request", message: parsed.error.issues[0]?.message ?? "Invalid request." }, { status: 400 });
+  }
+
+  try {
+    const res = await runAgent(parsed.data);
+    // Log without the question text or anything personal.
+    console.log(`[query ${requestId}] ${res.kind} in ${Date.now() - t0} ms`);
+    return Response.json(res, { headers: { "X-Request-Id": requestId } });
+  } catch (err) {
+    if (err instanceof QuotaExhaustedError) {
+      return Response.json(
+        { error: "quota_exhausted", message: "Today's free AI quota is used up. Try again tomorrow, or add another API key." },
+        { status: 503, headers: { "X-Request-Id": requestId } },
+      );
+    }
+    const status = (err as { status?: number })?.status;
+    console.error(`[query ${requestId}] failed after ${Date.now() - t0} ms: ${(err as Error).message?.slice(0, 200)}`);
+    return Response.json(
+      {
+        error: status === 429 || status === 503 ? "busy" : "server_error",
+        message: status === 429 || status === 503 ? "The AI service is busy right now. Please try again in a minute." : "Something went wrong while preparing the kit. Please try again.",
+      },
+      { status: status === 429 || status === 503 ? 503 : 500, headers: { "X-Request-Id": requestId } },
+    );
+  }
+}

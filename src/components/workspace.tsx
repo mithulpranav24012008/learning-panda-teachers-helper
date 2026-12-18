@@ -1,0 +1,394 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import type { AgentResponse, KitResponse, OutputLanguage, PreviousTurn } from "@/agent/types";
+import type { SearchFilters } from "@/lib/search/types";
+import type { Catalog } from "@/lib/syllabus/catalog";
+import { EXAMPLES, t, type UiLang } from "./i18n";
+import { KitView } from "./kit-view";
+
+type Status =
+  | { state: "idle" }
+  | { state: "loading"; id: number }
+  | { state: "done"; res: AgentResponse }
+  | { state: "error"; message: string; retry: () => void };
+
+const LANG_OPTIONS: { value: OutputLanguage; label: string }[] = [
+  { value: "en", label: "English" },
+  { value: "hi", label: "हिन्दी" },
+  { value: "both", label: "Both · दोनों" },
+];
+
+function LanguageSwitch({ value, onChange, ui }: { value: OutputLanguage; onChange: (v: OutputLanguage) => void; ui: UiLang }) {
+  return (
+    <div role="radiogroup" aria-label={t("outputLanguage", ui)} className="flex rounded-pill border border-line bg-card p-1">
+      {LANG_OPTIONS.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={`rounded-pill px-3 py-1.5 text-sm font-semibold transition-colors ${value === o.value ? "bg-brand text-on-brand" : "text-ink hover:bg-brand-tint"}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function LoadingSteps({ ui }: { ui: UiLang }) {
+  // Counts its own time from mount (the parent remounts it for each question).
+  const [ticks, setTicks] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTicks((n) => n + 1), 250);
+    return () => clearInterval(id);
+  }, []);
+  const elapsed = ticks / 4;
+  const current = elapsed < 2 ? 0 : elapsed < 7 ? 1 : 2;
+  const steps = t("steps", ui);
+  return (
+    <div className="rounded-card border border-card-border bg-card p-6 shadow-card" role="status" aria-live="polite">
+      <ol className="flex flex-col gap-3">
+        {steps.map((s, i) => (
+          <li key={s} className={`flex items-center gap-3 ${i > current ? "text-muted" : "text-ink"}`}>
+            <span
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                i < current ? "bg-brand text-on-brand" : i === current ? "animate-pulse bg-brand-tint text-brand" : "border border-line"
+              }`}
+              aria-hidden
+            >
+              {i < current ? "✓" : i + 1}
+            </span>
+            <span className={i === current ? "font-semibold" : ""}>{s}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-4 text-xs text-muted">{elapsed.toFixed(0)} s</p>
+    </div>
+  );
+}
+
+function Welcome({ ui, onPick }: { ui: UiLang; onPick: (q: string, cls: 10 | 12) => void }) {
+  return (
+    <div className="rounded-card border border-card-border bg-card p-6 shadow-card sm:p-8">
+      <h2 className="font-display text-2xl font-extrabold">{t("welcomeTitle", ui)}</h2>
+      <p className="mt-2 max-w-prose text-muted">{t("welcomeBody", ui)}</p>
+      <p className="mt-6 text-sm font-semibold text-ink">{t("tryOne", ui)}</p>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {EXAMPLES[ui].map((e) => (
+          <li key={e.label}>
+            <button type="button" onClick={() => onPick(e.label, e.cls)} className="rounded-pill border border-line bg-surface px-4 py-2 text-left text-sm hover:border-brand">
+              {e.label} <span className="text-muted">· {t("class", ui)} {e.cls}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function MessageCard({ tone, children }: { tone: "info" | "stop" | "error"; children: React.ReactNode }) {
+  const border = tone === "info" ? "border-brand/30" : tone === "stop" ? "border-warning/40" : "border-danger/40";
+  return <div className={`rounded-card border bg-card p-6 shadow-card ${border}`}>{children}</div>;
+}
+
+export function Workspace() {
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [catalogError, setCatalogError] = useState(false);
+  const [cls, setCls] = useState<10 | 12>(10);
+  const [subject, setSubject] = useState("");
+  const [chapterKey, setChapterKey] = useState(""); // "book_code:chapter"
+  const [language, setLanguage] = useState<OutputLanguage>("en");
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<Status>({ state: "idle" });
+  const [previous, setPrevious] = useState<PreviousTurn | undefined>();
+  const resultRef = useRef<HTMLDivElement>(null);
+  const ui: UiLang = language === "hi" ? "hi" : "en";
+
+  useEffect(() => {
+    fetch("/api/syllabus")
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setCatalog)
+      .catch(() => setCatalogError(true));
+  }, []);
+
+  const subjects = useMemo(() => catalog?.[String(cls) as "10" | "12"] ?? [], [catalog, cls]);
+  const chapters = useMemo(() => {
+    const s = subjects.find((x) => x.name === subject);
+    if (!s) return [];
+    // One entry per book and chapter; show the edition in the kit's language first.
+    const preferHi = language === "hi";
+    const books = [...s.books].sort((a, b) => Number(b.medium === (preferHi ? "hi" : "en")) - Number(a.medium === (preferHi ? "hi" : "en")));
+    return books.flatMap((b) => b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, label: `${c.chapter}. ${c.title}`, book: b.title, medium: b.medium })));
+  }, [subjects, subject, language]);
+
+  const filters = (): SearchFilters => {
+    const f: SearchFilters = { classes: [cls] };
+    if (subject) f.subjects = [subject];
+    if (chapterKey) {
+      const [book, ch] = chapterKey.split(":");
+      f.book_codes = [book];
+      f.chapter = Number(ch);
+    }
+    return f;
+  };
+
+  const ask = async (q: string, opts: { filters?: SearchFilters; previous?: PreviousTurn; language?: OutputLanguage } = {}) => {
+    const text = q.trim();
+    if (!text) return;
+    const body = { query: text, language: opts.language ?? language, filters: opts.filters ?? filters(), ...(opts.previous ? { previous: opts.previous } : {}) };
+    setStatus((prev) => ({ state: "loading", id: prev.state === "loading" ? prev.id + 1 : 0 }));
+    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    try {
+      const r = await fetch("/api/query", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(90_000),
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        setStatus({ state: "error", message: data.message ?? "Something went wrong.", retry: () => ask(q, opts) });
+        return;
+      }
+      const res = data as AgentResponse;
+      setStatus({ state: "done", res });
+      if (res.kind === "kit") setPrevious(toPrevious(text, res));
+    } catch (err) {
+      const timedOut = (err as Error)?.name === "TimeoutError";
+      const message = timedOut
+        ? ui === "hi" ? "किट बनने में बहुत देर लग रही है। कृपया फिर से कोशिश करें।" : "This is taking too long. Please try again."
+        : ui === "hi" ? "सर्वर से संपर्क नहीं हो सका। इंटरनेट जाँचें और फिर से कोशिश करें।" : "Could not reach the server. Check your connection and try again.";
+      setStatus({ state: "error", message, retry: () => ask(q, opts) });
+    }
+  };
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    setPrevious(undefined);
+    ask(query);
+  };
+
+  const followUp = (text: string, lang?: OutputLanguage) => {
+    if (!previous) return;
+    ask(text, { previous, language: lang, filters: { classes: [cls] } });
+  };
+
+  const loading = status.state === "loading";
+
+  return (
+    <div className="flex min-h-full flex-col">
+      <header className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur print:hidden">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl text-lg font-extrabold text-on-brand" style={{ backgroundImage: "linear-gradient(135deg, var(--brand), var(--brand-2))" }} aria-hidden>
+              P
+            </span>
+            <div>
+              <p className="font-display text-base font-extrabold leading-tight text-ink">{t("appName", ui)}</p>
+              <p className="text-xs text-muted">{t("forTeachers", ui)}</p>
+            </div>
+          </div>
+          <LanguageSwitch value={language} onChange={setLanguage} ui={ui} />
+        </div>
+      </header>
+
+      <main className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <aside className="print:hidden">
+          <div className="flex flex-col gap-4 rounded-card border border-card-border bg-card p-5 shadow-card lg:sticky lg:top-24">
+            <div>
+              <span id="class-label" className="text-sm font-semibold text-ink">{t("class", ui)}</span>
+              <div role="radiogroup" aria-labelledby="class-label" className="mt-2 grid grid-cols-2 gap-2">
+                {([10, 12] as const).map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    role="radio"
+                    aria-checked={cls === c}
+                    onClick={() => {
+                      setCls(c);
+                      setSubject("");
+                      setChapterKey("");
+                    }}
+                    className={`rounded-xl border px-3 py-2 font-semibold ${cls === c ? "border-brand bg-brand-tint text-brand" : "border-line hover:border-brand"}`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+              {t("subject", ui)}
+              <select
+                id="subject"
+                value={subject}
+                onChange={(e) => {
+                  setSubject(e.target.value);
+                  setChapterKey("");
+                }}
+                className="rounded-xl border border-line bg-surface px-3 py-2 font-normal"
+                disabled={!catalog}
+              >
+                <option value="">{t("anySubject", ui)}</option>
+                {subjects.map((s) => (
+                  <option key={s.name} value={s.name}>{s.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+              {t("chapter", ui)}
+              <select
+                id="chapter"
+                value={chapterKey}
+                onChange={(e) => setChapterKey(e.target.value)}
+                className="rounded-xl border border-line bg-surface px-3 py-2 font-normal"
+                disabled={!subject}
+              >
+                <option value="">{t("anyChapter", ui)}</option>
+                {[...new Set(chapters.map((c) => c.book))].map((book) => (
+                  <optgroup key={book} label={book}>
+                    {chapters.filter((c) => c.book === book).map((c) => (
+                      <option key={c.key} value={c.key} lang={c.medium}>{c.label}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+            {catalogError && <p className="text-sm text-danger">The syllabus could not be loaded. Run <code>npm run ingest</code> and refresh.</p>}
+            <p className="text-xs text-muted">{t("review", ui)}</p>
+          </div>
+        </aside>
+
+        <section className="flex min-w-0 flex-col gap-6">
+          <form onSubmit={onSubmit} className="rounded-card border border-card-border bg-card p-5 shadow-card print:hidden">
+            <label htmlFor="query" className="font-display text-lg font-bold text-ink">{t("askLabel", ui)}</label>
+            <textarea
+              id="query"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  if (!loading) onSubmit(e);
+                }
+              }}
+              rows={2}
+              maxLength={500}
+              placeholder={t("askPlaceholder", ui)}
+              className="mt-2 w-full resize-y rounded-xl border border-line bg-surface px-4 py-3 text-base"
+            />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-muted">English · हिन्दी · Hinglish</p>
+              <button
+                type="submit"
+                disabled={loading || !query.trim()}
+                className="rounded-pill px-6 py-2.5 font-bold text-on-brand shadow-card disabled:cursor-not-allowed disabled:opacity-50"
+                style={{ backgroundImage: "linear-gradient(135deg, var(--brand), var(--brand-2))" }}
+              >
+                {t("make", ui)}
+              </button>
+            </div>
+          </form>
+
+          <div ref={resultRef} className="scroll-mt-24" aria-live="polite">
+            {status.state === "idle" && (
+              <Welcome
+                ui={ui}
+                onPick={(q, c) => {
+                  setQuery(q);
+                  setCls(c);
+                  setSubject("");
+                  setChapterKey("");
+                  setPrevious(undefined);
+                  ask(q, { filters: { classes: [c] } });
+                }}
+              />
+            )}
+            {status.state === "loading" && <LoadingSteps key={status.id} ui={ui} />}
+            {status.state === "error" && (
+              <MessageCard tone="error">
+                <p className="font-semibold text-ink">{status.message}</p>
+                <button type="button" onClick={status.retry} className="mt-4 rounded-pill border border-line px-4 py-2 text-sm font-semibold hover:border-brand">
+                  {t("tryAgain", ui)}
+                </button>
+              </MessageCard>
+            )}
+            {status.state === "done" && status.res.kind === "clarify" && (
+              <MessageCard tone="info">
+                <p className="font-semibold text-ink">{status.res.message}</p>
+                {status.res.options.length > 0 && (
+                  <ul className="mt-4 flex flex-col gap-2">
+                    {status.res.options.map((o) => (
+                      <li key={o.label}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const opt = o;
+                            if (opt.filters.classes?.[0]) setCls(opt.filters.classes[0] as 10 | 12);
+                            ask(opt.query ?? query, { filters: opt.filters });
+                          }}
+                          className="w-full rounded-xl border border-line px-4 py-3 text-left hover:border-brand"
+                        >
+                          {o.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </MessageCard>
+            )}
+            {status.state === "done" && status.res.kind === "refusal" && (
+              <MessageCard tone="stop">
+                <p className="font-semibold text-ink">{status.res.message}</p>
+                {status.res.suggestion && <p className="mt-2 text-muted">{status.res.suggestion}</p>}
+              </MessageCard>
+            )}
+            {status.state === "done" && status.res.kind === "kit" && (
+              <div className="flex flex-col gap-4">
+                <KitView key={status.res.meta.ms} res={status.res} ui={ui} />
+                <div className="flex flex-wrap items-center gap-2 print:hidden">
+                  <span className="text-sm font-semibold text-muted">{t("followUps", ui)}:</span>
+                  {[
+                    { label: t("simpler", ui), q: ui === "hi" ? "इसे और सरल बनाइए" : "Make it simpler" },
+                    { label: t("another", ui), q: ui === "hi" ? "एक और उदाहरण दीजिए" : "Give another example" },
+                    { label: t("shorter", ui), q: ui === "hi" ? "इसे छोटा कीजिए" : "Make it shorter" },
+                  ].map((f) => (
+                    <button key={f.label} type="button" onClick={() => followUp(f.q)} className="rounded-pill border border-line bg-card px-4 py-2 text-sm hover:border-brand">
+                      {f.label}
+                    </button>
+                  ))}
+                  {language !== "both" && (
+                    <button
+                      type="button"
+                      onClick={() => followUp(language === "hi" ? "Now in English" : "Now in Hindi", language === "hi" ? "en" : "hi")}
+                      className="rounded-pill border border-line bg-card px-4 py-2 text-sm hover:border-brand"
+                    >
+                      {language === "hi" ? t("inEnglish", ui) : t("inHindi", ui)}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-line px-4 py-4 text-center text-xs text-muted print:hidden">{t("unofficial", ui)}</footer>
+    </div>
+  );
+}
+
+/** What a follow-up needs to know about the kit it builds on. */
+function toPrevious(query: string, res: KitResponse): PreviousTurn {
+  const kit = res.kits.en ?? res.kits.hi!;
+  const top = res.sources.find((s) => s.chapter != null);
+  return {
+    query,
+    topic: kit.topic,
+    language: res.kits.en ? "en" : "hi",
+    intent: res.intent,
+    chapters: top ? [{ book_code: top.book_code, chapter: top.chapter! }] : [],
+  };
+}

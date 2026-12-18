@@ -16,8 +16,9 @@ export const models = {
   get fast() {
     return process.env.GEMINI_MODEL_FAST || "gemini-3.5-flash-lite";
   },
-  get embed() {
-    return process.env.GEMINI_MODEL_EMBED || "gemini-embedding-001";
+  /** A different model to try when the main one is overloaded (HTTP 503) or slow. */
+  get fallback() {
+    return process.env.GEMINI_MODEL_FALLBACK || "gemini-3.1-flash-lite";
   },
 };
 

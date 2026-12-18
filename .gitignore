@@ -49,3 +49,6 @@ next-env.d.ts
 # local agent runs
 /eval/runs/
 /eval/cache/
+
+# local editor/preview config
+/.claude/

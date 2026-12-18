@@ -10,6 +10,7 @@
   --brand-2: #2a7f0a;
   --brand-deep: #113f04;
   --brand-tint: rgba(22, 163, 74, 0.1);
+  --on-brand: #ffffff; /* text on brand-coloured fills */
   --accent: #ffb300; /* fills and icons only: fails contrast as text */
   --ink: #223141;
   --text: #2e3a2f;
@@ -30,6 +31,7 @@
     --brand-2: #4caf50;
     --brand-deep: #0b2603;
     --brand-tint: rgba(129, 199, 132, 0.14);
+    --on-brand: #0b2603;
     --ink: #eef2ec;
     --text: #dce3da;
     --muted: #9aaa9b;
@@ -47,6 +49,7 @@
   --color-brand-2: var(--brand-2);
   --color-brand-deep: var(--brand-deep);
   --color-brand-tint: var(--brand-tint);
+  --color-on-brand: var(--on-brand);
   --color-accent: var(--accent);
   --color-ink: var(--ink);
   --color-text: var(--text);

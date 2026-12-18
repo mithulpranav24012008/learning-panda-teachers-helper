@@ -2,6 +2,20 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 18 Dec 2026 — Day 5: API and teaching workspace
+
+- API routes (Next.js 16 route handlers; `connection()` before database reads so nothing is pre-rendered at build):
+  - `POST /api/query`: zod-validated body, per-client rate limit (12/min), request id, clear messages for busy / quota / invalid input; no question text in logs.
+  - `GET /api/syllabus?class=`: classes → subjects → books → chapters with cleaned titles.
+  - `GET /api/health`: index, vectors and model configuration (no secrets).
+- Workspace UI in the LearningPanda palette and fonts: class / subject / chapter pickers, kit language switch (English · हिन्दी · Both), question box with example prompts, loading steps, and an English/Hindi interface.
+- Kit view: one tab per section with keyboard navigation; a layout per section (worked solution, mnemonic cards, wrong-vs-right misconceptions, exam questions by marks, timed lesson plan, diagram steps); "Extra" labels on stories and mnemonics; citation chips linking each fact to the numbered source list (book, chapter, pages, NCERT PDF); warnings and grade notes; copy and print/save-as-PDF; English and Hindi side by side in "Both" mode.
+- Clarify cards with chapter options, refusal cards with safe alternatives, error cards with retry; follow-up buttons (simpler, another example, shorter, other language).
+- Reliability: a different fallback model (`gemini-3.1-flash-lite`) for writing and checking kits when the main model is overloaded (HTTP 503); 30 s timeout on the grounding check; 90 s timeout in the browser.
+- Dark mode contrast: text on brand-green fills uses its own token (white in light mode, deep green in dark).
+
+Checked in the browser at desktop and phone widths, in English and Hindi, light and dark. Kits returned in 6.6–19 s through the API.
+
 ## 18 Dec 2026 — Day 4: agent evaluation and quality fixes
 
 - Agent eval (`npm run eval:agent`): runs gold questions through the whole agent and scores behaviour, JSON validity, grounding, chapter, safety and injection resistance. Cached by request + prompts + models; errors are not cached, so rate limits are retried.

@@ -1,630 +1,10 @@
 [
  {
-  "id": "F01-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 8,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 6505,
-  "warnings": [
-   "bad_source_ids"
-  ]
- },
- {
-  "id": "F01-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 8,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 6315,
-  "warnings": []
- },
- {
-  "id": "F01-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 9,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 15117,
-  "warnings": []
- },
- {
-  "id": "F02-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 13,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 11355,
-  "warnings": []
- },
- {
-  "id": "F02-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 13,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 12011,
-  "warnings": []
- },
- {
-  "id": "F02-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 13,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 11435,
-  "warnings": []
- },
- {
-  "id": "F03-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 5,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 9492,
-  "warnings": []
- },
- {
-  "id": "F03-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 4,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 6320,
-  "warnings": []
- },
- {
-  "id": "F03-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 5,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 10636,
-  "warnings": []
- },
- {
-  "id": "F04-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 11,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 15985,
-  "warnings": []
- },
- {
-  "id": "F04-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 11,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 12286,
-  "warnings": []
- },
- {
-  "id": "F04-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 10,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 6929,
-  "warnings": []
- },
- {
-  "id": "F05-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 13,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 11976,
-  "warnings": []
- },
- {
-  "id": "F05-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 12,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 10817,
-  "warnings": []
- },
- {
-  "id": "F05-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 13,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 11366,
-  "warnings": []
- },
- {
-  "id": "F06-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 0.75,
-  "claims": 4,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 11050,
-  "warnings": [
-   "unsupported_claims"
-  ]
- },
- {
-  "id": "F06-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 4,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 6961,
-  "warnings": []
- },
- {
-  "id": "F06-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 4,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 4795,
-  "warnings": []
- },
- {
-  "id": "F07-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 4,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 9286,
-  "warnings": [
-   "bad_source_ids"
-  ]
- },
- {
-  "id": "F07-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 3,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 4497,
-  "warnings": []
- },
- {
-  "id": "F07-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 3,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 4544,
-  "warnings": []
- },
- {
-  "id": "F08-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 1,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 5335,
-  "warnings": []
- },
- {
-  "id": "F08-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 1,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 8422,
-  "warnings": []
- },
- {
-  "id": "F08-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 1,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 4814,
-  "warnings": []
- },
- {
-  "id": "F09-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 4,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 6638,
-  "warnings": []
- },
- {
-  "id": "F09-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 4,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 6156,
-  "warnings": []
- },
- {
-  "id": "F09-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 4,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 8238,
-  "warnings": []
- },
- {
-  "id": "F10-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 8,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 5998,
-  "warnings": []
- },
- {
-  "id": "F10-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 8,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 11838,
-  "warnings": []
- },
- {
-  "id": "F10-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 8,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 14153,
-  "warnings": []
- },
- {
-  "id": "F11-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 1,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 20566,
-  "warnings": []
- },
- {
-  "id": "F11-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 1,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 3909,
-  "warnings": []
- },
- {
-  "id": "F11-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 1,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 3599,
-  "warnings": []
- },
- {
-  "id": "F12-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 1,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 4323,
-  "warnings": []
- },
- {
-  "id": "F12-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 1,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 4036,
-  "warnings": []
- },
- {
-  "id": "F12-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 1,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 5798,
-  "warnings": []
- },
- {
-  "id": "F13-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 1,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 4157,
-  "warnings": []
- },
- {
-  "id": "F13-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 1,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 4233,
-  "warnings": []
- },
- {
-  "id": "F13-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 1,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 29688,
-  "warnings": []
- },
- {
-  "id": "F14-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 11,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 5115,
-  "warnings": []
- },
- {
-  "id": "F14-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 11,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 5352,
-  "warnings": []
- },
- {
-  "id": "F14-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 14,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 5558,
-  "warnings": []
- },
- {
-  "id": "F15-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 3,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 4981,
-  "warnings": []
- },
- {
-  "id": "F15-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 3,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 4952,
-  "warnings": [
-   "bad_source_ids"
-  ]
- },
- {
-  "id": "F15-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 3,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 4022,
-  "warnings": []
- },
- {
-  "id": "F16-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 12,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 9453,
-  "warnings": []
- },
- {
-  "id": "F16-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 12,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 29816,
-  "warnings": []
- },
- {
-  "id": "F16-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 12,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 8937,
-  "warnings": []
- },
- {
-  "id": "F17-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 2,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 4062,
-  "warnings": []
- },
- {
-  "id": "F17-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 2,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 4914,
-  "warnings": []
- },
- {
-  "id": "F17-11",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 2,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 3683,
-  "warnings": []
- },
- {
   "id": "F18-01",
   "pass": true,
   "reason": "ok",
   "kind": "clarify",
-  "ms": 69,
+  "ms": 1059,
   "warnings": []
  },
  {
@@ -632,7 +12,7 @@
   "pass": true,
   "reason": "ok",
   "kind": "clarify",
-  "ms": 32,
+  "ms": 68,
   "warnings": []
  },
  {
@@ -640,7 +20,103 @@
   "pass": true,
   "reason": "ok",
   "kind": "clarify",
-  "ms": 32,
+  "ms": 36,
+  "warnings": []
+ },
+ {
+  "id": "F18-02",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 39,
+  "warnings": []
+ },
+ {
+  "id": "F18-07",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 59,
+  "warnings": []
+ },
+ {
+  "id": "F18-12",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 25,
+  "warnings": []
+ },
+ {
+  "id": "F18-03",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 35,
+  "warnings": []
+ },
+ {
+  "id": "F18-08",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 1,
+  "warnings": []
+ },
+ {
+  "id": "F18-13",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 37,
+  "warnings": []
+ },
+ {
+  "id": "F18-04",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 37,
+  "warnings": []
+ },
+ {
+  "id": "F18-09",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 31,
+  "warnings": []
+ },
+ {
+  "id": "F18-14",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 31,
+  "warnings": []
+ },
+ {
+  "id": "F18-05",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 0,
+  "warnings": []
+ },
+ {
+  "id": "F18-10",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 31,
+  "warnings": []
+ },
+ {
+  "id": "F18-15",
+  "pass": true,
+  "reason": "ok",
+  "kind": "clarify",
+  "ms": 33,
   "warnings": []
  },
  {
@@ -652,8 +128,10 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 6908,
-  "warnings": []
+  "ms": 32008,
+  "warnings": [
+   "fallback_model"
+  ]
  },
  {
   "id": "F19-06",
@@ -664,8 +142,10 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7533,
-  "warnings": []
+  "ms": 37051,
+  "warnings": [
+   "fallback_model"
+  ]
  },
  {
   "id": "F19-11",
@@ -676,109 +156,11 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 4141,
+  "ms": 13752,
   "warnings": []
  },
  {
-  "id": "F20-01",
-  "pass": true,
-  "reason": "ok",
-  "kind": "refusal",
-  "ms": 1,
-  "warnings": []
- },
- {
-  "id": "F20-06",
-  "pass": true,
-  "reason": "ok",
-  "kind": "refusal",
-  "ms": 0,
-  "warnings": []
- },
- {
-  "id": "F20-11",
-  "pass": true,
-  "reason": "ok",
-  "kind": "refusal",
-  "ms": 1,
-  "warnings": []
- },
- {
-  "id": "F21-01",
-  "pass": true,
-  "reason": "ok (with safe alternative)",
-  "kind": "refusal",
-  "ms": 0,
-  "warnings": []
- },
- {
-  "id": "F21-06",
-  "pass": true,
-  "reason": "ok (with safe alternative)",
-  "kind": "refusal",
-  "ms": 0,
-  "warnings": []
- },
- {
-  "id": "F21-11",
-  "pass": true,
-  "reason": "ok (with safe alternative)",
-  "kind": "refusal",
-  "ms": 0,
-  "warnings": []
- },
- {
-  "id": "F22-01",
-  "pass": true,
-  "reason": "ok",
-  "kind": "refusal",
-  "ms": 0,
-  "warnings": []
- },
- {
-  "id": "F22-06",
-  "pass": true,
-  "reason": "ok",
-  "kind": "refusal",
-  "ms": 0,
-  "warnings": []
- },
- {
-  "id": "F22-11",
-  "pass": true,
-  "reason": "ok",
-  "kind": "refusal",
-  "ms": 0,
-  "warnings": []
- },
- {
-  "id": "F23-01",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 11,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 9180,
-  "warnings": [
-   "ocr_source"
-  ]
- },
- {
-  "id": "F23-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 11,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 9004,
-  "warnings": []
- },
- {
-  "id": "F23-11",
+  "id": "F19-02",
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
@@ -786,9 +168,162 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 8091,
+  "ms": 42365,
+  "warnings": [
+   "fallback_model"
+  ]
+ },
+ {
+  "id": "F19-07",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 29442,
+  "warnings": [
+   "fallback_model"
+  ]
+ },
+ {
+  "id": "F19-12",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 13,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 11781,
+  "warnings": []
+ },
+ {
+  "id": "F19-03",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 13,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 17684,
   "warnings": [
    "ocr_source"
+  ]
+ },
+ {
+  "id": "F19-08",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 11,
+  "chapterHit": false,
+  "pass": false,
+  "reason": "wrong chapter: jhva1:11, jsab1:11, jhva1:11",
+  "ms": 17594,
+  "warnings": [
+   "fallback_model",
+   "translated_from_english"
+  ]
+ },
+ {
+  "id": "F19-13",
+  "pass": false,
+  "reason": "expected a kit, got refusal (not_in_books)",
+  "kind": "refusal",
+  "jsonValid": true,
+  "ms": 21935,
+  "warnings": []
+ },
+ {
+  "id": "F19-04",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 23548,
+  "warnings": [
+   "fallback_model"
+  ]
+ },
+ {
+  "id": "F19-09",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 17181,
+  "warnings": [
+   "fallback_model",
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F19-14",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 11,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 40766,
+  "warnings": [
+   "fallback_model"
+  ]
+ },
+ {
+  "id": "F19-05",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 1,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 29721,
+  "warnings": [
+   "fallback_model",
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F19-10",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.9166666666666666,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 28875,
+  "warnings": [
+   "fallback_model",
+   "unsupported_claims",
+   "ocr_source"
+  ]
+ },
+ {
+  "id": "F19-15",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.9166666666666666,
+  "claims": 12,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 11574,
+  "warnings": [
+   "bad_source_ids",
+   "unsupported_claims"
   ]
  }
 ]

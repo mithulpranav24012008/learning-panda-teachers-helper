@@ -4,7 +4,7 @@ An AI agent for teachers. Pick any CBSE Class 10 or 12 topic and get a ready-to-
 
 Team **Render Nest** · unofficial entry to the LearningPanda National AI Agents Hackathon 2026 (build window 18–25 Dec 2026).
 
-> **Status: in progress (Day 4 of 8).** Data, hybrid search, the agent pipeline and the evaluation are done; the teaching UI comes next. See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
+> **Status: in progress (Day 5 of 8).** Data, hybrid search, the agent, the evaluation, the API and the teaching workspace are done; sign-in, history and the syllabus browser come next. See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Setup
 

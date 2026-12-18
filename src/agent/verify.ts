@@ -57,24 +57,42 @@ const VerdictSchema = z.object({
 let verifyPrompt: string | null = null;
 
 /** Ask the fast model which claims are not supported by the sources. */
-async function checkClaims(claims: Claim[], sources: SearchHit[]): Promise<{ index: number; supported: boolean; reason: string }[]> {
+async function checkClaims(claims: Claim[], sources: SearchHit[], model: string): Promise<{ index: number; supported: boolean; reason: string }[]> {
   verifyPrompt ??= fs.readFileSync(path.join(process.cwd(), "prompts", "system", "verify.md"), "utf8");
   const list = claims.map((c, i) => `${i}. [cites: ${c.source_ids.join(", ") || "none"}] ${c.text}`).join("\n");
-  const res = await withRetry(
-    () =>
-      gemini().models.generateContent({
-        model: models.fast,
-        contents: `CLAIMS:\n${list}\n\nSOURCES:\n${sourceBlocks(sources)}`,
-        config: {
-          systemInstruction: verifyPrompt!,
-          responseMimeType: "application/json",
-          responseJsonSchema: z.toJSONSchema(VerdictSchema, { target: "draft-7" }),
-          temperature: 0,
-        },
-      }),
-    { retries: 2 },
-  );
-  return VerdictSchema.parse(JSON.parse(res.text ?? "{}")).results;
+  // A stalled call must not hang the request: give up after 30 s (the kit is then marked "not fully checked").
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), Number(process.env.VERIFY_TIMEOUT_MS ?? 30_000));
+  try {
+    const res = await withRetry(
+      () =>
+        gemini().models.generateContent({
+          model,
+          contents: `CLAIMS:\n${list}\n\nSOURCES:\n${sourceBlocks(sources)}`,
+          config: {
+            systemInstruction: verifyPrompt!,
+            responseMimeType: "application/json",
+            responseJsonSchema: z.toJSONSchema(VerdictSchema, { target: "draft-7" }),
+            temperature: 0,
+            abortSignal: controller.signal,
+          },
+        }),
+      { retries: 2 },
+    );
+    return VerdictSchema.parse(JSON.parse(res.text ?? "{}")).results;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Check claims with the fast model, then with the fallback model if the first is overloaded. */
+async function checkWithFallback(claims: Claim[], sources: SearchHit[]) {
+  try {
+    return await checkClaims(claims, sources, models.fast);
+  } catch (err) {
+    if (models.fallback === models.fast) throw err;
+    return await checkClaims(claims, sources, models.fallback);
+  }
 }
 
 export async function verifyKit(kit: Kit, sources: SearchHit[]): Promise<Verification> {
@@ -85,7 +103,7 @@ export async function verifyKit(kit: Kit, sources: SearchHit[]): Promise<Verific
   const uncited = claims.filter((c) => c.source_ids.length === 0);
   let verdicts: { index: number; supported: boolean; reason: string }[];
   try {
-    verdicts = await checkClaims(claims, sources);
+    verdicts = await checkWithFallback(claims, sources);
   } catch (err) {
     console.warn(`[verify] grounding check skipped: ${(err as Error).message?.slice(0, 100)}`);
     return { badIds, claims, unsupported: uncited.map((claim) => ({ claim, reason: "no valid source cited" })), unsupportedRatio: uncited.length / claims.length, skipped: true };

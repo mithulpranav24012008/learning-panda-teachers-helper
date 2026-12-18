@@ -153,8 +153,9 @@ export async function generateKit(input: GenerateInput): Promise<Generated> {
   } catch (err) {
     const status = errorStatus(err);
     const reason = (err as Error)?.name === "AbortError" ? "timeout" : status ? `HTTP ${status}` : (err as Error)?.message?.slice(0, 80);
-    console.warn(`[generate] ${models.generate} failed (${reason}); falling back to ${models.fast}`);
-    const text = await callModel(models.fast, message, sections, input.language, FALLBACK_TIMEOUT_MS);
-    return { kit: parseKit(text, sections, input.language), model: models.fast, fellBack: true };
+    const fallback = models.fallback !== models.generate ? models.fallback : models.fast;
+    console.warn(`[generate] ${models.generate} failed (${reason}); falling back to ${fallback}`);
+    const text = await callModel(fallback, message, sections, input.language, FALLBACK_TIMEOUT_MS);
+    return { kit: parseKit(text, sections, input.language), model: fallback, fellBack: true };
   }
 }
