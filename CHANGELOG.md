@@ -2,6 +2,21 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 18 Dec 2026 — Day 7: fixes, polish and documentation
+
+- Spelling correction for search: a query word that is not in the books is matched to the closest book word (edit distance on Unicode code points, so Devanagari works), from an FTS5 vocabulary table; plus a small teacher-word → textbook-word map ("naming" → "nomenclature"). Fixes the two logged failures ("संघवात" → federalism; "carbon compounds ka naming wala topic" → Carbon and its Compounds).
+- Eval cache key now includes the search code, so search changes re-run the agent eval.
+- The fallback-model notice is no longer a warning (it is a normal path; the kit footer names the model).
+- Accessibility: in-text links are always underlined. Phones: the header no longer sticks to the top (it took 40% of the screen).
+- Screenshots (`docs/screenshots/`, `scripts/screenshots.ts`), architecture doc, demo-video script (`DEMO.md`), final README.
+
+| Retrieval recall@5 | Class filter | Open |
+|---|---|---|
+| Hybrid (Day 4) | 0.974 | 0.930 |
+| **Hybrid + spelling correction** | **0.982** | **0.940** |
+
+Lighthouse (mobile, production build): performance 94–95, accessibility 100, best practices 100 on sign-in, workspace, history, syllabus and about.
+
 ## 18 Dec 2026 — Day 6: sign-in, history, syllabus browser, end-to-end tests
 
 - Teacher sign-in: demo-teacher login with HMAC-signed, httpOnly session cookies (7 days). The secret comes from `AUTH_SECRET`, or is generated once into `data/auth-secret`. Signing in again with the same name returns the same teacher. Only a display name is stored; no student data. Google sign-in is not set up (it needs OAuth credentials).

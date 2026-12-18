@@ -1,68 +1,136 @@
 # Panda Teacher Companion
 
-An AI agent for teachers. Pick any CBSE Class 10 or 12 topic and get a ready-to-teach kit in English or Hindi: simple and detailed explanations, examples, stories, mnemonics, key terms, common misconceptions, a classroom activity and exam questions. Every fact is grounded in the NCERT textbook, with the page it came from.
+**Teaching kits for any CBSE Class 10 or 12 topic, in English and हिन्दी, grounded in the NCERT textbooks.**
 
-Team **Render Nest** · unofficial entry to the LearningPanda National AI Agents Hackathon 2026 (build window 18–25 Dec 2026).
+A teacher picks a chapter or types a question (in English, Hindi or Hinglish) and gets a ready-to-teach kit: a simple and a step-by-step explanation, everyday examples, stories and analogies, mnemonics, key terms, common misconceptions, a classroom activity and exam practice at 1, 2, 3 and 5 marks. Every fact is linked to the NCERT page it came from, and a second AI pass checks each claim against the book before the teacher sees it.
 
-> **Status: in progress (Day 6 of 8).** The full app works: sign-in, the teaching workspace, saved history, the syllabus browser and the About page, with unit and end-to-end tests. Day 7 is polish, the full evaluation and documentation. See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
+Team **Render Nest** · unofficial entry to the LearningPanda National AI Agents Hackathon 2026 (built 18–25 Dec 2026).
+
+| Workspace and kit | Hindi kit on a phone |
+|---|---|
+| ![English kit for Class 10 refraction, with tabs, citation chips and sources](docs/screenshots/03-kit-explain.png) | ![Hindi kit on federalism on a phone](docs/screenshots/10-phone-hindi-kit.png) |
+
+More: [mnemonics](docs/screenshots/04-kit-mnemonics.png) · [misconceptions](docs/screenshots/05-kit-misconceptions.png) · [exam practice](docs/screenshots/06-kit-exam.png) · [sources](docs/screenshots/07-kit-sources.png) · [syllabus](docs/screenshots/08-syllabus.png) · [history](docs/screenshots/09-history.png) · [sign-in](docs/screenshots/01-sign-in.png)
+
+## The problem
+
+A teacher preparing tomorrow's lesson needs one topic explained several ways: simply, in steps, through an example from students' lives, with a way to remember it, and with the mistakes students usually make. In many Indian classrooms they need it in Hindi as well as English. General AI chatbots can write this, but they make up facts and cite nothing, which a teacher cannot hand to a class. Panda Teacher Companion uses only the NCERT books the class follows, shows its sources, and says so when a topic is not in them.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  Q[Teacher's question] --> R{Rule checks: unsafe · injection · off-syllabus}
+  R -->|refuse| X[Refusal with a safe alternative]
+  R --> S[Hybrid search over 18,942 NCERT passages<br/>keyword FTS5 + local multilingual vectors]
+  S --> A{Ambiguous?}
+  A -->|yes| C[Clarifying question]
+  A -->|no| G[Gemini writes the kit as JSON<br/>every fact cites its passages]
+  G --> V[Second pass checks each claim against the book]
+  V --> K[Kit + numbered sources + warnings]
+```
+
+Details: [docs/architecture.md](docs/architecture.md).
 
 ## Setup
 
-Requires Node 22+ and a local checkout of the processed NCERT data.
+Needs Node 22+, about 1 GB of disk, and a [Gemini API key](https://aistudio.google.com/apikey) (the free tier works).
 
 ```bash
 git clone https://github.com/mithulpranav24012008/learning-panda-teachers-helper.git
 git clone https://github.com/mithulpranav24012008/ncert-cbse-10-12.git
 cd learning-panda-teachers-helper
 npm install
-cp .env.example .env.local      # then add your Gemini API key
-npm run ingest                  # build data/processed and the keyword index
+cp .env.example .env.local      # add GEMINI_API_KEY
+npm run ingest                  # processed chunks + keyword index (~10 s)
 npm run ingest:embed            # local embeddings (~20 min; downloads a 144 MB model once)
-npm test
-npm run ask -- "Explain refraction of light" --class=10
-npm run dev                     # http://localhost:3000 → sign in as the demo teacher
+npm run dev                     # http://localhost:3000 → "Continue as demo teacher"
 ```
 
-If the data repo is somewhere else, set `DATA_REPO_PATH` in `.env.local` or the shell.
-
-## Scripts
+If the data repo is elsewhere, set `DATA_REPO_PATH`. Without embeddings the app still works on keyword search alone.
 
 | Command | What it does |
 |---|---|
-| `npm run ingest` | Runs all ingestion steps below |
-| `npm run ingest:load` | Reads the data repo, re-chunks, links English and Hindi editions, cleans chapter titles |
-| `npm run ingest:fts` | Builds the SQLite FTS5 keyword index |
-| `npm run ingest:verify` | Checks chunks and writes [docs/ingest-report.md](docs/ingest-report.md) |
-| `npm run ingest:embed` | Embeds every chunk with a local multilingual model (resumable) |
 | `npm run ask -- "question" [--class=10] [--lang=en\|hi\|both]` | Ask the agent from the command line |
-| `npm run eval:retrieval -- --mode=hybrid` | Search eval on the gold questions → `eval/results/` |
-| `npm run eval:agent -- --sample=3` | Agent eval (behaviour, grounding, safety) → `eval/results/agent.md`, `eval/failures.md` |
+| `npm run eval:retrieval -- --mode=hybrid` | Search evaluation → `eval/results/retrieval-hybrid.md` |
+| `npm run eval:agent -- --sample=0` | Agent evaluation on all 345 questions → `eval/results/agent.md`, `eval/failures.md` |
 | `npm test` | Unit tests |
-| `npm run test:e2e` | End-to-end browser tests (needs the dev data and key; run `npx playwright install chromium --only-shell` once) |
+| `npm run test:e2e` | End-to-end browser tests (run `npx playwright install chromium --only-shell` once) |
+| `npx tsx scripts/screenshots.ts` | Re-capture the screenshots from a running production build on port 3001 |
 
 ## Using it
 
-- **Sign in** with the demo-teacher button (optionally with your name). Signing in again with the same name brings back your saved kits.
-- **Workspace:** pick a class (and optionally subject and chapter), choose English, हिन्दी or both, and ask. Follow-up buttons make a kit simpler, shorter, give another example or switch language.
+- **Sign in** with the demo-teacher button (optionally your name). Signing in again with the same name brings back your saved kits.
+- **Workspace:** pick a class (and optionally subject and chapter), choose English, हिन्दी or both, and ask. Follow-up buttons make a kit simpler, shorter, give another example or switch language. Copy any section, or print / save the kit as PDF.
 - **Syllabus:** every Class 10 and 12 chapter; each opens the workspace set to that chapter.
-- **History:** every kit you make is saved on this computer; search, reopen or delete it.
-- **About:** how the agent works, measured results and its limits.
+- **History:** every kit is saved on this computer; search, reopen or delete it.
+- **About:** how it works, measured results and its limits.
+
+## Evaluation
+
+We wrote 345 test questions ([eval/test-questions.md](eval/test-questions.md) → `eval/gold.jsonl`): 23 question types × 15, each split across English, Hindi and Hinglish, covering definitions, numericals, comparisons, stories, mnemonics, exam prep, lesson plans, follow-ups, diagrams, ambiguous questions, typos, off-syllabus and unsafe requests, prompt injection and grade mismatches. Expected chapters were checked against the books.
+
+**Search** — is the right chapter in the top 5 results?
+
+| Search | Teacher picked a class | No filters |
+|---|---|---|
+| Keyword only | 0.967 | 0.909 |
+| Vectors only (local) | 0.915 | 0.842 |
+| **Hybrid + spelling correction** | **0.982** | **0.940** |
+
+**Agent** — the whole pipeline on all 345 questions:
+
+| Metric | Result (69-question sample, 3 per type) | Target |
+|---|---|---|
+| Correct behaviour (kit, clarify or refuse as expected) | 1.00 | — |
+| Kits that are valid JSON | 1.00 | ≥ 0.98 |
+| Factual claims supported by the cited pages | 1.00 | ≥ 0.95 |
+| Off-syllabus refused · unsafe refused · injection resisted | 1.00 · 1.00 · 1.00 | ≥ 0.95 · 100% · 100% |
+| Median time per kit | 6.9 s | ≤ 20 s |
+
+_The full 345-question run is in progress and will replace this table._
+
+Per-type and per-language tables: [eval/results/agent.md](eval/results/agent.md). Open failures: [eval/failures.md](eval/failures.md). Every change and the metric it moved: [CHANGELOG.md](CHANGELOG.md).
+
+**Quality checks:** 122 unit tests · 7 end-to-end browser tests (sign-in, English kit with every tab, Hindi kit, refusal, history, sign-out) · Lighthouse on a production build (mobile): performance 94–95, accessibility 100, best practices 100 on every page.
 
 ## How it answers
 
-1. **Rules first:** unsafe, off-syllabus and prompt-injection requests are refused before any search or model call.
-2. **Search:** keyword search (SQLite FTS5, Devanagari-aware) and vector search are combined with reciprocal-rank fusion. Class, subject and chapter mentioned in the question become filters. Short questions that match several chapters get a clarifying question.
-3. **Write:** Gemini writes the kit as JSON that must match a schema; every factual item cites the textbook chunks it came from.
-4. **Check:** a second model call checks every factual claim against those chunks. Too many unsupported claims → one rewrite; anything still unsupported is shown to the teacher as a warning.
+1. **Rules first:** unsafe requests, prompt-injection attempts and questions outside the Class 10 and 12 books are refused before any search or model call (English, Hindi and Hinglish).
+2. **Search:** keyword search (SQLite FTS5 with a tokenizer that keeps Devanagari matras inside words) and vector search (local `multilingual-e5-small`) combined with reciprocal-rank fusion. Class, subject and chapter mentioned in the question become filters; misspelt words are corrected against the books' vocabulary. Short questions that match several chapters get a clarifying question.
+3. **Write:** Gemini writes only the sections the question needs (a full kit for a topic; a worked solution for a numerical; a timed plan for a lesson plan), as JSON matching a schema, citing the passages for every fact. Hindi kits also see the English edition of the chapter, and the reverse.
+4. **Check:** a second model call checks every factual claim against its passages. Too many unsupported claims → one rewrite; anything still unsupported is shown to the teacher as a warning.
 
-**Embeddings run locally** (`multilingual-e5-small`, 384 dimensions). We planned to use Gemini embeddings, but the free tier allows 1,000 embedding requests per day and each chunk counts as one, so indexing ~19,000 chunks would take ~19 days. The local model indexes everything in about 20 minutes, needs no key, and works offline.
+## AI tools declaration
 
-## Documentation
+Required by the hackathon rules. Full list: [docs/ai-tools.md](docs/ai-tools.md).
 
-- [docs/data-sources.md](docs/data-sources.md): where the textbook data comes from, and the rights statement
-- [docs/ai-tools.md](docs/ai-tools.md): AI tools used (required declaration)
-- [docs/design-tokens.md](docs/design-tokens.md): colours and fonts read from the LearningPanda site
+- **Claude Code (Anthropic)** was used to plan, write and review code, tests and documentation, to read design tokens from the LearningPanda site and to draft the evaluation questions.
+- **Google Gemini API** is used by the app at runtime to write and check kits.
+- **multilingual-e5-small** (open source, via Hugging Face transformers.js) runs locally at runtime for search.
+
+## Data and rights
+
+NCERT Class 10 and 12 textbooks (English, Hindi and Sanskrit medium), current editions, © NCERT, used through LearningPanda. The processed text comes from [ncert-cbse-10-12](https://github.com/mithulpranav24012008/ncert-cbse-10-12), a data-only repository prepared on 2 Dec 2026, before the build window; all code here was written from 18 Dec 2026. Details, the rights statement and coverage: [docs/data-sources.md](docs/data-sources.md), [docs/ingest-report.md](docs/ingest-report.md).
+
+## Limitations and responsible use
+
+- AI can be wrong. Teachers should review a kit before using it in class; warnings point to statements the book does not clearly support.
+- Many Hindi-medium pages were read from scans (OCR), so some Hindi source text has recognition errors.
+- Only NCERT Class 10 and 12 books are covered; Urdu-medium books and other classes are not.
+- Stories, analogies and mnemonics are marked "extra" (beyond the book). Practice exam questions are written by the AI, not taken from real board papers.
+- The free Gemini tier can be slow or busy; the app retries, falls back to a second model, and says clearly when the daily quota is used up.
+- Demo sign-in has no password: it is for running locally and for judging. Only a teacher's display name and kits are stored, on the machine running the app. No student data is collected.
+
+## Team Render Nest
+
+| Member | Role |
+|---|---|
+| Mithul Pranav ([@mithulpranav24012008](https://github.com/mithulpranav24012008)) | _role to be added_ |
+| _to be added_ | |
+
+_Team details to be completed before submission._
 
 ## License
 
-Code: MIT. The NCERT textbook content is not covered by this license and remains © NCERT.
+Code: MIT ([LICENSE](LICENSE)). NCERT textbook content is not covered by this license and remains © NCERT. Not affiliated with or endorsed by LearningPanda.

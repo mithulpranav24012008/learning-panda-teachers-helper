@@ -71,6 +71,8 @@ async function main() {
   n += buf.length;
 
   db.exec(`INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild'); INSERT INTO chunks_fts(chunks_fts) VALUES('optimize');`);
+  // Vocabulary of the index (word → number of chunks), used for spelling correction at query time.
+  db.exec(`CREATE VIRTUAL TABLE chunks_vocab USING fts5vocab(chunks_fts, 'row');`);
   db.close();
   console.log(`Indexed ${n} chunks → ${FTS_DB}`);
 }

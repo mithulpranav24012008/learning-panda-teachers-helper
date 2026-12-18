@@ -1,6 +1,7 @@
 import { searchDb } from "./db";
 import { embedQuery } from "./embed-query";
 import { keywordSearch, type RankedId } from "./keyword";
+import { expansionTerms } from "./spell";
 import type { SearchFilters, SearchHit } from "./types";
 import { vectorIndex, vectorSearch } from "./vector";
 
@@ -38,9 +39,12 @@ export async function search(query: string, opts: SearchOptions = {}): Promise<S
   let mode = opts.mode ?? "hybrid";
   if (mode !== "keyword" && !vectorIndex()) mode = "keyword";
 
+  // Add spelling corrections and textbook synonyms ("संघवात" → "संघवाद", "naming" → "nomenclature").
+  const extra = expansionTerms(query);
+  const expanded = extra.length ? `${query} ${extra.join(" ")}` : query;
   const lists: Record<string, RankedId[]> = {};
-  if (mode !== "vector") lists.keyword = keywordSearch(query, filters, 50);
-  if (mode !== "keyword") lists.vector = vectorSearch(await embedQuery(query), filters, 50);
+  if (mode !== "vector") lists.keyword = keywordSearch(expanded, filters, 50);
+  if (mode !== "keyword") lists.vector = vectorSearch(await embedQuery(expanded), filters, 50);
 
   const fused = fuse(lists).slice(0, limit);
   if (fused.length === 0) return [];

@@ -317,7 +317,7 @@ function SourceList({ sources, ui }: { sources: SourceRef[]; ui: UiLang }) {
                 {s.quality !== "ok" ? " · OCR" : ""}
               </span>
               {s.source_url && (
-                <a href={s.source_url} target="_blank" rel="noreferrer" className="text-brand underline-offset-2 hover:underline">
+                <a href={s.source_url} target="_blank" rel="noreferrer" className="text-brand underline underline-offset-2 hover:decoration-2">
                   ncert.nic.in ↗
                 </a>
               )}

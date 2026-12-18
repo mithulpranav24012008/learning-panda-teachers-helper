@@ -195,7 +195,7 @@ export function Workspace({ teacher, initial }: { teacher: string; initial: Work
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur print:hidden">
+      <header className="z-20 border-b border-line bg-surface/90 backdrop-blur print:hidden sm:sticky sm:top-0">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <BrandMark />
           <SiteNav teacher={teacher} hindi={ui === "hi"} />

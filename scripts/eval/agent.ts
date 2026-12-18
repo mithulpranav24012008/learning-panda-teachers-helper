@@ -38,8 +38,11 @@ function promptVersion(): string {
       if (fs.statSync(p).isFile()) h.update(fs.readFileSync(p));
     }
   }
-  for (const f of ["src/agent/index.ts", "src/agent/generate.ts", "src/agent/verify.ts", "src/agent/router.ts", "src/agent/understand.ts", "src/agent/schema.ts", "src/agent/retrieve.ts"]) {
-    h.update(fs.readFileSync(path.join(ROOT, f)));
+  // The agent and the search code both change answers.
+  for (const dir of ["src/agent", "src/lib/search"]) {
+    for (const f of fs.readdirSync(path.join(ROOT, dir)).filter((x) => x.endsWith(".ts")).sort()) {
+      h.update(fs.readFileSync(path.join(ROOT, dir, f)));
+    }
   }
   h.update(`${models.generate}|${models.fast}|${LOCAL_EMBED_MODEL}|${fs.existsSync(path.join(ROOT, "data/index/vectors.bin"))}`);
   return h.digest("hex").slice(0, 12);

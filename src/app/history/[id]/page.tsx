@@ -26,7 +26,7 @@ export default async function SavedKitPage({ params }: { params: Promise<{ id: s
       title="Saved kit"
       intro={
         <>
-          You asked “{kit.query}” on {when}. <Link href="/history" className="text-brand underline-offset-2 hover:underline">Back to history</Link>
+          You asked “{kit.query}” on {when}. <Link href="/history" className="text-brand underline underline-offset-2 hover:decoration-2">Back to history</Link>
         </>
       }
     >

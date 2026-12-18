@@ -13,7 +13,7 @@ const STEPS = [
 ];
 
 const RESULTS = [
-  ["Right chapter in the top 5 search results", "0.974 with a class picked · 0.930 without"],
+  ["Right chapter in the top 5 search results", "0.982 with a class picked · 0.940 without"],
   ["Kits that match the textbook (factual claims supported)", "1.00 on a 69-question sample"],
   ["Unsafe, off-syllabus and prompt-injection requests handled", "100%"],
   ["Time to a kit", "about 7 s median"],
@@ -80,7 +80,7 @@ export default async function AboutPage() {
       </section>
 
       <p className="text-sm text-muted">
-        Built by Team Render Nest for the LearningPanda National AI Agents Hackathon 2026 (unofficial entry). <Link href="/" className="text-brand underline-offset-2 hover:underline">Open the workspace</Link>
+        Built by Team Render Nest for the LearningPanda National AI Agents Hackathon 2026 (unofficial entry). <Link href="/" className="text-brand underline underline-offset-2 hover:decoration-2">Open the workspace</Link>
       </p>
     </PageShell>
   );

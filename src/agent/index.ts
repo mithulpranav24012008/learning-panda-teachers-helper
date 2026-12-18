@@ -143,7 +143,7 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
       kits[lang] = gen.kit;
       modelUsed = gen.model;
       grounding[lang] = { claims: check.claims.length, unsupported: check.skipped ? null : check.unsupported.length };
-      if (gen.fellBack) warnings.push({ code: "fallback_model", message: `The main model was slow or busy, so ${gen.model} wrote this kit.` });
+      // A fallback model is a normal path, not a problem for the teacher: the kit footer names the model.
       if (check.badIds.length) warnings.push({ code: "bad_source_ids", message: "Some citations pointed to sources that were not retrieved and were removed.", details: check.badIds });
       if (check.unsupported.length) {
         warnings.push({
