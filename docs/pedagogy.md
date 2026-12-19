@@ -15,9 +15,9 @@ The model is general-purpose Gemini; it is **not** trained or fine-tuned on stud
 | Electric circuits | Class 10 Electricity; Class 12 Current Electricity | 4 | Shipstone (1984); McDermott & Shaffer (1992) |
 | Light and vision | Class 10 Light, Human Eye; Class 12 Ray Optics | 3 | Guesne (1985); Goldberg & McDermott (1986, 1987); Driver et al. (1994) |
 | Plants, ecosystems, chemical change | Class 10 Life Processes, Our Environment, Chemical Reactions; Class 12 Ecosystem | 4 | Driver et al. (1994) |
-| Inheritance and evolution | Class 10 Heredity; Class 12 Evolution | 3 | Bishop & Anderson (1990) |
+| Inheritance and evolution | Class 10 Heredity; Class 12 Evolution | 2 | Bishop & Anderson (1990) |
 
-Coverage is deliberately narrow: only findings we could tie to a specific, checkable study. Other chapters fall back to misconceptions the model proposes, which have no research badge and should be reviewed by the teacher. To add an entry, give it a stable id, the chapters (`book_code:chapter`, English-medium), the misconception, the research note, and a reference you have read.
+Coverage is deliberately narrow: only findings we could tie to a specific study. Every citation has been checked against its DOI or ISBN record; 2 findings are confirmed by the paper's abstract and 11 are marked to teachers as "not yet checked against the full text" (books and paywalled papers). See [reference-check.md](reference-check.md). Other chapters fall back to misconceptions the model proposes, which have no research badge and should be reviewed by the teacher. To add an entry, give it a stable id, the chapters (`book_code:chapter`, English-medium), the misconception, the research note, and a reference you have read.
 
 ## 2. Teaching principles in the prompt
 
@@ -41,7 +41,7 @@ Every kit, whatever the teacher asked for, has a **Hook the class** section writ
 |---|---|---|
 | Minds wander more the longer students only listen, and they remember less | 3–4 **attention resets** (think–pair–share, predict-then-check, show-me boards…), roughly every 8–10 minutes, where every student must respond | Risko et al. (2012); Szpunar et al. (2013); Freeman et al. (2014) |
 | No question in their mind | A **hook**: a puzzle, prediction or everyday mystery they cannot yet explain, paid off later in the lesson | Loewenstein (1994); Gruber et al. (2014) |
-| The topic seems useless to them | **Why it matters**: links to their own lives, in their words | Hulleman & Harackiewicz (2009) |
+| The topic seems useless to them | **Why it matters**: links to their own lives, in their words | Hulleman & Harackiewicz (2009), strongest for students who expect to do badly |
 | Too much at once | One idea per line in **Say it like this**, words before symbols | Sweller (1988) |
 | Being told instead of asked | **Say it like this**: conversational lines the teacher can say, asking before telling | Freeman et al. (2014) |
 | Curiosity is lost at the bell | A **cliffhanger** the next lesson answers | Loewenstein (1994) |
@@ -60,6 +60,8 @@ The automatic eval (`npm run eval:agent`) measures facts and behaviour. The rati
 
 ## References
 
+All checked against their DOI or ISBN records on 19 Dec 2026; details and links in [reference-check.md](reference-check.md).
+
 - Bradbury, N. A. (2016). Attention span during lectures: 8 seconds, 10 minutes, or more? *Advances in Physiology Education*, 40(4), 509–513.
 - Freeman, S., Eddy, S. L., McDonough, M., Smith, M. K., Okoroafor, N., Jordt, H., & Wenderoth, M. P. (2014). Active learning increases student performance in science, engineering, and mathematics. *PNAS*, 111(23), 8410–8415.
 - Gruber, M. J., Gelman, B. D., & Ranganath, C. (2014). States of curiosity modulate hippocampus-dependent learning via the dopaminergic circuit. *Neuron*, 84(2), 486–496.
@@ -72,8 +74,8 @@ The automatic eval (`npm run eval:agent`) measures facts and behaviour. The rati
 - Anderson, L. W., & Krathwohl, D. R. (Eds.). (2001). *A Taxonomy for Learning, Teaching, and Assessing*. Longman.
 - Bishop, B. A., & Anderson, C. W. (1990). Student conceptions of natural selection and its role in evolution. *Journal of Research in Science Teaching*, 27(5), 415–427.
 - Driver, R., Squires, A., Rushworth, P., & Wood-Robinson, V. (1994). *Making Sense of Secondary Science: Research into Children's Ideas*. Routledge.
-- Goldberg, F. M., & McDermott, L. C. (1986). Student difficulties in understanding image formation by a plane mirror. *The Physics Teacher*, 24(8), 472–480.
+- Goldberg, F. M., & McDermott, L. C. (1986). Student difficulties in understanding image formation by a plane mirror. *The Physics Teacher*, 24(8), 472–481.
 - Goldberg, F. M., & McDermott, L. C. (1987). An investigation of student understanding of the real image formed by a converging lens or concave mirror. *American Journal of Physics*, 55(2), 108–119.
 - Guesne, E. (1985). Light. In R. Driver, E. Guesne & A. Tiberghien (Eds.), *Children's Ideas in Science*. Open University Press.
-- McDermott, L. C., & Shaffer, P. S. (1992). Research as a guide for curriculum development: An example from introductory electricity. Part I. *American Journal of Physics*, 60(11), 994–1003.
+- McDermott, L. C., & Shaffer, P. S. (1992). Research as a guide for curriculum development: An example from introductory electricity. Part I: Investigation of student understanding. *American Journal of Physics*, 60(11), 994–1003.
 - Shipstone, D. M. (1984). A study of children's understanding of electricity in simple DC circuits. *European Journal of Science Education*, 6(2), 185–198.

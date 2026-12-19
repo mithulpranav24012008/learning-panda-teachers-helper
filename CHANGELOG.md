@@ -2,6 +2,12 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 19 Dec 2026 — Research references checked
+
+- Every reference (17) checked against its published record: Crossref/DOI for articles, Open Library/ISBN for books. Corrected Goldberg & McDermott (1986) pages (472–481), the full McDermott & Shaffer (1992) title, and removed an unconfirmable page range for Guesne (1985). Each reference now links to its DOI or ISBN record.
+- Each finding compared with the paper's abstract. 2 misconceptions are confirmed by the abstract; 11 come from studies of exactly that topic but could not be checked against the text (books, paywalled papers), and the app now tells teachers so. Removed "acquired traits are inherited" (not in the cited paper's findings) and rewrote "individuals evolve" to match what Bishop & Anderson report. 13 entries remain.
+- Report: [docs/reference-check.md](docs/reference-check.md). Nothing was used to train a model.
+
 ## 19 Dec 2026 — Hooking students: attention research in every kit
 
 - **"Hook the class" section in every kit**, written for the teacher's exact request (a numerical is hooked on its problem, a mnemonic on why the list is hard to remember, and so on); the panel shows the question it is for. Teachers do not need to ask for it separately. It gives: why students drift on this topic and the fix for each; an opening hook (puzzle, prediction, everyday mystery…) with when to pay it off; why it matters to students; 4–7 lines the teacher can say; 3–4 attention resets about every 8–10 minutes; a cliffhanger for next class.

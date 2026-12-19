@@ -15,6 +15,10 @@ describe("research misconceptions", () => {
       expect(m.chapters.length).toBeGreaterThan(0);
       for (const c of m.chapters) expect(c).toMatch(/^[a-z]{4}\d:\d+$/);
       for (const r of m.refs) expect(REFERENCES[r]).toBeDefined();
+      expect(["abstract", "topic"]).toContain(m.check);
+    }
+    for (const r of Object.values(REFERENCES)) {
+      expect(r.url).toMatch(/^https:\/\/(doi\.org\/10\.|openlibrary\.org\/isbn\/)/);
     }
   });
 

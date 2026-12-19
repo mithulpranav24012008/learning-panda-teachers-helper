@@ -95,7 +95,25 @@ function ResearchNote({ id, ui }: { id?: string; ui: UiLang }) {
         📚 {ui === "hi" ? "शोध में दर्ज" : "Documented in research"}: {refs.map((x) => x.short).join("; ")}
       </summary>
       <p className="mt-1" lang="en">{r.note}</p>
-      <ul className="mt-1 list-disc pl-4" lang="en">{refs.map((x) => <li key={x.short}>{x.full}</li>)}</ul>
+      <ul className="mt-1 list-disc pl-4" lang="en">
+        {refs.map((x) => (
+          <li key={x.short}>
+            {x.full}{" "}
+            <a href={x.url} target="_blank" rel="noreferrer" className="text-brand">
+              {ui === "hi" ? "स्रोत" : "Source"} ↗
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1 italic">
+        {r.check === "abstract"
+          ? ui === "hi"
+            ? "संदर्भ जाँचा गया; यह निष्कर्ष शोधपत्र के सार (abstract) में दिया गया है।"
+            : "Citation checked; this finding is stated in the paper's abstract."
+          : ui === "hi"
+            ? "संदर्भ जाँचा गया और यह इसी विषय पर विद्यार्थियों की धारणाओं का अध्ययन है, पर यह विशेष निष्कर्ष अभी पूरे पाठ से नहीं जाँचा गया।"
+            : "Citation checked, and the study is about students' ideas on this topic; this exact finding has not yet been checked against the full text."}
+      </p>
     </details>
   );
 }
