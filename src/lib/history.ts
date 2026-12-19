@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import type { KitResponse } from "../agent/types";
 import { appDb } from "./app-db";
+import type { KitRating } from "./pedagogy/rubric";
 
 export interface HistoryItem {
   id: string;
@@ -41,9 +42,16 @@ export function listKits(teacherId: string, search = "", limit = 100): HistoryIt
 }
 
 /** One saved kit, only if it belongs to this teacher. */
-export function getKit(teacherId: string, id: string): (HistoryItem & { response: KitResponse }) | null {
-  const row = appDb().prepare("SELECT * FROM kits WHERE id = ? AND teacher_id = ?").get(id, teacherId) as (HistoryItem & { response: string }) | undefined;
-  return row ? { ...row, response: JSON.parse(row.response) as KitResponse } : null;
+export function getKit(teacherId: string, id: string): (HistoryItem & { response: KitResponse; rating: KitRating | null }) | null {
+  const row = appDb().prepare("SELECT * FROM kits WHERE id = ? AND teacher_id = ?").get(id, teacherId) as
+    | (HistoryItem & { response: string; rating: string | null })
+    | undefined;
+  return row ? { ...row, response: JSON.parse(row.response) as KitResponse, rating: row.rating ? (JSON.parse(row.rating) as KitRating) : null } : null;
+}
+
+/** Save the owner's checklist rating of a kit. */
+export function rateKit(teacherId: string, id: string, rating: KitRating): boolean {
+  return appDb().prepare("UPDATE kits SET rating = ? WHERE id = ? AND teacher_id = ?").run(JSON.stringify(rating), id, teacherId).changes > 0;
 }
 
 export function deleteKit(teacherId: string, id: string): boolean {

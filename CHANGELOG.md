@@ -2,6 +2,15 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 19 Dec 2026 — Teaching layer from learning research
+
+- **Research misconceptions:** 14 misconceptions documented in science-education research (electric circuits, light and vision, plant nutrition and respiration, energy in ecosystems, conservation of mass, inheritance and evolution), mapped to Class 10 and 12 NCERT chapters with their studies. The agent is given the ones for the retrieved chapters; kits record which they used, unknown ids are removed, and the teacher sees the study. Corrections are still grounded in the book.
+- **Teaching principles** in the system prompt: prior knowledge first, concrete before abstract, worked example then practice, small steps, confront misconceptions, retrieval and a final check, measurable outcomes.
+- **Kit structure:** learning outcomes on every kit; Bloom's level and CBSE format on every practice question (at least three levels, including apply or higher, and one competency-based question); lesson plans now have a prior-knowledge hook and an exit ticket.
+- **Teacher ratings:** a five-item "Rate this kit" checklist on every saved kit, and `npm run eval:ratings` to report it. Teaching quality is now measured by teachers, not only facts by the automatic eval.
+- Live check: an English Ohm's-law kit used two research misconceptions and four Bloom-tagged questions (understand, apply, analyse; one assertion–reason); a Hindi photosynthesis lesson plan had a prior-knowledge hook from Class 9 and an exit ticket.
+- Tests: +5 unit tests; e2e now covers the language switch and saving a rating (10 tests, all passing). The history test expects the extra kits the language switch now makes.
+
 ## 18 Dec 2026 — Day 7, part 2: chapter reader, language switch, LearningPanda look, security
 
 - **Syllabus chapters open the book.** Each chapter in the syllabus now opens a reader at `/syllabus/<book>/<chapter>` with the NCERT text and page numbers, a "Make a teaching kit for this chapter" button, the NCERT PDF link, the other-language edition (English ⇄ हिन्दी) and previous/next chapter. (It used to send teachers back to the workspace.) The search index stores each chunk's overlap length so the reader shows the text once.

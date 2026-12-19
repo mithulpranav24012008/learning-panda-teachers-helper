@@ -41,5 +41,8 @@ export function appDb(): Database.Database {
   const cols = db.prepare("PRAGMA table_info(teachers)").all() as { name: string }[];
   if (!cols.some((c) => c.name === "device")) db.exec("ALTER TABLE teachers ADD COLUMN device TEXT");
   db.exec("CREATE INDEX IF NOT EXISTS teachers_device ON teachers(device, name)");
+  // A teacher's checklist rating of a kit (src/lib/pedagogy/rubric.ts).
+  const kitCols = db.prepare("PRAGMA table_info(kits)").all() as { name: string }[];
+  if (!kitCols.some((c) => c.name === "rating")) db.exec("ALTER TABLE kits ADD COLUMN rating TEXT");
   return db;
 }

@@ -50,9 +50,9 @@ Written by Team Render Nest for this project. Each section shows the quality and
 
 ```json
 [
-  { "wrong": "Current gets used up as it passes through a bulb.", "correct": "The same current flows through every part of a series circuit. The bulb changes electrical energy into heat and light; the current is not used up." },
-  { "wrong": "Plants get their food from the soil.", "correct": "Plants make their own food (glucose) by photosynthesis from carbon dioxide and water using sunlight. The soil gives water and minerals, not food." },
-  { "wrong": "In a democracy the majority can decide anything.", "correct": "Democracy also needs power sharing and respect for minorities. Majority rule alone can break a country apart, as the Sri Lanka example shows." }
+  { "wrong": "Current gets used up as it passes through a bulb.", "correct": "The same current flows through every part of a series circuit. The bulb changes electrical energy into heat and light; the current is not used up.", "research_id": "elec-current-used-up" },
+  { "wrong": "Plants get their food from the soil.", "correct": "Plants make their own food (glucose) by photosynthesis from carbon dioxide and water using sunlight. The soil gives water and minerals, not food.", "research_id": "plant-food-from-soil" },
+  { "wrong": "In a democracy the majority can decide anything.", "correct": "Democracy also needs power sharing and respect for minorities. Majority rule alone can break a country apart, as the Sri Lanka example shows.", "research_id": "" }
 ]
 ```
 
@@ -61,10 +61,10 @@ Written by Team Render Nest for this project. Each section shows the quality and
 ```json
 {
   "questions": [
-    { "marks": 1, "question": "What is the pH of a neutral solution?" },
-    { "marks": 2, "question": "Why should curd and other sour foods not be kept in brass or copper vessels?" },
-    { "marks": 3, "question": "What is a neutralisation reaction? Give two examples." },
-    { "marks": 5, "question": "How is baking soda produced? Write the chemical equation and give three uses." }
+    { "marks": 1, "question": "Assertion (A): Curd should not be kept in a copper vessel. Reason (R): Acids react with some metals. (a) Both A and R are true and R explains A (b) Both are true but R does not explain A (c) A is true, R is false (d) A is false, R is true", "level": "understand", "format": "assertion_reason" },
+    { "marks": 2, "question": "A student's stomach hurts after a spicy meal. Which kind of substance should the antacid be, and why?", "level": "apply", "format": "short_answer" },
+    { "marks": 3, "question": "What is a neutralisation reaction? Give two examples.", "level": "understand", "format": "short_answer" },
+    { "marks": 5, "question": "How is baking soda produced? Write the chemical equation, give three uses, and say which use depends on it releasing carbon dioxide.", "level": "analyse", "format": "long_answer" }
   ],
   "model_answer": {
     "question": "What is a neutralisation reaction? Give two examples.",

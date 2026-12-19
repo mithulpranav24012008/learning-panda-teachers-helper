@@ -2,8 +2,10 @@
 
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Kit } from "@/agent/schema";
+import { BLOOM_LEVELS, type BloomLevel, type QuestionFormat } from "@/lib/pedagogy/levels";
 import type { KitResponse, SourceRef, Warning } from "@/agent/types";
 import { SECTION_LABELS, t, type UiLang } from "./i18n";
+import { REFERENCES, misconceptionById } from "@/lib/pedagogy/misconceptions";
 
 const ORDER = [
   "simple_explanation",
@@ -44,6 +46,71 @@ function ExtraBadge({ ui }: { ui: UiLang }) {
 
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-2xl border border-line bg-card p-4 ${className}`}>{children}</div>;
+}
+
+const BLOOM_LABELS: Record<BloomLevel, Record<UiLang, string>> = {
+  remember: { en: "Remember", hi: "स्मरण" },
+  understand: { en: "Understand", hi: "बोध" },
+  apply: { en: "Apply", hi: "अनुप्रयोग" },
+  analyse: { en: "Analyse", hi: "विश्लेषण" },
+  evaluate: { en: "Evaluate", hi: "मूल्यांकन" },
+  create: { en: "Create", hi: "सृजन" },
+};
+
+const FORMAT_LABELS: Record<QuestionFormat, Record<UiLang, string>> = {
+  mcq: { en: "MCQ", hi: "बहुविकल्पी" },
+  assertion_reason: { en: "Assertion–Reason", hi: "अभिकथन–कारण" },
+  short_answer: { en: "Short answer", hi: "लघु उत्तर" },
+  long_answer: { en: "Long answer", hi: "दीर्घ उत्तर" },
+  case_based: { en: "Case-based", hi: "केस आधारित" },
+};
+
+/** "Documented in research" note under a misconception, with the study it comes from. */
+function ResearchNote({ id, ui }: { id?: string; ui: UiLang }) {
+  const r = misconceptionById(id);
+  if (!r) return null;
+  const refs = r.refs.map((k) => REFERENCES[k]);
+  return (
+    <details className="mt-2 text-xs text-muted">
+      <summary className="cursor-pointer font-semibold text-ink">
+        📚 {ui === "hi" ? "शोध में दर्ज" : "Documented in research"}: {refs.map((x) => x.short).join("; ")}
+      </summary>
+      <p className="mt-1" lang="en">{r.note}</p>
+      <ul className="mt-1 list-disc pl-4" lang="en">{refs.map((x) => <li key={x.short}>{x.full}</li>)}</ul>
+    </details>
+  );
+}
+
+/** How the practice questions spread across Bloom's levels. */
+function BloomSpread({ levels, ui }: { levels: (BloomLevel | undefined)[]; ui: UiLang }) {
+  const used = new Set(levels);
+  if (!used.size) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-1 text-xs text-muted">
+      <span className="mr-1 font-semibold">{ui === "hi" ? "चिंतन स्तर (ब्लूम):" : "Thinking levels (Bloom):"}</span>
+      {BLOOM_LEVELS.map((l) => (
+        <span key={l} className={`rounded-pill px-2 py-0.5 ${used.has(l) ? "bg-brand-tint font-semibold text-brand" : "border border-line"}`}>
+          {BLOOM_LABELS[l][ui]}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** "By the end, students will be able to…" for the whole kit. */
+function Outcomes({ res, langs, ui }: { res: KitResponse; langs: ("en" | "hi")[]; ui: UiLang }) {
+  const lists = langs.map((l) => [l, res.kits[l]?.learning_outcomes ?? []] as const).filter(([, o]) => o.length);
+  if (!lists.length) return null;
+  return (
+    <section className="rounded-card border border-card-border bg-card px-5 py-4 shadow-card" aria-label={ui === "hi" ? "अधिगम परिणाम" : "Learning outcomes"}>
+      <h3 className="text-sm font-bold uppercase tracking-wide text-muted">{ui === "hi" ? "अधिगम परिणाम" : "Learning outcomes"}</h3>
+      <div className={`mt-2 grid gap-4 ${lists.length > 1 ? "lg:grid-cols-2" : ""}`}>
+        {lists.map(([l, o]) => (
+          <ul key={l} lang={l} className="list-disc space-y-1 pl-5">{o.map((x, i) => <li key={i}>{x}</li>)}</ul>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 /** Renders one section of one kit. */
@@ -159,6 +226,7 @@ function SectionBody({ kit, section, index, ui }: { kit: Kit; section: Section; 
               <div className="rounded-xl border border-danger/30 bg-danger/5 p-3">
                 <span className="mb-1 block text-xs font-bold uppercase tracking-wide text-danger">✗ {ui === "hi" ? "भ्रांति" : "Students often think"}</span>
                 {m.wrong}
+                <ResearchNote id={m.research_id} ui={ui} />
               </div>
               <div className="rounded-xl border border-success/30 bg-success/5 p-3">
                 <span className="mb-1 block text-xs font-bold uppercase tracking-wide text-success">✓ {ui === "hi" ? "सही बात" : "Actually"}</span>
@@ -196,7 +264,19 @@ function SectionBody({ kit, section, index, ui }: { kit: Kit; section: Section; 
           {marks.map((m) => (
             <div key={m}>
               <h4 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">{m} {ui === "hi" ? "अंक" : m === 1 ? "mark" : "marks"}</h4>
-              <ol className="list-decimal space-y-2 pl-5">{e.questions.filter((q) => q.marks === m).map((q, i) => <li key={i}>{q.question}</li>)}</ol>
+              <ol className="list-decimal space-y-3 pl-5">
+                {e.questions.filter((q) => q.marks === m).map((q, i) => (
+                  <li key={i}>
+                    {q.question}
+                    {(q.level || q.format) && (
+                      <span className="ml-2 inline-flex flex-wrap gap-1 align-middle">
+                        {q.level && <span className="chip chip-green py-0.5" title={ui === "hi" ? "ब्लूम स्तर" : "Bloom's level"}>{BLOOM_LABELS[q.level][ui]}</span>}
+                        {q.format && <span className="chip py-0.5">{FORMAT_LABELS[q.format][ui]}</span>}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ol>
             </div>
           ))}
           <Card>
@@ -204,6 +284,7 @@ function SectionBody({ kit, section, index, ui }: { kit: Kit; section: Section; 
             <p className="mt-1 text-muted">{e.model_answer.question}</p>
             <ul className="mt-2 list-disc space-y-1 pl-5">{e.model_answer.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
           </Card>
+          <BloomSpread levels={e.questions.map((q) => q.level).filter(Boolean)} ui={ui} />
           <p className="text-xs text-muted">{ui === "hi" ? "अभ्यास प्रश्न — वास्तविक बोर्ड प्रश्नपत्रों से नहीं।" : "Practice questions written for this kit — not from real board papers."}</p>
         </div>
       );
@@ -213,7 +294,16 @@ function SectionBody({ kit, section, index, ui }: { kit: Kit; section: Section; 
       if (!p) return null;
       return (
         <div className="flex flex-col gap-4">
-          <ul className="list-disc space-y-1 pl-5">{p.objectives.map((o, i) => <li key={i}>{o}</li>)}</ul>
+          <div>
+            <h4 className="mb-1 text-sm font-bold uppercase tracking-wide text-muted">{ui === "hi" ? "उद्देश्य" : "Objectives"}</h4>
+            <ul className="list-disc space-y-1 pl-5">{p.objectives.map((o, i) => <li key={i}>{o}</li>)}</ul>
+          </div>
+          {p.prior_knowledge && (
+            <Card>
+              <h4 className="font-bold">{ui === "hi" ? "पूर्व ज्ञान से जोड़ें" : "Start from what they know"}</h4>
+              <p className="mt-1">{p.prior_knowledge}</p>
+            </Card>
+          )}
           <ol className="relative flex flex-col gap-3 border-l-2 border-line pl-5">
             {p.phases.map((ph, i) => (
               <li key={i}>
@@ -223,6 +313,9 @@ function SectionBody({ kit, section, index, ui }: { kit: Kit; section: Section; 
               </li>
             ))}
           </ol>
+          {p.exit_ticket && (
+            <p className="rounded-xl border border-brand/30 bg-brand-tint px-4 py-3"><strong>{ui === "hi" ? "निकास प्रश्न: " : "Exit ticket: "}</strong>{p.exit_ticket}</p>
+          )}
           <p className="text-sm text-muted">{ui === "hi" ? "कुल" : "Total"}: {p.minutes} {ui === "hi" ? "मिनट" : "min"}</p>
         </div>
       );
@@ -269,9 +362,18 @@ export function sectionText(kit: Kit, section: Section): string {
     case "activity":
       return k.activity ? [`${k.activity.title} (${k.activity.minutes} min)`, ...k.activity.steps.map((s, i) => `${i + 1}. ${s}`), `Safety: ${k.activity.safety}`, `Check: ${k.activity.check_question}`].join("\n") : "";
     case "exam":
-      return k.exam ? k.exam.questions.map((q) => `[${q.marks}] ${q.question}`).join("\n") : "";
+      return k.exam ? k.exam.questions.map((q) => `[${q.marks}${q.level ? ` · ${q.level}` : ""}] ${q.question}`).join("\n") : "";
     case "lesson_plan":
-      return k.lesson_plan ? k.lesson_plan.phases.map((p) => `${p.minutes} min — ${p.title}: ${p.teacher_does}`).join("\n") : "";
+      return k.lesson_plan
+        ? [
+            ...k.lesson_plan.objectives.map((o) => `• ${o}`),
+            k.lesson_plan.prior_knowledge ? `Prior knowledge: ${k.lesson_plan.prior_knowledge}` : "",
+            ...k.lesson_plan.phases.map((p) => `${p.minutes} min — ${p.title}: ${p.teacher_does}`),
+            k.lesson_plan.exit_ticket ? `Exit ticket: ${k.lesson_plan.exit_ticket}` : "",
+          ]
+            .filter(Boolean)
+            .join("\n")
+        : "";
     case "summary":
       return (k.summary ?? []).map((s) => `• ${s.text}`).join("\n");
     case "links":
@@ -382,6 +484,7 @@ export function KitView({ res, ui }: { res: KitResponse; ui: UiLang }) {
       </header>
 
       {gradeNote && <p className="rounded-xl border border-brand/30 bg-brand-tint px-4 py-3 text-sm text-ink">{gradeNote}</p>}
+      <Outcomes res={res} langs={langs} ui={ui} />
       <WarningList warnings={res.warnings} />
 
       <div role="tablist" aria-label="Kit sections" onKeyDown={onKey} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 print:hidden">

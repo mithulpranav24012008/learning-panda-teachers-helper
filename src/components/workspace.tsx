@@ -9,6 +9,7 @@ import { EXAMPLES, t, type UiLang } from "./i18n";
 import { KitView } from "./kit-view";
 import { BrandMark, SiteNav } from "./site-nav";
 import { SiteFooter } from "./site-footer";
+import { KitRatingForm } from "./kit-rating";
 
 type Status =
   | { state: "idle" }
@@ -382,6 +383,9 @@ export function Workspace({ teacher, initial }: { teacher: string; initial: Work
             {status.state === "done" && status.res.kind === "kit" && (
               <div className="flex flex-col gap-4">
                 <KitView key={status.res.meta.ms} res={status.res} ui={ui} />
+                {(status.res as { history_id?: string }).history_id && (
+                  <KitRatingForm key={(status.res as { history_id?: string }).history_id} historyId={(status.res as { history_id?: string }).history_id!} ui={ui} />
+                )}
                 <div className="flex flex-wrap items-center gap-2 print:hidden">
                   <span className="text-sm font-semibold text-muted">{t("followUps", ui)}:</span>
                   {[

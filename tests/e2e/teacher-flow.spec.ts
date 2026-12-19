@@ -78,8 +78,14 @@ test("an English kit for a picked chapter, with every tab and sources", async ()
   await expect(sources).toContainText("Chapter 9");
 });
 
-test("a Hindi kit, with a Hindi interface", async () => {
+test("switching the language remakes the kit on screen in that language", async () => {
+  const heading = page.getByRole("article").getByRole("heading", { level: 2 });
+  await expect(heading).not.toHaveText(/[ऀ-ॿ]/);
   await page.getByRole("radio", { name: "हिन्दी" }).click();
+  await expect(heading).toHaveText(/[ऀ-ॿ]/, { timeout: 90_000 });
+});
+
+test("a Hindi kit, with a Hindi interface", async () => {
   await page.getByLabel("आप क्या पढ़ाना चाहते हैं?").fill("प्रकाश का अपवर्तन समझाइए");
   await page.getByRole("button", { name: "टीचिंग किट बनाइए" }).click();
   const tabs = page.getByRole("tablist", { name: "Kit sections" });
@@ -97,18 +103,29 @@ test("an off-syllabus question is refused politely", async () => {
 });
 
 test("history keeps both kits; a saved kit opens and can be deleted", async () => {
-  await page.getByRole("link", { name: "History" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "History" }).click();
   await expect(page).toHaveURL(/\/history$/);
+  // English kit, its Hindi version (language switch), the Hindi kit, and its English version (switching back
+  // to English on the shown Hindi kit before the off-syllabus question). The refusal is not saved.
   const items = page.getByRole("main").getByRole("listitem");
-  await expect(items).toHaveCount(2);
+  await expect(items).toHaveCount(4);
   await items.first().getByRole("link").click();
   await expect(page.getByRole("heading", { name: "Saved kit" })).toBeVisible();
   await expect(page.getByRole("tablist", { name: "Kit sections" })).toBeVisible();
 
+  // Teacher's checklist rating is saved and shown again on reload.
+  const rate = page.getByRole("region", { name: "Rate this kit" });
+  await rate.getByRole("group", { name: "The facts are correct" }).getByRole("button", { name: "Yes" }).click();
+  await rate.getByRole("group", { name: "Right level for my class" }).getByRole("button", { name: "Yes" }).click();
+  await rate.getByRole("button", { name: "Save rating" }).click();
+  await expect(rate.getByRole("status")).toHaveText("Saved ✓");
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Rate this kit" }).getByRole("group", { name: "The facts are correct" }).getByRole("button", { name: "Yes" })).toHaveAttribute("aria-pressed", "true");
+
   await page.getByRole("button", { name: "Delete from history" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page).toHaveURL(/\/history$/);
-  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(3);
 });
 
 test("signing out returns to the sign-in page", async () => {

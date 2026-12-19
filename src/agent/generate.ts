@@ -5,6 +5,7 @@ import { errorStatus, gemini, models, withRetry } from "../lib/gemini/client";
 import type { SearchHit } from "../lib/search/types";
 import { kitJsonSchema, kitSchemaFor, type Kit, type SectionName } from "./schema";
 import { sourceBlocks } from "./retrieve";
+import { misconceptionsFor, researchBlock } from "../lib/pedagogy/misconceptions";
 import type { FollowUp, Intent } from "./types";
 
 /** Which kit sections each kind of request gets. A plain topic gets the full kit. */
@@ -76,6 +77,16 @@ export interface GenerateInput {
   feedback?: string[];
 }
 
+/** Sections that use the research on student misconceptions. */
+const PEDAGOGY_SECTIONS = new Set<SectionName>(["misconceptions", "lesson_plan", "activity"]);
+
+/** Keep a misconception's research_id only if it names an entry we gave the model for these sources. */
+export function checkResearchIds(kit: Kit, sources: SearchHit[]): Kit {
+  if (!kit.misconceptions) return kit;
+  const allowed = new Set(misconceptionsFor(sources).map((m) => m.id));
+  return { ...kit, misconceptions: kit.misconceptions.map((m) => ({ ...m, research_id: allowed.has(m.research_id) ? m.research_id : "" })) };
+}
+
 export function buildUserMessage(input: GenerateInput, sections: SectionName[]): string {
   const lines = [`TEACHER REQUEST: ${input.query}`, `OUTPUT LANGUAGE: ${input.language === "hi" ? "hi (Hindi, Devanagari)" : "en (English)"}`];
   if (input.classLevel) lines.push(`CLASS LEVEL OF THE BOOK: Class ${input.classLevel}`);
@@ -92,6 +103,10 @@ export function buildUserMessage(input: GenerateInput, sections: SectionName[]):
     lines.push("NUMERICAL: solve with the numbers given in the TEACHER REQUEST above. Use worked examples in the SOURCES only for the method.");
   }
   lines.push(`SECTIONS TO FILL: ${sections.join(", ")}`);
+  if (sections.some((s) => PEDAGOGY_SECTIONS.has(s))) {
+    const research = researchBlock(misconceptionsFor(input.sources));
+    if (research) lines.push(research);
+  }
   if (input.feedback?.length) {
     lines.push(
       "A CHECK OF YOUR LAST ANSWER FOUND THESE PROBLEMS. Fix them: remove or correct anything not supported by the SOURCES, and cite correct source ids.",
@@ -149,13 +164,13 @@ export async function generateKit(input: GenerateInput): Promise<Generated> {
   const message = buildUserMessage(input, sections);
   try {
     const text = await callModel(models.generate, message, sections, input.language, PRIMARY_TIMEOUT_MS);
-    return { kit: parseKit(text, sections, input.language), model: models.generate, fellBack: false };
+    return { kit: checkResearchIds(parseKit(text, sections, input.language), input.sources), model: models.generate, fellBack: false };
   } catch (err) {
     const status = errorStatus(err);
     const reason = (err as Error)?.name === "AbortError" ? "timeout" : status ? `HTTP ${status}` : (err as Error)?.message?.slice(0, 80);
     const fallback = models.fallback !== models.generate ? models.fallback : models.fast;
     console.warn(`[generate] ${models.generate} failed (${reason}); falling back to ${fallback}`);
     const text = await callModel(fallback, message, sections, input.language, FALLBACK_TIMEOUT_MS);
-    return { kit: parseKit(text, sections, input.language), model: fallback, fellBack: true };
+    return { kit: checkResearchIds(parseKit(text, sections, input.language), input.sources), model: fallback, fellBack: true };
   }
 }

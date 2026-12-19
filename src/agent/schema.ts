@@ -6,6 +6,9 @@ import { z } from "zod";
  * Stories, analogies and mnemonics are "extra" (they may go beyond the book) and carry no sources.
  */
 
+import { BLOOM_LEVELS, QUESTION_FORMATS } from "../lib/pedagogy/levels";
+export { BLOOM_LEVELS, QUESTION_FORMATS, type BloomLevel, type QuestionFormat } from "../lib/pedagogy/levels";
+
 const sourceIds = z.array(z.string()).describe("Ids of the SOURCE blocks this is based on, e.g. [\"jesc1-ch09-004\"]");
 const Cited = z.object({ text: z.string(), source_ids: sourceIds });
 
@@ -38,9 +41,16 @@ export const KitSections = {
     .min(3)
     .describe("Key terms with one-line definitions in the textbook's wording; english_term is empty for English kits"),
   misconceptions: z
-    .array(z.object({ wrong: z.string(), correct: z.string(), source_ids: sourceIds }))
+    .array(
+      z.object({
+        wrong: z.string(),
+        correct: z.string(),
+        source_ids: sourceIds,
+        research_id: z.string().describe("The id from RESEARCH ON STUDENT MISCONCEPTIONS this is based on, e.g. \"elec-current-used-up\"; empty if none"),
+      }),
+    )
     .min(2)
-    .describe("2-4 common misconceptions with corrections"),
+    .describe("2-4 misconceptions students really have, with corrections; prefer the documented ones from the research list"),
   activity: z
     .object({
       title: z.string(),
@@ -53,17 +63,30 @@ export const KitSections = {
     .describe("One 5-10 minute classroom activity"),
   exam: z
     .object({
-      questions: z.array(z.object({ marks: z.number(), question: z.string() })).min(4),
+      questions: z
+        .array(
+          z.object({
+            marks: z.number(),
+            question: z.string(),
+            level: z.enum(BLOOM_LEVELS).describe("Bloom's level of thinking the question needs"),
+            format: z.enum(QUESTION_FORMATS).describe("CBSE question format"),
+          }),
+        )
+        .min(4),
       model_answer: z.object({ question: z.string(), points: z.array(z.string()) }),
     })
-    .describe("Practice questions: at least one each of 1, 2, 3 and 5 marks, and a model answer outline for one; never claim they are real past papers"),
+    .describe(
+      "Practice questions: at least one each of 1, 2, 3 and 5 marks; at least three different Bloom levels including apply or higher; at least one competency-based question (case_based or assertion_reason); a model answer outline for one; never claim they are real past papers",
+    ),
   lesson_plan: z
     .object({
       minutes: z.number(),
-      objectives: z.array(z.string()),
+      objectives: z.array(z.string()).describe("Measurable: 'Students will be able to <action verb> ...'"),
+      prior_knowledge: z.string().describe("What students already know (earlier class or chapter) and the opening question that connects to it"),
       phases: z.array(z.object({ minutes: z.number(), title: z.string(), teacher_does: z.string() })),
+      exit_ticket: z.string().describe("One quick question every student answers at the end, to check the objectives were met"),
     })
-    .describe("Timed lesson plan"),
+    .describe("Timed lesson plan: hook to prior knowledge, explain with a worked example, guided then independent practice, check for understanding"),
   summary: z.array(Cited).describe("Chapter summary, one point per item"),
   diagram: z
     .object({ name: z.string(), labels: z.array(z.string()), drawing_steps: z.array(z.string()), source_ids: sourceIds })
@@ -79,10 +102,16 @@ const KitBase = z.object({
   topic: z.string().describe("The topic, in the kit's language"),
   in_syllabus: z.boolean().describe("false if the SOURCES do not cover this topic"),
   grade_note: z.string().describe("If the teacher asked for a different class than the book's, say so here; else empty"),
+  learning_outcomes: z
+    .array(z.string())
+    .describe("2-3 measurable outcomes for this kit: 'Students will be able to <action verb> ...' (define, explain, calculate, compare, predict, design)"),
 });
 
-/** Full kit type: every section optional, since a focused request (e.g. a mnemonic) asks for a few. */
-export const KitSchema = KitBase.extend(
+/**
+ * Full kit type: every section optional, since a focused request (e.g. a mnemonic) asks for a few.
+ * learning_outcomes is optional here too: kits saved before it existed do not have it.
+ */
+export const KitSchema = KitBase.extend({ learning_outcomes: KitBase.shape.learning_outcomes.optional() }).extend(
   Object.fromEntries(SECTION_NAMES.map((n) => [n, KitSections[n].optional()])) as {
     [K in SectionName]: z.ZodOptional<(typeof KitSections)[K]>;
   },
