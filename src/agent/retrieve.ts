@@ -80,7 +80,11 @@ export function toSourceRef(h: SearchHit): SourceRef {
     chapter_title: h.chapter_title,
     section: h.section,
     pages,
-    source_url: h.chapter == null ? "https://ncert.nic.in/textbooks.php" : `https://ncert.nic.in/textbook/pdf/${h.book_code}${String(h.chapter).padStart(2, "0")}.pdf`,
+    // #page=N opens the chapter PDF at the cited page (page numbers are positions in the chapter PDF).
+    source_url:
+      h.chapter == null
+        ? "https://ncert.nic.in/textbooks.php"
+        : `https://ncert.nic.in/textbook/pdf/${h.book_code}${String(h.chapter).padStart(2, "0")}.pdf${h.page_start != null ? `#page=${h.page_start}` : ""}`,
     quality: h.quality,
   };
 }

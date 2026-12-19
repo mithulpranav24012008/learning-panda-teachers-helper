@@ -27,6 +27,18 @@ export default async function ChapterReader({ params }: { params: Promise<{ book
   const kitHref = `/?class=${view.cls}&subject=${encodeURIComponent(view.subject)}&chapter=${view.book.book_code}:${view.chapter}${lang === "hi" ? "&lang=hi" : ""}`;
   // Show a page label only where the page changes.
   const labels = view.passages.map((p) => pageLabel(p.page_start, p.page_end));
+  // An anchor (#page-N) at the first passage that contains each page, so a source can link to its exact page.
+  const seen = new Set<number>();
+  const anchors = view.passages.map((p) => {
+    const out: number[] = [];
+    if (p.page_start == null) return out;
+    for (let n = p.page_start; n <= (p.page_end ?? p.page_start); n++) {
+      if (seen.has(n)) continue;
+      seen.add(n);
+      out.push(n);
+    }
+    return out;
+  });
 
   return (
     <PageShell
@@ -66,6 +78,9 @@ export default async function ChapterReader({ params }: { params: Promise<{ book
           const show = Boolean(label) && label !== labels.slice(0, i).findLast(Boolean);
           return (
             <section key={i} aria-label={label ?? undefined}>
+              {anchors[i].map((n) => (
+                <span key={n} id={`page-${n}`} className="block scroll-mt-24" aria-hidden />
+              ))}
               {show && <p className="mt-6 border-t border-line pt-3 text-xs font-bold uppercase tracking-wide text-muted first:mt-2 first:border-0 first:pt-0">{label}</p>}
               <BookText text={p.text} />
             </section>

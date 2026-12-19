@@ -188,3 +188,20 @@ describe("research library", () => {
     expect(block).toContain("must not be cited as source_ids");
   });
 });
+
+describe("source links", () => {
+  const src = { id: "x", book_code: "jesc1", book_title: "Science", class: 10, subject: "Science", medium: "en" as const, chapter: 11, chapter_title: "Electricity", section: null, quality: "ok" };
+
+  it("open the NCERT chapter PDF and the reader at the cited page", async () => {
+    const { sourceLinks } = await import("@/components/kit-view");
+    const links = sourceLinks({ ...src, pages: "6–7", source_url: "https://ncert.nic.in/textbook/pdf/jesc111.pdf" });
+    expect(links).toEqual({ page: 6, pdf: "https://ncert.nic.in/textbook/pdf/jesc111.pdf#page=6", reader: "/syllabus/jesc1/11#page-6" });
+  });
+
+  it("replace an existing page fragment and fall back when there is no page", async () => {
+    const { sourceLinks } = await import("@/components/kit-view");
+    expect(sourceLinks({ ...src, pages: "9", source_url: "https://ncert.nic.in/textbook/pdf/jesc111.pdf#page=3" }).pdf).toBe("https://ncert.nic.in/textbook/pdf/jesc111.pdf#page=9");
+    expect(sourceLinks({ ...src, pages: "", source_url: "https://ncert.nic.in/textbook/pdf/jesc111.pdf" })).toEqual({ page: null, pdf: "https://ncert.nic.in/textbook/pdf/jesc111.pdf", reader: "/syllabus/jesc1/11" });
+    expect(sourceLinks({ ...src, chapter: null, pages: "", source_url: "https://ncert.nic.in/textbooks.php" }).reader).toBeNull();
+  });
+});

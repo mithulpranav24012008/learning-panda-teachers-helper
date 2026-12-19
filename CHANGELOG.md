@@ -2,6 +2,11 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 19 Dec 2026 — Sources open at the exact page
+
+- Each source under "Sources from the NCERT book" now has **Open NCERT PDF at page N**, which opens the official chapter PDF at the cited page (`#page=N`; the stored page numbers are positions in the chapter PDF, checked against the 24-page Electricity PDF), and **Read it here**, which opens the app's chapter reader scrolled to that page (`/syllabus/<book>/<chapter>#page-N`). Links are built from the page numbers, so kits saved earlier get them too.
+- Tests: +2 unit tests (149); e2e 10/10.
+
 ## 19 Dec 2026 — Research library: a teaching specialist by lookup, not training
 
 - Real fine-tuning is not possible on the free Gemini API (Google removed it in 2025; it is only on Google Cloud), and most papers are paywalled. Instead the agent now **looks up research** for every request.

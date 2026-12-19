@@ -559,6 +559,47 @@ function WarningList({ warnings }: { warnings: Warning[] }) {
   );
 }
 
+/** First page number of a source ("6–7" → 6), or null. */
+export function firstPage(pages: string | undefined): number | null {
+  const m = pages?.match(/\d+/);
+  return m ? Number(m[0]) : null;
+}
+
+/**
+ * Links to the exact page a source cites: the official NCERT chapter PDF opened at that page (#page=N, which
+ * browser PDF viewers honour; page numbers are positions in the chapter PDF), and the same page in our reader.
+ * Built from the page numbers, so kits saved before these links existed get them too.
+ */
+export function sourceLinks(s: SourceRef): { pdf: string | null; reader: string | null; page: number | null } {
+  const page = firstPage(s.pages);
+  const base = s.source_url ? s.source_url.split("#")[0] : null;
+  const isChapterPdf = Boolean(base?.endsWith(".pdf"));
+  return {
+    page,
+    pdf: base ? (isChapterPdf && page ? `${base}#page=${page}` : base) : null,
+    reader: s.chapter != null ? `/syllabus/${s.book_code}/${s.chapter}${page ? `#page-${page}` : ""}` : null,
+  };
+}
+
+function SourceLinks({ source, ui }: { source: SourceRef; ui: UiLang }) {
+  const { pdf, reader, page } = sourceLinks(source);
+  const hi = ui === "hi";
+  return (
+    <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+      {pdf && (
+        <a href={pdf} target="_blank" rel="noreferrer" className="text-brand underline underline-offset-2 hover:decoration-2">
+          {page ? (hi ? `NCERT PDF, पृष्ठ ${page} खोलें ↗` : `Open NCERT PDF at page ${page} ↗`) : "ncert.nic.in ↗"}
+        </a>
+      )}
+      {reader && (
+        <a href={reader} className="text-brand underline underline-offset-2 hover:decoration-2">
+          {hi ? "यहीं पढ़ें" : "Read it here"}
+        </a>
+      )}
+    </span>
+  );
+}
+
 function SourceList({ sources, ui }: { sources: SourceRef[]; ui: UiLang }) {
   return (
     <section aria-labelledby="sources-heading" className="rounded-card border border-card-border bg-card p-5 shadow-card">
@@ -575,11 +616,7 @@ function SourceList({ sources, ui }: { sources: SourceRef[]; ui: UiLang }) {
                 {s.pages ? ` · ${t("pages", ui)} ${s.pages}` : ""}
                 {s.quality !== "ok" ? " · OCR" : ""}
               </span>
-              {s.source_url && (
-                <a href={s.source_url} target="_blank" rel="noreferrer" className="text-brand underline underline-offset-2 hover:decoration-2">
-                  ncert.nic.in ↗
-                </a>
-              )}
+              <SourceLinks source={s} ui={ui} />
             </span>
           </li>
         ))}
