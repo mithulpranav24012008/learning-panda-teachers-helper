@@ -69,3 +69,68 @@ describe("teacher ratings report", () => {
     expect(by.thinking).toMatchObject({ n: 0, yes: 0 });
   });
 });
+
+describe("engagement section", () => {
+  const engagement = {
+    why_students_drift: [
+      { reason: "Feels abstract", fix: "Start from a torch" },
+      { reason: "Long derivation", fix: "One step at a time" },
+    ],
+    hook: { kind: "everyday_mystery", text: "Why does a torch go dark?", payoff: "After Ohm's law", source_ids: ["jesc1-ch11-002"] },
+    why_it_matters: ["Your electricity bill"],
+    teacher_talk: [
+      { text: "a", source_ids: ["jesc1-ch11-002"] },
+      { text: "b", source_ids: [] },
+      { text: "c", source_ids: ["jesc1-ch11-024"] },
+      { text: "d", source_ids: [] },
+    ],
+    attention_resets: [
+      { at_minute: 8, kind: "quick_poll", prompt: "p" },
+      { at_minute: 18, kind: "turn_and_explain", prompt: "p" },
+      { at_minute: 28, kind: "show_me_board", prompt: "p" },
+    ],
+    cliffhanger: "What if we add a bulb?",
+  };
+  const base = { language: "en", topic: "t", in_syllabus: true, grade_note: "", learning_outcomes: ["x"] };
+
+  it("validates, and rejects unknown hook or reset kinds and too few resets", () => {
+    const schema = kitSchemaFor(["engagement"]);
+    expect(schema.safeParse({ ...base, engagement }).success).toBe(true);
+    expect(schema.safeParse({ ...base, engagement: { ...engagement, hook: { ...engagement.hook, kind: "joke" } } }).success).toBe(false);
+    expect(schema.safeParse({ ...base, engagement: { ...engagement, attention_resets: engagement.attention_resets.slice(0, 2) } }).success).toBe(false);
+  });
+
+  it("sends the hook and every teacher line to the fact checker", async () => {
+    const { claimsOf } = await import("@/agent/schema");
+    const claims = claimsOf({ ...base, engagement } as Kit).filter((c) => c.section === "engagement");
+    expect(claims.map((c) => c.text)).toEqual(["Why does a torch go dark?", "a", "b", "c", "d"]);
+  });
+});
+
+describe("engagement requests", () => {
+  it("search for the topic, not the classroom words", async () => {
+    const { queryTerms } = await import("@/lib/search/query-terms");
+    expect(queryTerms("My students get bored in Electricity. How do I hook them?")).toEqual(["electricity"]);
+    expect(queryTerms("प्रकाश संश्लेषण को रोचक ढंग से कैसे पढ़ाएँ? बच्चों का ध्यान भटक जाता है।")).toEqual(["प्रकाश", "संश्लेषण"]);
+  });
+});
+
+describe("hook in every kit", () => {
+  it("adds the engagement section to every kind of request, right after the simple explanation", async () => {
+    const { SECTIONS_BY_INTENT } = await import("@/agent/generate");
+    for (const [intent, sections] of Object.entries(SECTIONS_BY_INTENT)) {
+      expect(sections, intent).toContain("engagement");
+      expect(sections.indexOf("engagement"), intent).toBe(sections.indexOf("simple_explanation") + 1);
+      expect(sections.filter((x) => x === "engagement"), intent).toHaveLength(1);
+    }
+  });
+
+  it("asks for a hook on the exact request", async () => {
+    const { buildUserMessage } = await import("@/agent/generate");
+    const msg = buildUserMessage(
+      { query: "Find the resistance if V = 12 V and I = 2 A", intent: "numerical", language: "en", classLevel: 10, requestedClass: null, followUp: null, sources: [] },
+      ["simple_explanation", "engagement", "numerical"],
+    );
+    expect(msg).toContain('HOOK THE CLASS: write the engagement section for exactly this request ("Find the resistance if V = 12 V and I = 2 A")');
+  });
+});

@@ -4,7 +4,7 @@ import { indexDir, listBooks, searchDb } from "../lib/search/db";
 import { hintsToFilters } from "../lib/search/hints";
 import { search } from "../lib/search/hybrid";
 import type { SearchFilters, SearchHit } from "../lib/search/types";
-import type { Understanding } from "./understand";
+import { CRAFT_WORDS, type Understanding } from "./understand";
 import type { SourceRef } from "./types";
 
 export interface Retrieved {
@@ -16,6 +16,9 @@ export interface Retrieved {
 /** Search with the teacher's picks plus hints from the question; keeps hits with their text. */
 export async function retrieve(query: string, u: Understanding, base: SearchFilters, limit = 8): Promise<Retrieved> {
   const filters = hintsToFilters(u.hints, base, listBooks());
+  // "My students get bored in X, how do I hook them?": the sentence is mostly about the lesson, which pulls
+  // the meaning-based search off the topic. Search with the topic words only.
+  if (CRAFT_WORDS.test(query) && u.terms.length) query = u.terms.join(" ");
   let hits = await search(query, { filters, limit, withText: true });
   // If the subject/chapter hint was too narrow (e.g. a wrong guess), retry with the teacher's picks only.
   if (hits.length === 0 && (filters.subjects || filters.chapter != null)) {

@@ -85,3 +85,35 @@ Written by Team Render Nest for this project. Each section shows the quality and
   "check_question": "Why did only one strip change colour?"
 }
 ```
+
+## engagement
+
+```json
+{
+  "why_students_drift": [
+    { "reason": "Acids and bases sound like a list of chemical names with no link to daily life.", "fix": "Start from things in their own kitchen and stomach before naming any chemical." },
+    { "reason": "Indicator colour changes are told, not seen, so students just copy them.", "fix": "Let students predict each colour change before you show it." },
+    { "reason": "Quick students finish early and start chatting.", "fix": "Keep one 'challenge' question ready for them." }
+  ],
+  "hook": {
+    "kind": "everyday_mystery",
+    "text": "Hold up a glass of water and a spoon of baking soda. Ask: 'Why does your mother add a pinch of this to make pakoras crisp, and why does an antacid tablet make a burning stomach feel better? The same idea answers both. By the end of today you will know it.'",
+    "payoff": "Answered in the neutralisation part of the lesson, when baking soda is shown to be a mild base.",
+    "source_ids": []
+  },
+  "why_it_matters": ["You use acids and bases every day: curd, lemon, soap, toothpaste and antacids all work because of them.", "Knowing which is which tells you why a bee sting and an ant bite need different first aid."],
+  "teacher_talk": [
+    { "text": "Close your eyes and taste a lemon in your mind. That sour taste? That is your tongue detecting an acid.", "source_ids": ["jesc1-ch02-003"] },
+    { "text": "Now think of soap on your hands: bitter and slippery. That feeling belongs to bases.", "source_ids": ["jesc1-ch02-003"] },
+    { "text": "So here is a question for you: if acids and bases are opposites, what happens when they meet?", "source_ids": [] },
+    { "text": "They cancel each other out. Chemists call this neutralisation, and it gives a salt and water.", "source_ids": ["jesc1-ch02-011"] },
+    { "text": "That is exactly what the antacid does in your stomach: a mild base cancels the extra acid.", "source_ids": ["jesc1-ch02-011"] }
+  ],
+  "attention_resets": [
+    { "at_minute": 8, "kind": "predict_then_check", "prompt": "Write down: will this solution turn red litmus blue or leave it red? Then we test it." },
+    { "at_minute": 18, "kind": "turn_and_explain", "prompt": "Tell your partner, in one sentence, why soap feels slippery." },
+    { "at_minute": 28, "kind": "show_me_board", "prompt": "On your slate: acid, base or neutral? I call out a household item, you hold up your answer." }
+  ],
+  "cliffhanger": "If baking soda is a base, why does it fizz when you add lemon juice? Next class we will catch that gas and find out."
+}
+```

@@ -8,7 +8,7 @@ import { KitRatingForm } from "./kit-rating";
 import type { KitRating } from "@/lib/pedagogy/rubric";
 
 /** A saved kit with a two-step delete (the viewer blocks browser confirm dialogs, so the confirmation is in the page). */
-export function SavedKit({ id, res, rating }: { id: string; res: KitResponse; rating?: KitRating | null }) {
+export function SavedKit({ id, res, rating, query }: { id: string; res: KitResponse; rating?: KitRating | null; query?: string }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +25,7 @@ export function SavedKit({ id, res, rating }: { id: string; res: KitResponse; ra
 
   return (
     <div className="flex flex-col gap-4">
-      <KitView res={res} ui={ui} />
+      <KitView res={res} ui={ui} query={query} />
       <KitRatingForm historyId={id} initial={rating} ui={ui} />
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         {confirming ? (

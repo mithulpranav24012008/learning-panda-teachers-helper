@@ -57,6 +57,7 @@ export function t<K extends Key>(key: K, lang: UiLang): (typeof STRINGS)[K]["en"
 
 export const SECTION_LABELS: Record<string, { en: string; hi: string }> = {
   simple_explanation: { en: "Explain", hi: "व्याख्या" },
+  engagement: { en: "Hook the class", hi: "कक्षा को जोड़ें" },
   detailed_explanation: { en: "Step by step", hi: "चरणबद्ध" },
   numerical: { en: "Worked solution", hi: "हल" },
   examples: { en: "Examples", hi: "उदाहरण" },
@@ -78,11 +79,13 @@ export const EXAMPLES: Record<UiLang, { label: string; cls: 10 | 12 }[]> = {
     { label: "Mnemonic for the reactivity series", cls: 10 },
     { label: "Plan a 40-minute lesson on Nationalism in India", cls: 10 },
     { label: "5-mark questions on electromagnetic induction", cls: 12 },
+    { label: "My students get bored in Electricity. How do I hook them?", cls: 10 },
   ],
   hi: [
     { label: "प्रकाश का अपवर्तन समझाइए", cls: 10 },
     { label: "संघवाद किसे कहते हैं?", cls: 10 },
     { label: "आनुवंशिकता पर एक कहानी सुनाइए", cls: 10 },
     { label: "राष्ट्रीय आय पर 5 अंक के प्रश्न", cls: 12 },
+    { label: "प्रकाश संश्लेषण को रोचक ढंग से कैसे पढ़ाएँ?", cls: 10 },
   ],
 };

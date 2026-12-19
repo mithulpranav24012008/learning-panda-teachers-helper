@@ -30,7 +30,7 @@ export default async function SavedKitPage({ params }: { params: Promise<{ id: s
         </>
       }
     >
-      <SavedKit id={kit.id} res={kit.response} rating={kit.rating} />
+      <SavedKit id={kit.id} res={kit.response} rating={kit.rating} query={kit.query} />
     </PageShell>
   );
 }

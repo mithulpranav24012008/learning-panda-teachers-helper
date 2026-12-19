@@ -53,8 +53,19 @@ async function main() {
     VALUES (@id, @book_code, @class, @subject, @medium, @part, @chapter, @chapter_title, @section,
             @page_start, @page_end, @quality, @pair_book_code, @overlap_chars, @text)
   `);
+  /**
+   * The NCERT Hindi PDFs write some conjuncts with an invisible zero-width joiner ("संश्\u200dलेषण"). The FTS
+   * tokenizer treats it as a word break, so a normally typed "संश्लेषण" (photosynthesis) never matched.
+   * Drop zero-width (non-)joiners from the stored text; keep overlap_chars pointing at the same place.
+   */
+  const ZW = /[\u200C\u200D]/g;
+  const normaliseJoiners = (r: Chunk): Chunk => {
+    if (!ZW.test(r.text)) return r;
+    const removedInOverlap = (r.text.slice(0, r.overlap_chars ?? 0).match(ZW) ?? []).length;
+    return { ...r, text: r.text.replace(ZW, ""), overlap_chars: (r.overlap_chars ?? 0) - removedInOverlap };
+  };
   const batch = db.transaction((rows: Chunk[]) => {
-    for (const r of rows) insert.run(r);
+    for (const r of rows) insert.run(normaliseJoiners(r));
   });
 
   const rl = readline.createInterface({ input: fs.createReadStream(CHUNKS_FILE), crlfDelay: Infinity });

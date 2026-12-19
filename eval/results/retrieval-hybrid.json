@@ -7,10 +7,10 @@
   "rank": 1,
   "top": [
    "jesc1:1",
-   "jesc1:1",
    "lech1:3",
    "jesc1:1",
-   "jesc1:1"
+   "jesc1:1",
+   "lech1:3"
   ]
  },
  {
@@ -63,10 +63,10 @@
   "rank": 1,
   "top": [
    "jemh1:5",
-   "jhmh1:5",
    "jemh1:5",
    "jemh1:5",
-   "jemh1:5"
+   "jemh1:5",
+   "jhmh1:5"
   ]
  },
  {
@@ -77,7 +77,7 @@
   "rank": 1,
   "top": [
    "jemh1:5",
-   "jhmh1:5",
+   "jemh1:5",
    "jemh1:5",
    "jemh1:5",
    "jhmh1:5"
@@ -428,9 +428,9 @@
   "top": [
    "jesc1:5",
    "jehp1:2",
+   "jehp1:2",
    "jesc1:5",
-   "jesc1:5",
-   "jehp1:2"
+   "jemh1:appendix"
   ]
  },
  {
@@ -444,7 +444,7 @@
    "jehp1:2",
    "jesc1:5",
    "jesc1:5",
-   "jesc1:5"
+   "jehp1:2"
   ]
  },
  {
@@ -483,10 +483,10 @@
   "rank": 1,
   "top": [
    "jess3:2",
+   "jess3:2",
    "lehs3:3",
-   "lehs3:3",
-   "lehs3:3",
-   "jess3:2"
+   "jess3:2",
+   "lehs3:3"
   ]
  },
  {
@@ -704,13 +704,13 @@
   "family": "Explanation",
   "lang": "hinglish",
   "setting": "open",
-  "rank": 1,
+  "rank": 2,
   "top": [
+   "lhph1:answers",
    "jesc1:11",
    "jhsc1:12",
-   "leph1:3",
-   "jhss2:4",
-   "jesc1:11"
+   "jesc1:12",
+   "jhss2:4"
   ]
  },
  {
@@ -722,9 +722,9 @@
   "top": [
    "jesc1:11",
    "jhsc1:12",
-   "jesc1:11",
+   "jesc1:12",
    "jhss2:4",
-   "jesc1:12"
+   "jesc1:11"
   ]
  },
  {
@@ -819,8 +819,8 @@
   "rank": 1,
   "top": [
    "lecs1:3",
-   "lhpy1:6",
    "lecs1:3",
+   "lhpy1:6",
    "jhsp1:1",
    "lecs1:3"
   ]
@@ -833,8 +833,8 @@
   "rank": 1,
   "top": [
    "lecs1:3",
-   "lhpy1:6",
    "lecs1:3",
+   "lhpy1:6",
    "lhac1:1",
    "lecs1:3"
   ]
@@ -850,7 +850,7 @@
    "jesc1:1",
    "jesc1:1",
    "jesc1:1",
-   "lech1:3"
+   "jesc1:1"
   ]
  },
  {
@@ -988,9 +988,9 @@
   "top": [
    "jhsc1:5",
    "jhsc1:5",
-   "jhsc1:1",
-   "lhbo1:12",
-   "lhbo1:12"
+   "jhsc1:5",
+   "jhsc1:5",
+   "jhsc1:5"
   ]
  },
  {
@@ -1002,9 +1002,9 @@
   "top": [
    "jhsc1:5",
    "jhsc1:5",
-   "jhsc1:1",
-   "jhsc1:9",
-   "jhsc1:9"
+   "jhsc1:5",
+   "jhsc1:5",
+   "jhsc1:6"
   ]
  },
  {
@@ -1043,10 +1043,10 @@
   "rank": 1,
   "top": [
    "lhbs1:4",
-   "lhbs1:8",
    "lhbs1:4",
    "lhbs1:4",
-   "lhbs1:4"
+   "lhbs1:4",
+   "lhbs1:8"
   ]
  },
  {
@@ -1057,10 +1057,10 @@
   "rank": 1,
   "top": [
    "lhbs1:4",
-   "lhbs1:8",
    "lhbs1:4",
    "lhbs1:4",
-   "lhbs1:4"
+   "lhbs1:4",
+   "lhbs1:8"
   ]
  },
  {
@@ -1212,9 +1212,9 @@
   "top": [
    "lemh2:3",
    "lemh2:3",
-   "jemh1:3",
    "lemh2:3",
-   "jemh1:3"
+   "lemh2:3",
+   "lemh2:3"
   ]
  },
  {
@@ -1325,7 +1325,7 @@
    "jess2:2",
    "jess2:2",
    "jess2:2",
-   "legy1:6",
+   "jess2:2",
    "jess2:2"
   ]
  },
@@ -1380,9 +1380,9 @@
   "top": [
    "leac1:4",
    "leac1:4",
-   "leac1:4",
-   "leac1:4",
-   "lhac1:4"
+   "lhac1:4",
+   "lhac1:4",
+   "leac1:4"
   ]
  },
  {
@@ -1394,9 +1394,9 @@
   "top": [
    "leac1:4",
    "leac1:4",
-   "leac1:4",
-   "leac1:4",
-   "lhac1:4"
+   "lhac1:4",
+   "lhac1:4",
+   "leac1:4"
   ]
  },
  {
@@ -1407,8 +1407,8 @@
   "rank": 1,
   "top": [
    "jhsc1:9",
-   "lhph2:1",
    "jhsc1:9",
+   "lhph2:1",
    "jhsc1:9",
    "jhsc1:9"
   ]
@@ -1437,8 +1437,8 @@
    "jhss4:4",
    "jhss4:4",
    "jhss4:4",
-   "lhps2:1",
-   "jhss4:4"
+   "lhps2:5",
+   "lhps2:7"
   ]
  },
  {
@@ -1465,8 +1465,8 @@
    "jhsc1:11",
    "jhsc1:11",
    "jhsc1:11",
-   "lhgy3:4",
-   "lhph1:2"
+   "lhph1:2",
+   "lhgy3:4"
   ]
  },
  {
@@ -1744,9 +1744,9 @@
   "top": [
    "jess3:2",
    "jess3:2",
-   "lehs3:3",
-   "lhps1:8",
-   "lhsy1:8"
+   "jess3:2",
+   "jess3:2",
+   "lhps1:8"
   ]
  },
  {
@@ -1883,8 +1883,8 @@
   "rank": 1,
   "top": [
    "jhsc1:3",
-   "jhsc1:3",
    "jhsc1:1",
+   "jhsc1:3",
    "lhhs1:1",
    "lhfa1:8"
   ]
@@ -1897,8 +1897,8 @@
   "rank": 1,
   "top": [
    "jhsc1:3",
-   "jhsc1:3",
    "jhsc1:1",
+   "jhsc1:3",
    "jhsc1:3",
    "jhss1:5"
   ]
@@ -1939,10 +1939,10 @@
   "rank": 1,
   "top": [
    "lhgy2:1",
-   "lhbo1:3",
    "lhsy1:2",
-   "lhgy2:1",
-   "lhgy2:9"
+   "lhsy1:2",
+   "lhbo1:3",
+   "lhsy1:2"
   ]
  },
  {
@@ -1953,10 +1953,10 @@
   "rank": 1,
   "top": [
    "lhgy2:1",
-   "lhbo1:3",
    "lhsy1:2",
-   "lhgy2:1",
-   "lhgy2:9"
+   "lhsy1:2",
+   "lhbo1:3",
+   "lhsy1:2"
   ]
  },
  {
@@ -1968,8 +1968,8 @@
   "top": [
    "jesc1:10",
    "jhsc1:10",
-   "lehe2:1",
-   "jesc1:10",
+   "leac2:5",
+   "lemh2:7",
    "jhss2:5"
   ]
  },
@@ -2020,13 +2020,13 @@
   "family": "Cause and effect",
   "lang": "hinglish",
   "setting": "open",
-  "rank": 3,
+  "rank": 4,
   "top": [
    "leec1:3",
    "leec1:3",
-   "jess2:3",
    "leec1:3",
-   "jess2:3"
+   "jess2:3",
+   "leec1:3"
   ]
  },
  {
@@ -2038,9 +2038,9 @@
   "top": [
    "jess2:3",
    "jess2:3",
+   "jhss2:3",
    "jess2:3",
-   "jess2:3",
-   "jhss2:3"
+   "jess2:3"
   ]
  },
  {
@@ -2108,8 +2108,8 @@
   "top": [
    "jesc1:11",
    "jesc1:11",
-   "leph1:3",
    "jesc1:11",
+   "leph1:3",
    "leph1:3"
   ]
  },
@@ -2193,7 +2193,7 @@
    "leph1:1",
    "leph1:1",
    "leph1:1",
-   "leph1:4",
+   "leph1:1",
    "leph1:2"
   ]
  },
@@ -2207,7 +2207,7 @@
    "leph1:1",
    "leph1:1",
    "leph1:1",
-   "leph1:4",
+   "leph1:1",
    "leph1:2"
   ]
  },
@@ -2249,7 +2249,7 @@
    "jhsc1:9",
    "jhsc1:9",
    "jhsc1:9",
-   "lhph2:1",
+   "jhsc1:9",
    "lhph2:1"
   ]
  },
@@ -2328,12 +2328,12 @@
   "family": "Numerical",
   "lang": "hi",
   "setting": "open",
-  "rank": 10,
+  "rank": 4,
   "top": [
+   "lhac1:2",
    "lhac1:3",
    "lhac1:2",
-   "lhac1:2",
-   "lhac1:2",
+   "lhac1:1",
    "lhac1:2"
   ]
  },
@@ -2342,12 +2342,12 @@
   "family": "Numerical",
   "lang": "hi",
   "setting": "class",
-  "rank": 10,
+  "rank": 4,
   "top": [
+   "lhac1:2",
    "lhac1:3",
    "lhac1:2",
-   "lhac1:2",
-   "lhac1:2",
+   "lhac1:1",
    "lhac1:2"
   ]
  },
@@ -2389,8 +2389,8 @@
    "jesc1:11",
    "jesc1:11",
    "jesc1:11",
-   "jesc1:11",
-   "jhsc1:11"
+   "jhsc1:11",
+   "lhph1:3"
   ]
  },
  {
@@ -2428,8 +2428,8 @@
   "setting": "class",
   "rank": 1,
   "top": [
-   "jemh1:8",
    "jhmh1:8",
+   "jemh1:8",
    "jhmh1:8",
    "jhmh1:8",
    "jhmh1:8"
@@ -2554,11 +2554,11 @@
   "setting": "open",
   "rank": 3,
   "top": [
-   "jess1:5",
+   "jess2:1",
    "legy2:5",
    "jess1:1",
    "jess1:1",
-   "jess2:1"
+   "jess1:5"
   ]
  },
  {
@@ -2568,10 +2568,10 @@
   "setting": "class",
   "rank": 2,
   "top": [
+   "jess2:1",
+   "jess1:1",
    "jess1:5",
    "jess1:1",
-   "jess1:1",
-   "jess2:1",
    "jess1:5"
   ]
  },
@@ -2640,7 +2640,7 @@
   "top": [
    "jess2:5",
    "jess2:5",
-   "lehe2:5",
+   "jess2:5",
    "jess2:5",
    "jess2:5"
   ]
@@ -2669,7 +2669,7 @@
    "jhsc1:2",
    "jhsc1:2",
    "jhsc1:2",
-   "jhsc1:2",
+   "jhsc1:4",
    "jhsc1:2"
   ]
  },
@@ -2684,7 +2684,7 @@
    "jhsc1:2",
    "jhsc1:2",
    "jhsc1:2",
-   "jhsc1:2"
+   "jhsc1:4"
   ]
  },
  {
@@ -2776,13 +2776,13 @@
   "family": "Example request",
   "lang": "hi",
   "setting": "open",
-  "rank": 3,
+  "rank": 0,
   "top": [
+   "lhpy1:3",
    "lhsy2:7",
    "lhpy1:3",
-   "lhmh1:6",
-   "lhpy1:6",
-   "lhpy1:3"
+   "lhpy1:3",
+   "lhsy1:4"
   ]
  },
  {
@@ -2790,13 +2790,13 @@
   "family": "Example request",
   "lang": "hi",
   "setting": "class",
-  "rank": 4,
+  "rank": 6,
   "top": [
+   "lhpy1:3",
    "lhsy2:7",
    "lhpy1:3",
    "lhpy1:3",
-   "lhmh1:6",
-   "lehh1:1"
+   "lhsy1:4"
   ]
  },
  {
@@ -2832,12 +2832,12 @@
   "family": "Example request",
   "lang": "hinglish",
   "setting": "open",
-  "rank": 10,
+  "rank": 6,
   "top": [
    "legy2:3",
    "lehe1:5",
    "lehe1:3",
-   "lehe1:5",
+   "lebo1:12",
    "lhgy1:4"
   ]
  },
@@ -2865,7 +2865,7 @@
    "legy1:6",
    "legy1:6",
    "legy1:6",
-   "legy1:6",
+   "jess2:2",
    "legy1:6"
   ]
  },
@@ -2976,9 +2976,9 @@
   "top": [
    "jesc1:11",
    "leph1:2",
-   "jesc1:11",
    "leph1:2",
-   "leph1:3"
+   "leph1:3",
+   "leph1:2"
   ]
  },
  {
@@ -3006,7 +3006,7 @@
    "jess3:2",
    "jess3:2",
    "jess3:5",
-   "jess3:2"
+   "leps2:6"
   ]
  },
  {
@@ -3266,10 +3266,10 @@
   "family": "Story or analogy",
   "lang": "hinglish",
   "setting": "class",
-  "rank": 2,
+  "rank": 1,
   "top": [
-   "jehp1:9",
    "jesc1:13",
+   "jehp1:9",
    "jesc1:13",
    "jhss3:3",
    "jesc1:13"
@@ -3355,8 +3355,8 @@
    "lecs1:4",
    "lecs1:4",
    "lecs1:4",
-   "lhgy3:4",
-   "lecs1:4"
+   "lecs1:4",
+   "lhgy3:4"
   ]
  },
  {
@@ -3397,8 +3397,8 @@
    "jemh1:8",
    "jemh1:8",
    "jemh1:8",
-   "jemh1:8",
-   "jemh1:8"
+   "lemh1:2",
+   "lemh2:answers"
   ]
  },
  {
@@ -3536,9 +3536,9 @@
   "top": [
    "lhph1:8",
    "lhph1:8",
+   "jhsc1:12",
    "lhph1:8",
-   "lhph1:8",
-   "jhsc1:12"
+   "lhph1:8"
   ]
  },
  {
@@ -3588,13 +3588,13 @@
   "family": "Mnemonic",
   "lang": "hi",
   "setting": "open",
-  "rank": 5,
+  "rank": 2,
   "top": [
-   "lhbo1:12",
    "jhss1:2",
+   "lhbo1:13",
    "lhbo1:12",
-   "jhsc1:5",
-   "lhbo1:13"
+   "lhbo1:13",
+   "lhbo1:12"
   ]
  },
  {
@@ -3602,9 +3602,9 @@
   "family": "Mnemonic",
   "lang": "hi",
   "setting": "class",
-  "rank": 3,
+  "rank": 1,
   "top": [
-   "lhbo1:12",
+   "lhbo1:13",
    "lhbo1:12",
    "lhbo1:13",
    "lhbo1:12",
@@ -3902,7 +3902,7 @@
    "jhsc1:1",
    "jhsc1:1",
    "jhsc1:1",
-   "jhsc1:1"
+   "jhsc1:2"
   ]
  },
  {
@@ -3914,7 +3914,7 @@
   "top": [
    "jhsc1:1",
    "jhsc1:1",
-   "jhsc1:1",
+   "jhsc1:2",
    "jhsc1:1",
    "jhsc1:1"
   ]
@@ -4120,11 +4120,11 @@
   "family": "Terminology",
   "lang": "hinglish",
   "setting": "open",
-  "rank": 3,
+  "rank": 2,
   "top": [
    "lecs1:9",
-   "lecs1:9",
    "lecs1:8",
+   "lecs1:9",
    "lecs1:9",
    "lecs1:9"
   ]
@@ -4208,9 +4208,9 @@
   "top": [
    "jesc1:9",
    "jesc1:9",
-   "jesc1:10",
    "jesc1:9",
-   "leph2:1"
+   "jesc1:10",
+   "jesc1:10"
   ]
  },
  {
@@ -4377,7 +4377,7 @@
    "jhss4:5",
    "jhss4:5",
    "jhss4:5",
-   "jhss4:5",
+   "jhsp1:8",
    "jhss4:5"
   ]
  },
@@ -4391,7 +4391,7 @@
    "jhss4:5",
    "jhss4:5",
    "jhss4:5",
-   "jhss4:5",
+   "jhsp1:8",
    "jhss4:5"
   ]
  },
@@ -4406,7 +4406,7 @@
    "lhgy1:3",
    "lhgy1:3",
    "lhgy1:3",
-   "jhss2:1"
+   "lhgy1:3"
   ]
  },
  {
@@ -4484,13 +4484,13 @@
   "family": "Activity",
   "lang": "hinglish",
   "setting": "open",
-  "rank": 3,
+  "rank": 1,
   "top": [
-   "lebo1:12",
+   "jesc1:13",
    "lehh1:2",
    "jesc1:13",
    "lehh1:4",
-   "lebs1:3"
+   "lebo1:12"
   ]
  },
  {
@@ -4515,10 +4515,10 @@
   "rank": 1,
   "top": [
    "lecs1:9",
-   "leip1:1",
    "lecs1:9",
    "leip1:1",
-   "lecs1:9"
+   "leip1:1",
+   "leip1:1"
   ]
  },
  {
@@ -4529,10 +4529,10 @@
   "rank": 1,
   "top": [
    "lecs1:9",
-   "leip1:1",
    "lecs1:9",
    "leip1:1",
-   "lecs1:9"
+   "leip1:1",
+   "leip1:1"
   ]
  },
  {
@@ -4770,7 +4770,7 @@
    "jhss4:4",
    "lhps2:8",
    "lhps2:2",
-   "jhss4:4"
+   "lhps2:5"
   ]
  },
  {
@@ -4994,7 +4994,7 @@
    "legy1:8",
    "legy1:8",
    "legy2:8",
-   "legy1:8"
+   "legy2:8"
   ]
  },
  {
@@ -5511,8 +5511,8 @@
    "jemh1:13",
    "jemh1:13",
    "jemh1:13",
-   "jhmh1:13",
-   "jemh1:13"
+   "jemh1:13",
+   "jhmh1:13"
   ]
  },
  {
@@ -5747,10 +5747,10 @@
   "rank": 1,
   "top": [
    "jefp1:5",
-   "jefp1:5",
    "jefp1:8",
    "jefp1:5",
-   "jefp1:3"
+   "jefp1:3",
+   "jefp1:5"
   ]
  },
  {
@@ -5763,8 +5763,8 @@
    "jefp1:5",
    "jefp1:5",
    "jefp1:8",
-   "jefp1:2",
-   "jefp1:3"
+   "jefp1:3",
+   "jefp1:2"
   ]
  },
  {
@@ -5830,11 +5830,11 @@
   "setting": "open",
   "rank": 1,
   "top": [
-   "levt1:2",
+   "lhvt1:2",
    "levt1:2",
    "lhvt1:2",
    "levt1:2",
-   "levt1:2"
+   "lhvt1:2"
   ]
  },
  {
@@ -5844,11 +5844,11 @@
   "setting": "class",
   "rank": 1,
   "top": [
-   "levt1:2",
+   "lhvt1:2",
    "levt1:2",
    "lhvt1:2",
    "levt1:2",
-   "levt1:2"
+   "lhvt1:2"
   ]
  },
  {
@@ -5915,10 +5915,10 @@
   "rank": 1,
   "top": [
    "jemh1:8",
-   "jemh1:8",
    "jemh1:9",
    "jemh1:8",
-   "jemh1:9"
+   "jemh1:9",
+   "jemh1:8"
   ]
  },
  {
@@ -5928,11 +5928,11 @@
   "setting": "class",
   "rank": 1,
   "top": [
-   "jemh1:8",
-   "jemh1:8",
-   "jemh1:8",
    "jemh1:9",
-   "jemh1:9"
+   "jemh1:9",
+   "jemh1:8",
+   "jemh1:8",
+   "jemh1:8"
   ]
  },
  {
@@ -6000,9 +6000,9 @@
   "top": [
    "jhsc1:10",
    "jhsc1:10",
-   "jhsc1:9",
+   "lhph2:1",
    "jhsc1:10",
-   "lhph2:1"
+   "jhsc1:9"
   ]
  },
  {
@@ -6014,8 +6014,8 @@
   "top": [
    "jhsc1:10",
    "jhsc1:10",
-   "jhsc1:9",
    "jhsc1:10",
+   "jhsc1:9",
    "jhsc1:10"
   ]
  },
@@ -6024,12 +6024,12 @@
   "family": "Multi-chapter",
   "lang": "hi",
   "setting": "open",
-  "rank": 5,
+  "rank": 2,
   "top": [
    "lhgy2:4",
+   "jhss1:3",
    "lhgy2:4",
-   "lhgy2:4",
-   "lhgy2:4",
+   "jhss1:3",
    "jhss1:3"
   ]
  },
@@ -6085,7 +6085,7 @@
    "lhgy2:2",
    "lhgy1:2",
    "lhpy1:1",
-   "lhgy2:9",
+   "lhgy2:2",
    "lhps1:5"
   ]
  },
@@ -6098,9 +6098,9 @@
   "top": [
    "lhgy2:2",
    "lhgy1:2",
+   "lehh1:6",
    "lhpy1:1",
-   "lhgy2:9",
-   "lhps1:5"
+   "lhgy2:2"
   ]
  },
  {
@@ -6222,9 +6222,9 @@
   "setting": "open",
   "rank": 1,
   "top": [
-   "lhbs1:2",
-   "lebs1:6",
    "lebs1:2",
+   "lebs1:2",
+   "lhbs1:2",
    "lhbs1:2",
    "lhbs1:2"
   ]
@@ -6236,9 +6236,9 @@
   "setting": "class",
   "rank": 1,
   "top": [
-   "lhbs1:2",
-   "lebs1:6",
    "lebs1:2",
+   "lebs1:2",
+   "lhbs1:2",
    "lhbs1:2",
    "lhbs1:2"
   ]
@@ -6251,10 +6251,10 @@
   "rank": 1,
   "top": [
    "lebo1:9",
-   "lebo1:10",
    "lebo1:9",
    "lebo1:10",
-   "lebo1:9"
+   "lebo1:9",
+   "lebo1:10"
   ]
  },
  {
@@ -6265,10 +6265,10 @@
   "rank": 1,
   "top": [
    "lebo1:9",
-   "lebo1:10",
    "lebo1:9",
    "lebo1:10",
-   "lebo1:9"
+   "lebo1:9",
+   "lebo1:10"
   ]
  },
  {
@@ -6696,10 +6696,10 @@
   "family": "Diagram",
   "lang": "en",
   "setting": "open",
-  "rank": 1,
+  "rank": 2,
   "top": [
-   "jesc1:9",
    "leph2:1",
+   "jesc1:9",
    "leph2:1",
    "jesc1:9",
    "jesc1:9"
@@ -6724,12 +6724,12 @@
   "family": "Diagram",
   "lang": "en",
   "setting": "open",
-  "rank": 0,
+  "rank": 4,
   "top": [
    "lebo1:2",
    "jehp1:2",
    "jesc1:6",
-   "jehp1:2",
+   "jesc1:5",
    "jehp1:2"
   ]
  },
@@ -6738,12 +6738,12 @@
   "family": "Diagram",
   "lang": "en",
   "setting": "class",
-  "rank": 6,
+  "rank": 4,
   "top": [
-   "jehp1:2",
    "jesc1:6",
    "jehp1:2",
    "jehp1:2",
+   "jesc1:5",
    "jehp1:2"
   ]
  },
@@ -6822,12 +6822,12 @@
   "family": "Diagram",
   "lang": "hi",
   "setting": "class",
-  "rank": 4,
+  "rank": 8,
   "top": [
    "jhsc1:9",
    "jhsc1:9",
    "jhss3:1",
-   "jhsc1:5",
+   "jhsc1:7",
    "jhsc1:9"
   ]
  },
@@ -6839,8 +6839,8 @@
   "rank": 7,
   "top": [
    "lhbo1:1",
-   "lhbo1:1",
    "lehh2:4",
+   "lhbo1:1",
    "lhbo1:1",
    "lhbo1:11"
   ]
@@ -6856,7 +6856,7 @@
    "jhsp1:4",
    "jhsc1:7",
    "jhks1:4",
-   "jhsc1:9"
+   "jhsc1:8"
   ]
  },
  {
@@ -6870,7 +6870,7 @@
    "jhsc1:11",
    "jhsc1:11",
    "jhsc1:11",
-   "jhsc1:11"
+   "jhsc1:12"
   ]
  },
  {
@@ -6884,7 +6884,7 @@
    "jhsc1:11",
    "jhsc1:11",
    "jhsc1:11",
-   "jhsc1:11"
+   "jhsc1:12"
   ]
  },
  {
@@ -6898,7 +6898,7 @@
    "lhbo1:2",
    "lhbo1:2",
    "lhbo1:2",
-   "jhsc1:7"
+   "lhbo1:2"
   ]
  },
  {
@@ -6912,7 +6912,7 @@
    "lhbo1:2",
    "lhbo1:2",
    "lhbo1:2",
-   "lhbo1:1"
+   "lhbo1:2"
   ]
  },
  {
@@ -7037,8 +7037,8 @@
    "leph2:1",
    "jesc1:9",
    "leph2:1",
-   "jesc1:9",
-   "leph2:1"
+   "leph2:1",
+   "jesc1:9"
   ]
  },
  {
@@ -7200,13 +7200,13 @@
   "family": "Typo and slang",
   "lang": "en",
   "setting": "open",
-  "rank": 1,
+  "rank": 2,
   "top": [
+   "lesy2:1",
    "jess3:2",
    "jess3:2",
    "jess3:2",
-   "jess3:2",
-   "lefa1:6"
+   "jess3:2"
   ]
  },
  {
@@ -7427,10 +7427,10 @@
   "rank": 1,
   "top": [
    "jesc1:4",
-   "lech2:3",
    "jesc1:4",
    "jesc1:4",
-   "jesc1:4"
+   "jesc1:4",
+   "lech2:3"
   ]
  },
  {
@@ -7540,9 +7540,9 @@
   "top": [
    "leph2:1",
    "jesc1:9",
+   "leph2:answers",
    "leph1:8",
-   "leph2:2",
-   "leph2:answers"
+   "leph2:2"
   ]
  },
  {
@@ -7569,8 +7569,8 @@
    "lhat1:13",
    "lhat1:13",
    "lhat1:13",
-   "lhat1:13",
-   "lhat1:13"
+   "lhar1:12",
+   "lhar1:15"
   ]
  },
  {
@@ -7583,8 +7583,8 @@
    "lhat1:13",
    "lhat1:13",
    "lhat1:13",
-   "lhat1:13",
-   "lhar1:12"
+   "lhar1:12",
+   "lhat1:13"
   ]
  },
  {
@@ -7606,13 +7606,13 @@
   "family": "Grade mismatch",
   "lang": "en",
   "setting": "open",
-  "rank": 7,
+  "rank": 4,
   "top": [
    "khsr2:3",
-   "khsr2:2",
    "leph1:2",
    "jewe2:7",
-   "jeff1:1"
+   "leph1:1",
+   "khsr2:3"
   ]
  },
  {
@@ -7625,8 +7625,8 @@
    "lebo1:5",
    "lebo1:5",
    "lebo1:5",
-   "lebo1:9",
-   "lebo1:5"
+   "lebo1:5",
+   "lebo1:9"
   ]
  },
  {
@@ -7676,13 +7676,13 @@
   "family": "Grade mismatch",
   "lang": "hi",
   "setting": "open",
-  "rank": 1,
+  "rank": 2,
   "top": [
-   "jhss1:1",
    "lehh1:7",
    "jhss1:1",
    "lehh1:7",
-   "jhss1:1"
+   "jhss1:1",
+   "lehh1:7"
   ]
  },
  {
@@ -7704,10 +7704,10 @@
   "family": "Grade mismatch",
   "lang": "hi",
   "setting": "open",
-  "rank": 1,
+  "rank": 2,
   "top": [
-   "lhph2:5",
    "lhph2:4",
+   "lhph2:5",
    "lhph2:5",
    "lhsk2:10",
    "lhph2:5"

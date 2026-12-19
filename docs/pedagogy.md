@@ -33,7 +33,26 @@ Coverage is deliberately narrow: only findings we could tie to a specific, check
 | `lesson_plan.prior_knowledge` | What students already know and the opening question that connects to it. |
 | `lesson_plan.exit_ticket` | One question every student answers at the end. |
 
-## 4. Teachers rate the kits
+## 4. Winning and keeping students' attention
+
+Every kit, whatever the teacher asked for, has a **Hook the class** section written for that exact request: a numerical gets a hook on the problem's situation, exam questions a hook on the idea they test, a mnemonic a hook on why the list is hard to remember. The panel starts with "How to hook your students on: <the teacher's question>". Classroom words in a request ("my students get bored", "ध्यान भटक जाता है") are kept out of the textbook search. The prompt explains why students drift and what the research says helps:
+
+| Why students drift | What the kit gives the teacher | Research |
+|---|---|---|
+| Minds wander more the longer students only listen, and they remember less | 3–4 **attention resets** (think–pair–share, predict-then-check, show-me boards…), roughly every 8–10 minutes, where every student must respond | Risko et al. (2012); Szpunar et al. (2013); Freeman et al. (2014) |
+| No question in their mind | A **hook**: a puzzle, prediction or everyday mystery they cannot yet explain, paid off later in the lesson | Loewenstein (1994); Gruber et al. (2014) |
+| The topic seems useless to them | **Why it matters**: links to their own lives, in their words | Hulleman & Harackiewicz (2009) |
+| Too much at once | One idea per line in **Say it like this**, words before symbols | Sweller (1988) |
+| Being told instead of asked | **Say it like this**: conversational lines the teacher can say, asking before telling | Freeman et al. (2014) |
+| Curiosity is lost at the bell | A **cliffhanger** the next lesson answers | Loewenstein (1994) |
+
+The kit also lists **why students drift on this particular topic** and what to do about each reason.
+
+Two guard rails: the hook and the teacher's lines must be about the topic's core idea, because interesting but irrelevant details lower learning (Harp & Mayer, 1998); and every fact in them is cited and checked against the NCERT pages like the rest of the kit. "8–10 minutes" is a rhythm for breaking up passive listening, not a fixed attention span: the popular "10-minute attention span" is not well supported (Bradbury, 2016).
+
+Live checks: a numerical (a bulb drawing 0.5 A from 220 V) was hooked on why one socket pushes different currents through different bulbs; a reactivity-series mnemonic on why an iron nail strips copper from copper sulphate but not the other way round (9 of 9 facts supported); an English Electricity kit opened with a torch mystery and had 9 of 9 facts supported; a Hindi photosynthesis kit opened with "does the plant eat soil?", used two research misconceptions, and had 7 of 8 facts supported (the eighth is flagged to the teacher).
+
+## 5. Teachers rate the kits
 
 Each saved kit has a "Rate this kit" checklist (`src/lib/pedagogy/rubric.ts`): facts correct, right level, misconceptions students really have, questions beyond recall, ready to use. `npm run eval:ratings` writes the share of "yes" per item, overall and by subject and language, to `eval/results/ratings.md`. Comments stay private and are not copied into the report.
 
@@ -41,6 +60,15 @@ The automatic eval (`npm run eval:agent`) measures facts and behaviour. The rati
 
 ## References
 
+- Bradbury, N. A. (2016). Attention span during lectures: 8 seconds, 10 minutes, or more? *Advances in Physiology Education*, 40(4), 509–513.
+- Freeman, S., Eddy, S. L., McDonough, M., Smith, M. K., Okoroafor, N., Jordt, H., & Wenderoth, M. P. (2014). Active learning increases student performance in science, engineering, and mathematics. *PNAS*, 111(23), 8410–8415.
+- Gruber, M. J., Gelman, B. D., & Ranganath, C. (2014). States of curiosity modulate hippocampus-dependent learning via the dopaminergic circuit. *Neuron*, 84(2), 486–496.
+- Harp, S. F., & Mayer, R. E. (1998). How seductive details do their damage: A theory of cognitive interest in science learning. *Journal of Educational Psychology*, 90(3), 414–434.
+- Hulleman, C. S., & Harackiewicz, J. M. (2009). Promoting interest and performance in high school science classes. *Science*, 326(5958), 1410–1412.
+- Loewenstein, G. (1994). The psychology of curiosity: A review and reinterpretation. *Psychological Bulletin*, 116(1), 75–98.
+- Risko, E. F., Anderson, N., Sarwal, A., Engelhardt, M., & Kingstone, A. (2012). Everyday attention: Variation in mind wandering and memory in a lecture. *Applied Cognitive Psychology*, 26(2), 234–242.
+- Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. *Cognitive Science*, 12(2), 257–285.
+- Szpunar, K. K., Khan, N. Y., & Schacter, D. L. (2013). Interpolated memory tests reduce mind wandering and improve learning of online lectures. *PNAS*, 110(16), 6313–6317.
 - Anderson, L. W., & Krathwohl, D. R. (Eds.). (2001). *A Taxonomy for Learning, Teaching, and Assessing*. Longman.
 - Bishop, B. A., & Anderson, C. W. (1990). Student conceptions of natural selection and its role in evolution. *Journal of Research in Science Teaching*, 27(5), 415–427.
 - Driver, R., Squires, A., Rushworth, P., & Wood-Robinson, V. (1994). *Making Sense of Secondary Science: Research into Children's Ideas*. Routledge.

@@ -6,7 +6,7 @@ import { z } from "zod";
  * Stories, analogies and mnemonics are "extra" (they may go beyond the book) and carry no sources.
  */
 
-import { BLOOM_LEVELS, QUESTION_FORMATS } from "../lib/pedagogy/levels";
+import { BLOOM_LEVELS, HOOK_KINDS, QUESTION_FORMATS, RESET_KINDS } from "../lib/pedagogy/levels";
 export { BLOOM_LEVELS, QUESTION_FORMATS, type BloomLevel, type QuestionFormat } from "../lib/pedagogy/levels";
 
 const sourceIds = z.array(z.string()).describe("Ids of the SOURCE blocks this is based on, e.g. [\"jesc1-ch09-004\"]");
@@ -87,6 +87,35 @@ export const KitSections = {
       exit_ticket: z.string().describe("One quick question every student answers at the end, to check the objectives were met"),
     })
     .describe("Timed lesson plan: hook to prior knowledge, explain with a worked example, guided then independent practice, check for understanding"),
+  engagement: z
+    .object({
+      why_students_drift: z
+        .array(z.object({ reason: z.string(), fix: z.string() }))
+        .min(2)
+        .describe("2-3 reasons students lose attention on what this request teaches (from the attention research given), each with what the teacher does about it"),
+      hook: z
+        .object({
+          kind: z.enum(HOOK_KINDS),
+          text: z.string().describe("What the teacher says or shows in the first 2 minutes: a puzzle, prediction, surprising fact or everyday mystery students cannot yet explain"),
+          payoff: z.string().describe("When and how the lesson answers the hook, so curiosity is rewarded"),
+          source_ids: sourceIds,
+        })
+        .describe("The opening that makes students want the answer; any fact in it must be cited"),
+      why_it_matters: z
+        .array(z.string())
+        .min(1)
+        .describe("1-2 ways this topic matters in the students' own lives, plans or surroundings, in their words"),
+      teacher_talk: z
+        .array(Cited)
+        .min(4)
+        .describe("4-7 lines the teacher can say to explain the core idea: conversational, uses 'you', asks before telling, builds suspense, one idea per line; every fact cited"),
+      attention_resets: z
+        .array(z.object({ at_minute: z.number(), kind: z.enum(RESET_KINDS), prompt: z.string() }))
+        .min(3)
+        .describe("3-4 short moments, about every 8-10 minutes, where every student must think or answer, so minds do not wander"),
+      cliffhanger: z.string().describe("A question to end on that the next lesson answers"),
+    })
+    .describe("How to hook students on exactly what the teacher asked for, and keep their attention while teaching it"),
   summary: z.array(Cited).describe("Chapter summary, one point per item"),
   diagram: z
     .object({ name: z.string(), labels: z.array(z.string()), drawing_steps: z.array(z.string()), source_ids: sourceIds })
@@ -137,6 +166,7 @@ export const FACTUAL_SECTIONS: SectionName[] = [
   "numerical",
   "terms",
   "misconceptions",
+  "engagement",
   "summary",
   "diagram",
   "links",
@@ -160,6 +190,10 @@ export function claimsOf(kit: Kit): Claim[] {
   if (kit.numerical) push("numerical", [kit.numerical.formula, ...kit.numerical.steps, kit.numerical.answer].join(" "), kit.numerical.source_ids);
   kit.terms?.forEach((t) => push("terms", `${t.term}: ${t.definition}`, t.source_ids));
   kit.misconceptions?.forEach((m) => push("misconceptions", m.correct, m.source_ids));
+  if (kit.engagement) {
+    if (kit.engagement.hook.source_ids.length) push("engagement", kit.engagement.hook.text, kit.engagement.hook.source_ids);
+    kit.engagement.teacher_talk.forEach((l) => push("engagement", l.text, l.source_ids));
+  }
   kit.summary?.forEach((s) => push("summary", s.text, s.source_ids));
   if (kit.diagram) push("diagram", `${kit.diagram.name}: ${kit.diagram.labels.join(", ")}`, kit.diagram.source_ids);
   kit.links?.forEach((s) => push("links", s.text, s.source_ids));

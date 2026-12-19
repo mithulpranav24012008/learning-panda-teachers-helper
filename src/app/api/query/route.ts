@@ -44,7 +44,8 @@ export async function POST(request: Request) {
     const historyId = res.kind === "kit" ? saveKit(session.id, parsed.data.query, res) : null;
     // Log without the question text or anything personal.
     console.log(`[query ${requestId}] ${res.kind} in ${Date.now() - t0} ms`);
-    return Response.json(historyId ? { ...res, history_id: historyId } : res, { headers: { "X-Request-Id": requestId } });
+    const body = res.kind === "kit" ? { ...res, query: parsed.data.query, ...(historyId ? { history_id: historyId } : {}) } : res;
+    return Response.json(body, { headers: { "X-Request-Id": requestId } });
   } catch (err) {
     if (err instanceof QuotaExhaustedError) {
       return Response.json(

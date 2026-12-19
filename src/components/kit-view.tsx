@@ -2,13 +2,14 @@
 
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Kit } from "@/agent/schema";
-import { BLOOM_LEVELS, type BloomLevel, type QuestionFormat } from "@/lib/pedagogy/levels";
+import { BLOOM_LEVELS, type BloomLevel, type HookKind, type QuestionFormat, type ResetKind } from "@/lib/pedagogy/levels";
 import type { KitResponse, SourceRef, Warning } from "@/agent/types";
 import { SECTION_LABELS, t, type UiLang } from "./i18n";
 import { REFERENCES, misconceptionById } from "@/lib/pedagogy/misconceptions";
 
 const ORDER = [
   "simple_explanation",
+  "engagement",
   "detailed_explanation",
   "numerical",
   "examples",
@@ -65,6 +66,24 @@ const FORMAT_LABELS: Record<QuestionFormat, Record<UiLang, string>> = {
   case_based: { en: "Case-based", hi: "केस आधारित" },
 };
 
+const HOOK_LABELS: Record<HookKind, Record<UiLang, string>> = {
+  puzzle: { en: "Puzzle", hi: "पहेली" },
+  prediction: { en: "Predict", hi: "अनुमान" },
+  surprising_fact: { en: "Surprising fact", hi: "चौंकाने वाला तथ्य" },
+  everyday_mystery: { en: "Everyday mystery", hi: "रोज़ का रहस्य" },
+  demo: { en: "Demonstration", hi: "प्रदर्शन" },
+  story: { en: "Story", hi: "कहानी" },
+};
+
+const RESET_LABELS: Record<ResetKind, Record<UiLang, string>> = {
+  think_pair_share: { en: "Think–pair–share", hi: "सोचो–जोड़ी–बताओ" },
+  predict_then_check: { en: "Predict, then check", hi: "अनुमान, फिर जाँच" },
+  quick_poll: { en: "Quick poll", hi: "त्वरित मतदान" },
+  show_me_board: { en: "Show-me board", hi: "स्लेट पर दिखाओ" },
+  turn_and_explain: { en: "Turn and explain", hi: "साथी को समझाओ" },
+  spot_the_mistake: { en: "Spot the mistake", hi: "गलती पकड़ो" },
+};
+
 /** "Documented in research" note under a misconception, with the study it comes from. */
 function ResearchNote({ id, ui }: { id?: string; ui: UiLang }) {
   const r = misconceptionById(id);
@@ -114,8 +133,81 @@ function Outcomes({ res, langs, ui }: { res: KitResponse; langs: ("en" | "hi")[]
 }
 
 /** Renders one section of one kit. */
-function SectionBody({ kit, section, index, ui }: { kit: Kit; section: Section; index: Map<string, number>; ui: UiLang }) {
+function SectionBody({ kit, section, index, ui, query }: { kit: Kit; section: Section; index: Map<string, number>; ui: UiLang; query?: string }) {
   switch (section) {
+    case "engagement": {
+      const g = kit.engagement;
+      if (!g) return null;
+      const hi = ui === "hi";
+      return (
+        <div className="flex flex-col gap-5">
+          {query && (
+            <p className="text-sm text-muted">
+              {hi ? "इस पर विद्यार्थियों को कैसे जोड़ें: " : "How to hook your students on: "}
+              <q className="font-semibold text-ink">{query}</q>
+            </p>
+          )}
+          <div className="cta-band rounded-card p-5">
+            <p className="text-xs font-bold uppercase tracking-wide text-white/70">
+              {hi ? "पहले 2 मिनट · " : "First 2 minutes · "}
+              {HOOK_LABELS[g.hook.kind]?.[ui] ?? g.hook.kind}
+            </p>
+            <p className="mt-2 text-lg leading-relaxed">
+              {g.hook.text}
+              <Cites ids={g.hook.source_ids} index={index} />
+            </p>
+            <p className="mt-3 text-sm text-white/80"><strong>{hi ? "जवाब कब मिलेगा: " : "Pay it off: "}</strong>{g.hook.payoff}</p>
+          </div>
+
+          <div>
+            <h4 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">{hi ? "यह उनके लिए क्यों मायने रखता है" : "Why it matters to them"}</h4>
+            <ul className="list-disc space-y-1 pl-5">{g.why_it_matters.map((w, i) => <li key={i}>{w}</li>)}</ul>
+          </div>
+
+          <div>
+            <h4 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">{hi ? "ऐसे समझाइए (शिक्षक के शब्द)" : "Say it like this"}</h4>
+            <ol className="flex flex-col gap-2">
+              {g.teacher_talk.map((l, i) => (
+                <li key={i} className="rounded-2xl border border-line bg-surface/60 px-4 py-2.5">
+                  <span aria-hidden className="mr-2 text-brand">“</span>
+                  {l.text}
+                  <Cites ids={l.source_ids} index={index} />
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div>
+            <h4 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">{hi ? "ध्यान वापस लाने के पल" : "Attention resets"}</h4>
+            <ol className="relative flex flex-col gap-3 border-l-2 border-line pl-5">
+              {[...g.attention_resets].sort((a, z) => a.at_minute - z.at_minute).map((r, i) => (
+                <li key={i}>
+                  <span className="absolute -left-[9px] mt-1.5 h-4 w-4 rounded-full border-2 border-brand bg-surface" aria-hidden />
+                  <p className="font-bold">
+                    {hi ? `मिनट ${r.at_minute}` : `Minute ${r.at_minute}`} <span className="chip chip-green ml-1 py-0.5 align-middle">{RESET_LABELS[r.kind]?.[ui] ?? r.kind}</span>
+                  </p>
+                  <p>{r.prompt}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <Card>
+            <h4 className="font-bold">{hi ? "विद्यार्थी क्यों भटकते हैं, और आप क्या करें" : "Why students drift here, and what to do"}</h4>
+            <ul className="mt-2 flex flex-col gap-2">
+              {g.why_students_drift.map((d, i) => (
+                <li key={i} className="grid gap-1 sm:grid-cols-2 sm:gap-4">
+                  <span className="text-muted">{d.reason}</span>
+                  <span><span className="font-semibold text-brand">→ </span>{d.fix}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+
+          <p className="rounded-xl border border-brand/30 bg-brand-tint px-4 py-3"><strong>{hi ? "अगली कक्षा के लिए जिज्ञासा: " : "End on a cliffhanger: "}</strong>{g.cliffhanger}</p>
+        </div>
+      );
+    }
     case "simple_explanation":
       return kit.simple_explanation ? (
         <p className="text-lg leading-relaxed">
@@ -343,6 +435,16 @@ function SectionBody({ kit, section, index, ui }: { kit: Kit; section: Section; 
 export function sectionText(kit: Kit, section: Section): string {
   const k = kit;
   switch (section) {
+    case "engagement":
+      return k.engagement
+        ? [
+            `Hook: ${k.engagement.hook.text}`,
+            `Why it matters: ${k.engagement.why_it_matters.join(" ")}`,
+            ...k.engagement.teacher_talk.map((l) => `“${l.text}”`),
+            ...k.engagement.attention_resets.map((r) => `Minute ${r.at_minute} (${r.kind.replace(/_/g, " ")}): ${r.prompt}`),
+            `Cliffhanger: ${k.engagement.cliffhanger}`,
+          ].join("\n")
+        : "";
     case "simple_explanation":
       return k.simple_explanation?.text ?? "";
     case "detailed_explanation":
@@ -431,7 +533,7 @@ function SourceList({ sources, ui }: { sources: SourceRef[]; ui: UiLang }) {
   );
 }
 
-export function KitView({ res, ui }: { res: KitResponse; ui: UiLang }) {
+export function KitView({ res, ui, query }: { res: KitResponse; ui: UiLang; query?: string }) {
   const langs = (["en", "hi"] as const).filter((l) => res.kits[l]);
   const first = res.kits[langs[0]];
   const sections = ORDER.filter((s) => langs.some((l) => hasSection(res.kits[l], s)));
@@ -522,7 +624,7 @@ export function KitView({ res, ui }: { res: KitResponse; ui: UiLang }) {
               hasSection(res.kits[l], s) ? (
                 <div key={l} lang={l} className="min-w-0">
                   {langs.length > 1 && <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">{l === "hi" ? "हिन्दी" : "English"}</p>}
-                  <SectionBody kit={res.kits[l]!} section={s} index={index} ui={l} />
+                  <SectionBody kit={res.kits[l]!} section={s} index={index} ui={l} query={query ?? (res as { query?: string }).query} />
                 </div>
               ) : null,
             )}

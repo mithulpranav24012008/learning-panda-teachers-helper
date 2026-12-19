@@ -64,7 +64,7 @@ test("an English kit for a picked chapter, with every tab and sources", async ()
 
   const tabs = page.getByRole("tablist", { name: "Kit sections" });
   await expect(tabs).toBeVisible();
-  for (const name of ["Explain", "Step by step", "Examples", "Stories", "Mnemonics", "Key terms", "Misconceptions", "Activity", "Exam practice"]) {
+  for (const name of ["Explain", "Hook the class", "Step by step", "Examples", "Stories", "Mnemonics", "Key terms", "Misconceptions", "Activity", "Exam practice"]) {
     const tab = tabs.getByRole("tab", { name, exact: true });
     await expect(tab).toBeVisible();
     await tab.click();
@@ -73,6 +73,8 @@ test("an English kit for a picked chapter, with every tab and sources", async ()
     await expect(panel).toBeVisible();
     expect((await panel.innerText()).trim().length).toBeGreaterThan(20);
   }
+  await tabs.getByRole("tab", { name: "Hook the class", exact: true }).click();
+  await expect(page.getByRole("tabpanel", { name: "Hook the class" })).toContainText("How to hook your students on: Explain refraction of light");
   const sources = page.getByRole("region", { name: "Sources from the NCERT book" });
   await expect(sources).toBeVisible();
   await expect(sources).toContainText("Chapter 9");

@@ -9,7 +9,11 @@ import { misconceptionsFor, researchBlock } from "../lib/pedagogy/misconceptions
 import type { FollowUp, Intent } from "./types";
 
 /** Which kit sections each kind of request gets. A plain topic gets the full kit. */
-export const SECTIONS_BY_INTENT: Record<Intent, SectionName[]> = {
+/**
+ * Sections for each kind of request. Every kit also gets the "Hook the class" section (engagement),
+ * written for the teacher's exact request: see withHook.
+ */
+const BASE_SECTIONS: Record<Intent, SectionName[]> = {
   explain: ["simple_explanation", "detailed_explanation", "examples", "stories", "mnemonics", "terms", "misconceptions", "activity", "exam"],
   definition: ["simple_explanation", "terms", "examples", "misconceptions"],
   compare: ["simple_explanation", "detailed_explanation", "terms", "misconceptions"],
@@ -25,6 +29,17 @@ export const SECTIONS_BY_INTENT: Record<Intent, SectionName[]> = {
   diagram: ["simple_explanation", "diagram"],
   links: ["simple_explanation", "links"],
 };
+
+/** Put the hook right after the simple explanation (or first), so it is part of every kit. */
+function withHook(sections: SectionName[]): SectionName[] {
+  if (sections.includes("engagement")) return sections;
+  const at = sections.indexOf("simple_explanation") + 1;
+  return [...sections.slice(0, at), "engagement", ...sections.slice(at)];
+}
+
+export const SECTIONS_BY_INTENT = Object.fromEntries(
+  Object.entries(BASE_SECTIONS).map(([intent, sections]) => [intent, withHook(sections)]),
+) as Record<Intent, SectionName[]>;
 
 const FOLLOWUP_INSTRUCTIONS: Record<Exclude<FollowUp, null>, string> = {
   simpler: "Rewrite the material at a simpler level for students who are finding it hard: shorter sentences, more everyday words, one idea at a time.",
@@ -78,7 +93,7 @@ export interface GenerateInput {
 }
 
 /** Sections that use the research on student misconceptions. */
-const PEDAGOGY_SECTIONS = new Set<SectionName>(["misconceptions", "lesson_plan", "activity"]);
+const PEDAGOGY_SECTIONS = new Set<SectionName>(["misconceptions", "lesson_plan", "activity", "engagement"]);
 
 /** Keep a misconception's research_id only if it names an entry we gave the model for these sources. */
 export function checkResearchIds(kit: Kit, sources: SearchHit[]): Kit {
@@ -103,6 +118,12 @@ export function buildUserMessage(input: GenerateInput, sections: SectionName[]):
     lines.push("NUMERICAL: solve with the numbers given in the TEACHER REQUEST above. Use worked examples in the SOURCES only for the method.");
   }
   lines.push(`SECTIONS TO FILL: ${sections.join(", ")}`);
+  if (sections.includes("engagement")) {
+    lines.push(
+      `HOOK THE CLASS: write the engagement section for exactly this request ("${input.query}"), not for the chapter in general. ` +
+        "The hook, the lines to say and the attention resets must lead into the specific idea, question, numerical or activity asked for.",
+    );
+  }
   if (sections.some((s) => PEDAGOGY_SECTIONS.has(s))) {
     const research = researchBlock(misconceptionsFor(input.sources));
     if (research) lines.push(research);

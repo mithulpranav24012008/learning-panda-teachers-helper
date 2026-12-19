@@ -12,6 +12,13 @@ export function detectLanguage(query: string): InputLanguage {
   return HINGLISH_MARKERS.test(query) ? "hinglish" : "en";
 }
 
+/**
+ * Words about the lesson rather than the topic ("make it interesting", "students get bored", "ध्यान भटक जाता है").
+ * Every kit has a hook section anyway; this only keeps such words out of the meaning-based search.
+ * Avoids subject words like "focus" (optics) and "Hooke".
+ */
+export const CRAFT_WORDS = /\bhooks?\b|\bhooked\b|engag(e|ing)|interesting|\bbor(ed|ing)\b|distract|attention|curiosity|curious|dhyan|ध्यान (भटक|खींच|बनाए|लगा)|रोचक|रुचि|मज़ेदार|मजेदार|\bmazedar\b|\bdilchasp|दिलचस्प/i;
+
 /** Order matters: the first matching pattern wins, so more specific intents come first. */
 const INTENT_PATTERNS: [Intent, RegExp][] = [
   ["lesson_plan", /lesson plan|\bplan\b.{0,30}\blesson|\blesson\b.{0,12}\bplan|पाठ योजना|\bperiods?\b|कालांश/i],

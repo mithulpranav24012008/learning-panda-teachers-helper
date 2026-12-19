@@ -2,6 +2,15 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 19 Dec 2026 — Hooking students: attention research in every kit
+
+- **"Hook the class" section in every kit**, written for the teacher's exact request (a numerical is hooked on its problem, a mnemonic on why the list is hard to remember, and so on); the panel shows the question it is for. Teachers do not need to ask for it separately. It gives: why students drift on this topic and the fix for each; an opening hook (puzzle, prediction, everyday mystery…) with when to pay it off; why it matters to students; 4–7 lines the teacher can say; 3–4 attention resets about every 8–10 minutes; a cliffhanger for next class.
+- **The prompt now explains why students get distracted** (passive listening, no reason to care, no question in their mind, overload, too hard or too easy, being told instead of asked) and what research says helps, with guard rails: hooks must be about the core idea, every fact is cited and checked, no shaming. Hand-written English and Hindi examples.
+- **Hindi search fix:** the NCERT Hindi PDFs write some conjuncts with an invisible zero-width joiner ("संश्‍लेषण"), which the index treated as a word break, so 2,639 passages (14%) had split words and "प्रकाश संश्लेषण" (photosynthesis) found the Light chapter. Joiners are now removed when indexing and searching, and two-word phrases are rewarded. Retrieval recall@5: open 0.940 → **0.947**, class-filtered 0.982 (unchanged).
+- Requests that mention the class ("my students get bored", "ध्यान भटक जाता है") search with the topic words only, so those words do not pull the search off-topic.
+- Agent eval sample (69 questions, hook in every kit): behaviour 1.00, JSON 1.00, grounding 0.97 (was 0.99: the hook's spoken lines add claims to check; target 0.95), right chapter 1.00, refusals and injection 1.00. Median time per kit 8.60 s (was 5.4 s): every kit is longer.
+- Tests: +11 unit tests (142); the e2e English-kit test now checks the hook tab and the question it is for (10/10 pass).
+
 ## 19 Dec 2026 — Teaching layer from learning research
 
 - **Research misconceptions:** 14 misconceptions documented in science-education research (electric circuits, light and vision, plant nutrition and respiration, energy in ecosystems, conservation of mass, inheritance and evolution), mapped to Class 10 and 12 NCERT chapters with their studies. The agent is given the ones for the retrieved chapters; kits record which they used, unknown ids are removed, and the teacher sees the study. Corrections are still grounded in the book.

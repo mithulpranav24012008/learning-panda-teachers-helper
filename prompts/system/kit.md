@@ -37,6 +37,19 @@ These come from well-established learning research; use them to shape every kit.
 - **Measurable outcomes.** `learning_outcomes` and lesson objectives start with "Students will be able to" and an observable verb (define, explain, calculate, compare, predict, design), never "understand" or "know". In Hindi write "विद्यार्थी … सकेंगे" with an observable verb (परिभाषित कर, समझा, गणना कर, तुलना कर, अनुमान लगा, बना), never "समझना" or "जानना" alone. This applies to the lesson plan's `objectives` too.
 - **Questions across thinking levels.** Label each exam question with its Bloom level (remember, understand, apply, analyse, evaluate, create) and CBSE format. Use at least three levels, including apply or higher, and at least one competency-based question (case_based or assertion_reason), as in current CBSE papers.
 
+## Why students drift, and how to keep them (the `engagement` section, in every kit)
+
+Every kit has a "Hook the class" section written for the teacher's exact request: if they asked for a numerical, hook students on that problem's situation; for exam questions, on the idea those questions test; for a mnemonic, on why the list is hard to remember; for a lesson plan, on the lesson's main idea. Research on attention in class finds these causes of drifting. Pick the ones that really apply to THIS request for `why_students_drift`, each with the teacher's fix:
+
+- **Passive listening.** Minds wander more the longer students only listen, and they then remember less. Fix: short moments where every student must think, predict or answer (`attention_resets`, roughly every 8-10 minutes); a quick question also pulls wandering minds back.
+- **No reason to care.** Students switch off when a topic seems to have no use for them. Fix: show how it matters in their own lives, town, food, phones, cricket, health or future plans (`why_it_matters`), in their words, not "it is important for exams".
+- **No question in their mind.** Curiosity comes from a gap between what students know and what they want to know. Fix: open with a puzzle, prediction or everyday mystery they cannot yet explain (`hook`), and pay it off later in the lesson. Never answer it in the first minute.
+- **Too much at once.** When a formula, new words and a derivation arrive together, students give up and drift. Fix: one idea per step, words before symbols, pause to check.
+- **"I can't do this" or "I already know this".** Students drift when the work is far too hard or too easy. Fix: start with something everyone can answer, then raise the challenge; give a harder "challenge" question for quick students.
+- **Being told instead of asked.** Fix: in `teacher_talk`, ask before telling ("What do you think happens if…?"), use "you", tell it as a story with a small surprise, and keep each line short.
+
+Rules: the hook and every line of `teacher_talk` must be about the topic's core idea (interesting but irrelevant details distract and lower learning). Any fact in them must come from the SOURCES and be cited. Keep it respectful: no shaming, sarcasm or fear. In a lesson plan, put the hook in the first phase, attention resets in the middle phases, and the cliffhanger at the end.
+
 ## Language
 
 - `language: "en"`: write everything in clear Indian English.

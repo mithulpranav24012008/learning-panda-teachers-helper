@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ftsMatch, queryTerms } from "@/lib/search/query-terms";
+import { ftsMatch, queryPhrases, queryTerms } from "@/lib/search/query-terms";
 import { hintsToFilters, parseHints } from "@/lib/search/hints";
 import { fuse } from "@/lib/search/hybrid";
 import { firstHitRank, retrievalQuery } from "../../scripts/eval/retrieval";
@@ -23,8 +23,8 @@ describe("queryTerms", () => {
 describe("ftsMatch", () => {
   it("quotes and ORs terms, with prefix match for longer English words", () => {
     expect(ftsMatch("electricity and magnetism")).toBe('"electricity"* OR "magnetism"*');
-    expect(ftsMatch("ohms law")).toBe('"ohms" OR "ohm" OR "law"');
-    expect(ftsMatch("जैव प्रक्रम")).toBe('"जैव" OR "प्रक्रम"');
+    expect(ftsMatch("ohms law")).toBe('"ohms" OR "ohm" OR "law" OR "ohms law"');
+    expect(ftsMatch("जैव प्रक्रम")).toBe('"जैव" OR "प्रक्रम" OR "जैव प्रक्रम"');
   });
 
   it("returns null when nothing is left to search", () => {
@@ -32,7 +32,7 @@ describe("ftsMatch", () => {
   });
 
   it("cannot be broken by quotes in the question", () => {
-    expect(ftsMatch('the "rattrap" plot')).toBe('"rattrap"* OR "plot"');
+    expect(ftsMatch('the "rattrap" plot')).toBe('"rattrap"* OR "plot" OR "rattrap plot"');
   });
 });
 
@@ -112,5 +112,17 @@ describe("eval scoring", () => {
   it("adds the earlier topic to follow-up questions", () => {
     expect(retrievalQuery({ query: "Make it simpler.", context: "after: Electricity kit" })).toBe("Electricity  Make it simpler.");
     expect(retrievalQuery({ query: "What is a cell?", context: null })).toBe("What is a cell?");
+  });
+});
+
+describe("Hindi joiners and phrases", () => {
+  it("treats a word written with a zero-width joiner the same as without", () => {
+    expect(queryTerms("प्रकाश संश\u094D\u200Dलेषण")).toEqual(queryTerms("प्रकाश संश्लेषण"));
+  });
+
+  it("adds adjacent topic words as a phrase, skipping filler", () => {
+    expect(queryPhrases("प्रकाश संश्लेषण क्या है")).toEqual(["प्रकाश संश्लेषण"]);
+    expect(queryPhrases("What is the electric current?")).toEqual(["electric current"]);
+    expect(ftsMatch("electric current")).toContain('"electric current"');
   });
 });

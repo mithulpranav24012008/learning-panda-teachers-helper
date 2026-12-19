@@ -22,6 +22,11 @@ const STOPWORDS = new Set(
     "kya kyu kyun kyon kaise kab kahan kaun kise kis ka ki ke ko mein me se par hai hain tha thi the ho hota hoti hote aur ya bhi to hi",
     "batao bataiye samjhao samjhaiye samjha do dijiye karo kar karna karwaun karein kijiye matlab meaning wala wali wale sir na",
     "ek is us yeh woh ye ki liye simple words mein chhota short detail baccho bacchon ke liye pe min mins banao bana",
+    // Teaching-craft words ("make it interesting, my students get bored"): about the lesson, not the topic
+    "hook hooks hooked engage engaging engaged interesting interest boring bored distracted distract attention curious curiosity",
+    "teach teaching taught get gets got keep fun",
+    "रोचक ढंग तरीके पढ़ाएँ पढ़ाएं पढ़ाऊँ पढ़ाऊं पढ़ाना पढ़ाते पढ़ाने बच्चों बच्चे ध्यान भटक भटकता जाता जाती जाते लगता रुचि मज़ेदार मजेदार दिलचस्प",
+    "padhaun padhau padhana padhate padhane waqt bacche distract jaate jata dhyan bhatakta mazedar dilchasp interesting",
   ]
     .join(" ")
     .split(/\s+/),
@@ -29,7 +34,8 @@ const STOPWORDS = new Set(
 
 /** Tokenise on anything that is not a letter, combining mark or digit (works for Devanagari). */
 export function tokenize(text: string): string[] {
-  return text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  // Zero-width joiners are dropped (the index drops them too), so "श्\u200dल" and "श्ल" are the same word.
+  return text.replace(/[\u200C\u200D]/g, "").toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
 }
 
 /** Content words of a query, de-duplicated, in order. */
@@ -61,5 +67,22 @@ export function ftsMatch(text: string): string | null {
       // "ohms" should also find "Ohm's" (indexed as "ohm" + "s"), "laws" → "law".
       return /^[a-z]{3,4}s$/.test(t) && !/ss$/.test(t) ? `${q} OR ${quote(t.slice(0, -1))}` : q;
     })
+    .concat(queryPhrases(text).map((p) => `"${p.replace(/"/g, '""')}"`))
     .join(" OR ");
+}
+
+/**
+ * Two-word phrases from the query (adjacent content words), added to the match so BM25 rewards chunks where
+ * the words appear together. "प्रकाश संश्लेषण" (photosynthesis) otherwise ranks the Light chapter first,
+ * because "प्रकाश" (light) is far more frequent there than in Life Processes.
+ */
+export function queryPhrases(text: string): string[] {
+  const tokens = tokenize(text);
+  const out = new Set<string>();
+  for (let i = 0; i + 1 < tokens.length; i++) {
+    const [a, b] = [tokens[i], tokens[i + 1]];
+    if (STOPWORDS.has(a) || STOPWORDS.has(b) || a.length < 2 || b.length < 2) continue;
+    out.add(`${a} ${b}`);
+  }
+  return [...out];
 }
