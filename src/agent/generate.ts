@@ -6,6 +6,8 @@ import type { SearchHit } from "../lib/search/types";
 import { kitJsonSchema, kitSchemaFor, type Kit, type SectionName } from "./schema";
 import { sourceBlocks } from "./retrieve";
 import { misconceptionsFor, researchBlock } from "../lib/pedagogy/misconceptions";
+import type { Finding } from "../lib/pedagogy/research-library";
+import { findingsBlock, findingsFor } from "../lib/pedagogy/research-search";
 import type { FollowUp, Intent } from "./types";
 
 /** Which kit sections each kind of request gets. A plain topic gets the full kit. */
@@ -90,16 +92,28 @@ export interface GenerateInput {
   sources: SearchHit[];
   /** Feedback from a failed verification, for the one retry. */
   feedback?: string[];
+  /** Research findings picked for this request (research-search.ts). */
+  findings?: Finding[];
 }
 
 /** Sections that use the research on student misconceptions. */
 const PEDAGOGY_SECTIONS = new Set<SectionName>(["misconceptions", "lesson_plan", "activity", "engagement"]);
 
-/** Keep a misconception's research_id only if it names an entry we gave the model for these sources. */
-export function checkResearchIds(kit: Kit, sources: SearchHit[]): Kit {
-  if (!kit.misconceptions) return kit;
-  const allowed = new Set(misconceptionsFor(sources).map((m) => m.id));
-  return { ...kit, misconceptions: kit.misconceptions.map((m) => ({ ...m, research_id: allowed.has(m.research_id) ? m.research_id : "" })) };
+/**
+ * Keep research ids only if they name entries we gave the model for this request: a misconception's
+ * research_id (for these sources) and the hook's research_ids (the findings picked for this request).
+ */
+export function checkResearchIds(kit: Kit, sources: SearchHit[], findings: Finding[] = []): Kit {
+  let out = kit;
+  if (out.misconceptions) {
+    const allowed = new Set(misconceptionsFor(sources).map((m) => m.id));
+    out = { ...out, misconceptions: out.misconceptions.map((m) => ({ ...m, research_id: allowed.has(m.research_id) ? m.research_id : "" })) };
+  }
+  if (out.engagement) {
+    const given = new Set(findings.map((f) => f.id));
+    out = { ...out, engagement: { ...out.engagement, research_ids: [...new Set(out.engagement.research_ids ?? [])].filter((id) => given.has(id)) } };
+  }
+  return out;
 }
 
 export function buildUserMessage(input: GenerateInput, sections: SectionName[]): string {
@@ -128,6 +142,7 @@ export function buildUserMessage(input: GenerateInput, sections: SectionName[]):
     const research = researchBlock(misconceptionsFor(input.sources));
     if (research) lines.push(research);
   }
+  if (sections.includes("engagement") && input.findings?.length) lines.push(findingsBlock(input.findings));
   if (input.feedback?.length) {
     lines.push(
       "A CHECK OF YOUR LAST ANSWER FOUND THESE PROBLEMS. Fix them: remove or correct anything not supported by the SOURCES, and cite correct source ids.",
@@ -182,16 +197,17 @@ function parseKit(text: string, sections: SectionName[], language: "en" | "hi"):
 /** Generate one kit: the main model first, then the fast model if it is slow, overloaded or returns bad JSON. */
 export async function generateKit(input: GenerateInput): Promise<Generated> {
   const sections = SECTIONS_BY_INTENT[input.intent];
+  if (sections.includes("engagement") && !input.findings) input = { ...input, findings: await findingsFor(input.query, input.intent) };
   const message = buildUserMessage(input, sections);
   try {
     const text = await callModel(models.generate, message, sections, input.language, PRIMARY_TIMEOUT_MS);
-    return { kit: checkResearchIds(parseKit(text, sections, input.language), input.sources), model: models.generate, fellBack: false };
+    return { kit: checkResearchIds(parseKit(text, sections, input.language), input.sources, input.findings), model: models.generate, fellBack: false };
   } catch (err) {
     const status = errorStatus(err);
     const reason = (err as Error)?.name === "AbortError" ? "timeout" : status ? `HTTP ${status}` : (err as Error)?.message?.slice(0, 80);
     const fallback = models.fallback !== models.generate ? models.fallback : models.fast;
     console.warn(`[generate] ${models.generate} failed (${reason}); falling back to ${fallback}`);
     const text = await callModel(fallback, message, sections, input.language, FALLBACK_TIMEOUT_MS);
-    return { kit: checkResearchIds(parseKit(text, sections, input.language), input.sources), model: fallback, fellBack: true };
+    return { kit: checkResearchIds(parseKit(text, sections, input.language), input.sources, input.findings), model: fallback, fellBack: true };
   }
 }

@@ -52,7 +52,11 @@ Two guard rails: the hook and the teacher's lines must be about the topic's core
 
 Live checks: a numerical (a bulb drawing 0.5 A from 220 V) was hooked on why one socket pushes different currents through different bulbs; a reactivity-series mnemonic on why an iron nail strips copper from copper sulphate but not the other way round (9 of 9 facts supported); an English Electricity kit opened with a torch mystery and had 9 of 9 facts supported; a Hindi photosynthesis kit opened with "does the plant eat soil?", used two research misconceptions, and had 7 of 8 facts supported (the eighth is flagged to the teacher).
 
-## 5. Teachers rate the kits
+## 5. Research library
+
+Every hook is built on findings looked up for that request from a library of 35 checked findings from 23 studies, shown to the teacher with quotes and links. See [research-library.md](research-library.md).
+
+## 6. Teachers rate the kits
 
 Each saved kit has a "Rate this kit" checklist (`src/lib/pedagogy/rubric.ts`): facts correct, right level, misconceptions students really have, questions beyond recall, ready to use. `npm run eval:ratings` writes the share of "yes" per item, overall and by subject and language, to `eval/results/ratings.md`. Comments stay private and are not copied into the report.
 

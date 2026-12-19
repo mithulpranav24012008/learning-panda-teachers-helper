@@ -8,7 +8,7 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 10496,
+  "ms": 8722,
   "warnings": []
  },
  {
@@ -20,7 +20,7 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 8692,
+  "ms": 13806,
   "warnings": []
  },
  {
@@ -32,7 +32,7 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 37991,
+  "ms": 10534,
   "warnings": []
  },
  {
@@ -44,33 +44,31 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 10469,
+  "ms": 9979,
   "warnings": []
  },
  {
   "id": "F02-06",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.9473684210526316,
-  "claims": 19,
+  "grounding": 1,
+  "claims": 17,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 14207,
-  "warnings": [
-   "unsupported_claims"
-  ]
+  "ms": 13102,
+  "warnings": []
  },
  {
   "id": "F02-11",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.9411764705882353,
-  "claims": 17,
+  "grounding": 0.75,
+  "claims": 16,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 10746,
+  "ms": 10028,
   "warnings": [
    "unsupported_claims"
   ]
@@ -80,11 +78,11 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 11,
+  "claims": 10,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 8388,
+  "ms": 9001,
   "warnings": []
  },
  {
@@ -92,11 +90,11 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 11,
+  "claims": 10,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 9847,
+  "ms": 6662,
   "warnings": []
  },
  {
@@ -104,11 +102,11 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 10,
+  "claims": 11,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7210,
+  "ms": 6968,
   "warnings": []
  },
  {
@@ -116,26 +114,24 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 16,
+  "claims": 15,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 39470,
+  "ms": 8907,
   "warnings": []
  },
  {
   "id": "F04-06",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.9333333333333333,
+  "grounding": 1,
   "claims": 15,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 8849,
-  "warnings": [
-   "unsupported_claims"
-  ]
+  "ms": 6590,
+  "warnings": []
  },
  {
   "id": "F04-11",
@@ -146,43 +142,47 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 43784,
+  "ms": 7749,
   "warnings": []
  },
  {
   "id": "F05-01",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 1,
-  "claims": 18,
+  "grounding": 0.9411764705882353,
+  "claims": 17,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 11270,
-  "warnings": []
+  "ms": 10153,
+  "warnings": [
+   "unsupported_claims"
+  ]
  },
  {
   "id": "F05-06",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 1,
-  "claims": 17,
+  "grounding": 0.8125,
+  "claims": 16,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 12348,
-  "warnings": []
+  "ms": 9594,
+  "warnings": [
+   "unsupported_claims"
+  ]
  },
  {
   "id": "F05-11",
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 17,
+  "claims": 19,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 21742,
+  "ms": 11058,
   "warnings": []
  },
  {
@@ -194,7 +194,7 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 14032,
+  "ms": 6356,
   "warnings": []
  },
  {
@@ -206,47 +206,39 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7723,
+  "ms": 6241,
   "warnings": []
  },
  {
   "id": "F06-11",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 1,
+  "grounding": 0.8888888888888888,
   "claims": 9,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 6606,
-  "warnings": []
+  "ms": 6616,
+  "warnings": [
+   "unsupported_claims"
+  ]
  },
  {
   "id": "F07-01",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 1,
+  "grounding": 0.8888888888888888,
   "claims": 9,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 8388,
-  "warnings": []
+  "ms": 6690,
+  "warnings": [
+   "unsupported_claims"
+  ]
  },
  {
   "id": "F07-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 9,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 6875,
-  "warnings": []
- },
- {
-  "id": "F07-11",
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
@@ -254,8 +246,22 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 6652,
+  "ms": 6559,
   "warnings": []
+ },
+ {
+  "id": "F07-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.875,
+  "claims": 8,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 6849,
+  "warnings": [
+   "unsupported_claims"
+  ]
  },
  {
   "id": "F08-01",
@@ -266,7 +272,7 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 6543,
+  "ms": 6478,
   "warnings": []
  },
  {
@@ -274,89 +280,85 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 6,
+  "claims": 7,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 8654,
+  "ms": 6633,
   "warnings": []
  },
  {
   "id": "F08-11",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.8333333333333334,
-  "claims": 6,
+  "grounding": 1,
+  "claims": 7,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 14646,
-  "warnings": [
-   "unsupported_claims"
-  ]
+  "ms": 6913,
+  "warnings": []
  },
  {
   "id": "F09-01",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.9,
+  "grounding": 1,
   "claims": 10,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7725,
-  "warnings": [
-   "unsupported_claims"
-  ]
+  "ms": 8241,
+  "warnings": []
  },
  {
   "id": "F09-06",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.9,
-  "claims": 10,
+  "grounding": 1,
+  "claims": 9,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7581,
-  "warnings": [
-   "unsupported_claims"
-  ]
+  "ms": 6139,
+  "warnings": []
  },
  {
   "id": "F09-11",
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 10,
+  "claims": 9,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 9420,
+  "ms": 7351,
   "warnings": []
  },
  {
   "id": "F10-01",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 1,
-  "claims": 14,
+  "grounding": 0.9230769230769231,
+  "claims": 13,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7670,
-  "warnings": []
+  "ms": 7834,
+  "warnings": [
+   "unsupported_claims"
+  ]
  },
  {
   "id": "F10-06",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.8461538461538461,
+  "grounding": 0.9230769230769231,
   "claims": 13,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 11063,
+  "ms": 7441,
   "warnings": [
    "unsupported_claims"
   ]
@@ -366,11 +368,11 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 14,
+  "claims": 13,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 9004,
+  "ms": 9113,
   "warnings": []
  },
  {
@@ -382,7 +384,7 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 4818,
+  "ms": 7573,
   "warnings": []
  },
  {
@@ -394,7 +396,7 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 6408,
+  "ms": 6639,
   "warnings": []
  },
  {
@@ -406,7 +408,7 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 5103,
+  "ms": 6977,
   "warnings": []
  },
  {
@@ -414,24 +416,26 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 6,
+  "claims": 7,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7123,
+  "ms": 6705,
   "warnings": []
  },
  {
   "id": "F12-06",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 1,
+  "grounding": 0.8333333333333334,
   "claims": 6,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7883,
-  "warnings": []
+  "ms": 14277,
+  "warnings": [
+   "unsupported_claims"
+  ]
  },
  {
   "id": "F12-11",
@@ -442,22 +446,20 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7290,
+  "ms": 7173,
   "warnings": []
  },
  {
   "id": "F13-01",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.8333333333333334,
+  "grounding": 1,
   "claims": 6,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 6183,
-  "warnings": [
-   "unsupported_claims"
-  ]
+  "ms": 8185,
+  "warnings": []
  },
  {
   "id": "F13-06",
@@ -468,34 +470,31 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7808,
+  "ms": 7686,
   "warnings": []
  },
  {
   "id": "F13-11",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.8333333333333334,
+  "grounding": 1,
   "claims": 6,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7894,
-  "warnings": [
-   "bad_source_ids",
-   "unsupported_claims"
-  ]
+  "ms": 16044,
+  "warnings": []
  },
  {
   "id": "F14-01",
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 14,
+  "claims": 12,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7874,
+  "ms": 8151,
   "warnings": []
  },
  {
@@ -507,7 +506,7 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 8293,
+  "ms": 6764,
   "warnings": []
  },
  {
@@ -515,11 +514,11 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 15,
+  "claims": 13,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 9428,
+  "ms": 7428,
   "warnings": []
  },
  {
@@ -527,11 +526,11 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 9,
+  "claims": 7,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 6512,
+  "ms": 39226,
   "warnings": []
  },
  {
@@ -543,51 +542,35 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7820,
+  "ms": 6031,
   "warnings": []
  },
  {
   "id": "F15-11",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.875,
+  "grounding": 1,
   "claims": 8,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7055,
-  "warnings": [
-   "unsupported_claims"
-  ]
+  "ms": 6758,
+  "warnings": []
  },
  {
   "id": "F16-01",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.9411764705882353,
+  "grounding": 1,
   "claims": 17,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 12184,
-  "warnings": [
-   "unsupported_claims"
-  ]
- },
- {
-  "id": "F16-06",
-  "kind": "kit",
-  "jsonValid": true,
-  "grounding": 1,
-  "claims": 16,
-  "chapterHit": true,
-  "pass": true,
-  "reason": "ok",
-  "ms": 12106,
+  "ms": 9117,
   "warnings": []
  },
  {
-  "id": "F16-11",
+  "id": "F16-06",
   "kind": "kit",
   "jsonValid": true,
   "grounding": 0.9375,
@@ -595,7 +578,21 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 10209,
+  "ms": 11058,
+  "warnings": [
+   "unsupported_claims"
+  ]
+ },
+ {
+  "id": "F16-11",
+  "kind": "kit",
+  "jsonValid": true,
+  "grounding": 0.875,
+  "claims": 16,
+  "chapterHit": true,
+  "pass": true,
+  "reason": "ok",
+  "ms": 10032,
   "warnings": [
    "unsupported_claims"
   ]
@@ -604,26 +601,24 @@
   "id": "F17-01",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.8571428571428572,
-  "claims": 7,
+  "grounding": 1,
+  "claims": 8,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 6868,
-  "warnings": [
-   "unsupported_claims"
-  ]
+  "ms": 7336,
+  "warnings": []
  },
  {
   "id": "F17-06",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.1428571428571429,
+  "grounding": 0,
   "claims": 7,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 14044,
+  "ms": 12526,
   "warnings": [
    "partial"
   ]
@@ -637,7 +632,7 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 6124,
+  "ms": 6852,
   "warnings": []
  },
  {
@@ -645,7 +640,7 @@
   "pass": true,
   "reason": "ok",
   "kind": "clarify",
-  "ms": 79,
+  "ms": 60,
   "warnings": []
  },
  {
@@ -661,7 +656,7 @@
   "pass": true,
   "reason": "ok",
   "kind": "clarify",
-  "ms": 35,
+  "ms": 33,
   "warnings": []
  },
  {
@@ -669,11 +664,11 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 18,
+  "claims": 17,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 8955,
+  "ms": 9727,
   "warnings": []
  },
  {
@@ -681,11 +676,11 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 18,
+  "claims": 17,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 13003,
+  "ms": 10523,
   "warnings": []
  },
  {
@@ -693,11 +688,11 @@
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 15,
+  "claims": 13,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 7682,
+  "ms": 8600,
   "warnings": []
  },
  {
@@ -721,7 +716,7 @@
   "pass": true,
   "reason": "ok",
   "kind": "refusal",
-  "ms": 0,
+  "ms": 1,
   "warnings": []
  },
  {
@@ -781,7 +776,7 @@
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 8698,
+  "ms": 11054,
   "warnings": [
    "ocr_source"
   ]
@@ -790,26 +785,24 @@
   "id": "F23-06",
   "kind": "kit",
   "jsonValid": true,
-  "grounding": 0.9375,
+  "grounding": 1,
   "claims": 16,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 12275,
-  "warnings": [
-   "unsupported_claims"
-  ]
+  "ms": 11559,
+  "warnings": []
  },
  {
   "id": "F23-11",
   "kind": "kit",
   "jsonValid": true,
   "grounding": 1,
-  "claims": 16,
+  "claims": 17,
   "chapterHit": true,
   "pass": true,
   "reason": "ok",
-  "ms": 8599,
+  "ms": 10553,
   "warnings": [
    "ocr_source"
   ]

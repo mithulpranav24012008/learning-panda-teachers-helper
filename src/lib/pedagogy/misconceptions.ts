@@ -12,57 +12,9 @@
  * checked against its DOI or ISBN record, and `check: "abstract"` only if the abstract states the finding.
  */
 
-export interface Reference {
-  short: string;
-  full: string;
-  /** DOI or ISBN link, from the record the citation was checked against. */
-  url: string;
-}
+import { REFERENCES, type ReferenceKey } from "./references";
 
-/**
- * Every reference below was checked on 19 Dec 2026 against its published record (Crossref / DOI for
- * articles, Open Library by ISBN for books): authors, year, title, journal, volume and pages.
- * See docs/reference-check.md.
- */
-export const REFERENCES = {
-  driver1994: {
-    short: "Driver et al. (1994)",
-    full: "Driver, R., Squires, A., Rushworth, P., & Wood-Robinson, V. (1994). Making Sense of Secondary Science: Research into Children's Ideas. Routledge. ISBN 0-415-09765-7.",
-    url: "https://openlibrary.org/isbn/0415097657",
-  },
-  shipstone1984: {
-    short: "Shipstone (1984)",
-    full: "Shipstone, D. M. (1984). A study of children's understanding of electricity in simple DC circuits. European Journal of Science Education, 6(2), 185–198.",
-    url: "https://doi.org/10.1080/0140528840060208",
-  },
-  mcdermott1992: {
-    short: "McDermott & Shaffer (1992)",
-    full: "McDermott, L. C., & Shaffer, P. S. (1992). Research as a guide for curriculum development: An example from introductory electricity. Part I: Investigation of student understanding. American Journal of Physics, 60(11), 994–1003.",
-    url: "https://doi.org/10.1119/1.17003",
-  },
-  guesne1985: {
-    short: "Guesne (1985)",
-    full: "Guesne, E. (1985). Light. In R. Driver, E. Guesne & A. Tiberghien (Eds.), Children's Ideas in Science. Open University Press. ISBN 0-335-15040-3.",
-    url: "https://openlibrary.org/isbn/0335150403",
-  },
-  goldberg1986: {
-    short: "Goldberg & McDermott (1986)",
-    full: "Goldberg, F. M., & McDermott, L. C. (1986). Student difficulties in understanding image formation by a plane mirror. The Physics Teacher, 24(8), 472–481.",
-    url: "https://doi.org/10.1119/1.2342096",
-  },
-  goldberg1987: {
-    short: "Goldberg & McDermott (1987)",
-    full: "Goldberg, F. M., & McDermott, L. C. (1987). An investigation of student understanding of the real image formed by a converging lens or concave mirror. American Journal of Physics, 55(2), 108–119.",
-    url: "https://doi.org/10.1119/1.15254",
-  },
-  bishop1990: {
-    short: "Bishop & Anderson (1990)",
-    full: "Bishop, B. A., & Anderson, C. W. (1990). Student conceptions of natural selection and its role in evolution. Journal of Research in Science Teaching, 27(5), 415–427.",
-    url: "https://doi.org/10.1002/tea.3660270503",
-  },
-} satisfies Record<string, Reference>;
-
-export type ReferenceKey = keyof typeof REFERENCES;
+export { REFERENCES, type ReferenceKey };
 
 /**
  * How far the finding itself was checked (the citation is always checked):

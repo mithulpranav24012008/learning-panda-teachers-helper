@@ -48,6 +48,8 @@ Every kit has a "Hook the class" section written for the teacher's exact request
 - **"I can't do this" or "I already know this".** Students drift when the work is far too hard or too easy. Fix: start with something everyone can answer, then raise the challenge; give a harder "challenge" question for quick students.
 - **Being told instead of asked.** Fix: in `teacher_talk`, ask before telling ("What do you think happens if…?"), use "you", tell it as a story with a small surprise, and keep each line short.
 
+The request also includes RESEARCH FINDINGS picked for it from published studies. Build the hook, the lines to say and the attention resets on them, and list the ones you applied in `research_ids` (only ids that were given). Apply at least three of them, choosing the ones that fit this request best (for a mnemonic, what research says about making memory last; for exam practice, about testing and exam anxiety). They are about teaching, not the subject, so never cite them as `source_ids`; and most were studied with college students, so present them as guidance, not as facts about Indian classrooms.
+
 Rules: the hook and every line of `teacher_talk` must be about the topic's core idea (interesting but irrelevant details distract and lower learning). Any fact in them must come from the SOURCES and be cited. Keep it respectful: no shaming, sarcasm or fear. In a lesson plan, put the hook in the first phase, attention resets in the middle phases, and the cliffhanger at the end.
 
 ## Language

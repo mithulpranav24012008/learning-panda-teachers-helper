@@ -53,6 +53,7 @@ If the data repo is elsewhere, set `DATA_REPO_PATH`. Without embeddings the app 
 |---|---|
 | `npm run ask -- "question" [--class=10] [--lang=en\|hi\|both]` | Ask the agent from the command line |
 | `npm run eval:retrieval -- --mode=hybrid` | Search evaluation → `eval/results/retrieval-hybrid.md` |
+| `npm run research:check` | Re-check every research quote against the paper's abstract (needs internet) |
 | `npm run eval:ratings` | Teacher checklist ratings → `eval/results/ratings.md` |
 | `npm run eval:agent -- --sample=0` | Agent evaluation on all 345 questions → `eval/results/agent.md`, `eval/failures.md` |
 | `npm test` | Unit tests |
@@ -95,13 +96,13 @@ We wrote 345 test questions ([eval/test-questions.md](eval/test-questions.md) �
 
 19 of the 25 misses were the Gemini free tier being unavailable (HTTP 503 "high demand" or 429 quota) on both models, not a wrong answer; the one injection "miss" is one of them. The 6 real misses (two wrong chapters, three clarifying questions where a kit or refusal was expected, one Hindi topic not found) are listed with causes in [eval/failures.md](eval/failures.md).
 
-**Teaching quality:** the model is general-purpose Gemini, not trained on student psychology. Kits use a library of research-documented student misconceptions mapped to NCERT chapters (with the study shown to the teacher), learning outcomes, Bloom's levels and CBSE formats on every question, lesson plans that start from prior knowledge and end with an exit ticket, a "Hook the class" section in every kit, written for the teacher's exact question and built on attention research (an opening puzzle, why it matters to students, lines the teacher can say, attention resets every 8–10 minutes, a cliffhanger), and a teacher rating checklist reported by `npm run eval:ratings`. Details and references: [docs/pedagogy.md](docs/pedagogy.md); every reference checked against its DOI or ISBN record, and which findings are confirmed: [docs/reference-check.md](docs/reference-check.md).
+**Teaching quality:** the model is general-purpose Gemini, not trained on student psychology. For every request the agent looks up the most relevant of 35 findings from 23 published studies on attention, curiosity, motivation and memory (each backed by an exact quote from the paper's abstract, re-checked by `npm run research:check`), builds the hook on them, and shows teachers the studies: [docs/research-library.md](docs/research-library.md). Kits use a library of research-documented student misconceptions mapped to NCERT chapters (with the study shown to the teacher), learning outcomes, Bloom's levels and CBSE formats on every question, lesson plans that start from prior knowledge and end with an exit ticket, a "Hook the class" section in every kit, written for the teacher's exact question and built on attention research (an opening puzzle, why it matters to students, lines the teacher can say, attention resets every 8–10 minutes, a cliffhanger), and a teacher rating checklist reported by `npm run eval:ratings`. Details and references: [docs/pedagogy.md](docs/pedagogy.md); every reference checked against its DOI or ISBN record, and which findings are confirmed: [docs/reference-check.md](docs/reference-check.md).
 
 **Security:** security headers (CSP and others), signed sessions tied to the browser, cross-site request checks, rate limits, input validation and `npm audit` clean; details and known limits in [docs/security.md](docs/security.md).
 
 Per-type and per-language tables: [eval/results/agent.md](eval/results/agent.md). Open failures: [eval/failures.md](eval/failures.md). Every change and the metric it moved: [CHANGELOG.md](CHANGELOG.md).
 
-**Quality checks:** 142 unit tests · 10 end-to-end browser tests (sign-in, chapter reader in English and Hindi, security headers, English kit with every tab, language switch, Hindi kit, refusal, history with rating and delete, sign-out) · Lighthouse on a production build (mobile): performance 94–95, accessibility 100, best practices 100 on every page.
+**Quality checks:** 147 unit tests · 10 end-to-end browser tests (sign-in, chapter reader in English and Hindi, security headers, English kit with every tab, language switch, Hindi kit, refusal, history with rating and delete, sign-out) · Lighthouse on a production build (mobile): performance 94–95, accessibility 100, best practices 100 on every page.
 
 ## How it answers
 

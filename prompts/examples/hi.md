@@ -114,6 +114,7 @@ Written by Team Render Nest for this project. Each section shows the quality and
     { "at_minute": 18, "kind": "turn_and_explain", "prompt": "अपने साथी को एक वाक्य में बताइए कि साबुन फिसलन भरा क्यों लगता है।" },
     { "at_minute": 28, "kind": "show_me_board", "prompt": "अपनी स्लेट पर लिखिए: अम्ल, क्षारक या उदासीन? मैं घर की कोई चीज़ बोलूँगा/बोलूँगी, आप उत्तर दिखाइए।" }
   ],
-  "cliffhanger": "अगर खाने का सोडा क्षारक है, तो नींबू का रस डालने पर उसमें बुलबुले क्यों उठते हैं? अगली कक्षा में हम उस गैस को पकड़कर पता लगाएँगे।"
+  "cliffhanger": "अगर खाने का सोडा क्षारक है, तो नींबू का रस डालने पर उसमें बुलबुले क्यों उठते हैं? अगली कक्षा में हम उस गैस को पकड़कर पता लगाएँगे।",
+  "research_ids": ["loewenstein-knowledge-gap", "szpunar-quick-tests", "hulleman-relevance"]
 }
 ```

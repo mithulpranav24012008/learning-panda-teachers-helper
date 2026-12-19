@@ -114,6 +114,7 @@ Written by Team Render Nest for this project. Each section shows the quality and
     { "at_minute": 18, "kind": "turn_and_explain", "prompt": "Tell your partner, in one sentence, why soap feels slippery." },
     { "at_minute": 28, "kind": "show_me_board", "prompt": "On your slate: acid, base or neutral? I call out a household item, you hold up your answer." }
   ],
-  "cliffhanger": "If baking soda is a base, why does it fizz when you add lemon juice? Next class we will catch that gas and find out."
+  "cliffhanger": "If baking soda is a base, why does it fizz when you add lemon juice? Next class we will catch that gas and find out.",
+  "research_ids": ["loewenstein-knowledge-gap", "szpunar-quick-tests", "hulleman-relevance"]
 }
 ```

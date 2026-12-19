@@ -94,6 +94,7 @@ describe("engagement section", () => {
       { at_minute: 28, kind: "show_me_board", prompt: "p" },
     ],
     cliffhanger: "What if we add a bulb?",
+    research_ids: ["szpunar-quick-tests"],
   };
   const base = { language: "en", topic: "t", in_syllabus: true, grade_note: "", learning_outcomes: ["x"] };
 
@@ -136,5 +137,54 @@ describe("hook in every kit", () => {
       ["simple_explanation", "engagement", "numerical"],
     );
     expect(msg).toContain('HOOK THE CLASS: write the engagement section for exactly this request ("Find the resistance if V = 12 V and I = 2 A")');
+  });
+});
+
+describe("research library", () => {
+  it("has unique ids, known papers, and short exact quotes", async () => {
+    const { FINDINGS } = await import("@/lib/pedagogy/research-library");
+    const { REFERENCES } = await import("@/lib/pedagogy/references");
+    const ids = FINDINGS.map((f) => f.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const f of FINDINGS) {
+      expect(REFERENCES[f.ref], f.id).toBeDefined();
+      expect(REFERENCES[f.ref].url, f.id).toMatch(/^https:\/\/doi\.org\/10\./);
+      expect(f.quote.split(/\s+/).length, f.id).toBeLessThanOrEqual(30);
+      expect(f.who.length, f.id).toBeGreaterThan(5);
+    }
+  });
+
+  it("always picks a curiosity and an attention finding, then one finding per paper", async () => {
+    const { FINDINGS } = await import("@/lib/pedagogy/research-library");
+    const { pickFindings } = await import("@/lib/pedagogy/research-search");
+    const memoryFirst = FINDINGS.map((f) => ({ f, score: f.area === "memory" ? 1 : 0 }));
+    const picked = pickFindings(memoryFirst, 5);
+    expect(picked).toHaveLength(5);
+    expect(picked.some((f) => f.area === "curiosity")).toBe(true);
+    expect(picked.some((f) => f.area === "attention")).toBe(true);
+    expect(picked.some((f) => f.area === "memory")).toBe(true);
+    expect(new Set(picked.map((f) => f.ref)).size).toBe(5);
+  });
+
+  it("keeps only the hook's research ids that were given for this request", async () => {
+    const { FINDINGS } = await import("@/lib/pedagogy/research-library");
+    const given = FINDINGS.filter((f) => ["szpunar-quick-tests", "kang-curiosity-recall"].includes(f.id));
+    const kit = { language: "en", topic: "t", in_syllabus: true, grade_note: "", engagement: { research_ids: ["szpunar-quick-tests", "roediger-testing-effect", "invented-study", "szpunar-quick-tests"] } } as unknown as Kit;
+    expect(checkResearchIds(kit, [], given).engagement!.research_ids).toEqual(["szpunar-quick-tests"]);
+  });
+
+  it("matches quotes despite dash, quote-mark and spacing differences", async () => {
+    const { quoteInAbstract } = await import("../../scripts/research/check-quotes");
+    expect(quoteInAbstract("ten-step  process’s end", "The Ten‐step process's END was reached.")).toBe(true);
+    expect(quoteInAbstract("not in there", "The ten-step process")).toBe(false);
+  });
+
+  it("gives the model the findings with who was studied, and never as textbook sources", async () => {
+    const { FINDINGS } = await import("@/lib/pedagogy/research-library");
+    const { findingsBlock } = await import("@/lib/pedagogy/research-search");
+    const block = findingsBlock(FINDINGS.slice(0, 2));
+    expect(block).toContain(`[${FINDINGS[0].id}]`);
+    expect(block).toContain("studied:");
+    expect(block).toContain("must not be cited as source_ids");
   });
 });

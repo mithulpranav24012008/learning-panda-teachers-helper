@@ -2,6 +2,16 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 19 Dec 2026 — Research library: a teaching specialist by lookup, not training
+
+- Real fine-tuning is not possible on the free Gemini API (Google removed it in 2025; it is only on Google Cloud), and most papers are paywalled. Instead the agent now **looks up research** for every request.
+- **Library:** 35 findings from 23 published studies (attention and mind wandering, boredom, distraction, curiosity, relevance, motivation, growth mindset, guided instruction, worked examples, self-explanation, testing, spacing, feedback), 15 of them new. Each has an exact quote from the paper's abstract and says who was studied. Citations are generated from Crossref records.
+- **`npm run research:check`** re-fetches every abstract by DOI and confirms all 35 quotes (35/35).
+- **Lookup:** the local multilingual embedding model picks five findings per request (always one on curiosity and one on attention, one per study). Gemini applies at least three in the hook and lists them; unknown ids are removed.
+- **Shown to teachers:** "The research behind this" under every hook: finding, who was studied, quote, link to the paper.
+- Agent eval sample (69 questions): behaviour 1.00, JSON 1.00, grounding **0.96** (0.97 before; target 0.95, so the margin is now small), right chapter 1.00, refusals and injection 1.00; median 7.8 s per kit.
+- References are now one shared file (`src/lib/pedagogy/references.ts`, 30 works). Tests: +5 unit tests (147); e2e 10/10.
+
 ## 19 Dec 2026 — Research references checked
 
 - Every reference (17) checked against its published record: Crossref/DOI for articles, Open Library/ISBN for books. Corrected Goldberg & McDermott (1986) pages (472–481), the full McDermott & Shaffer (1992) title, and removed an unconfirmable page range for Guesne (1985). Each reference now links to its DOI or ISBN record.

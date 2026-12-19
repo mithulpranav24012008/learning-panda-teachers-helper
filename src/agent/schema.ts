@@ -114,6 +114,9 @@ export const KitSections = {
         .min(3)
         .describe("3-4 short moments, about every 8-10 minutes, where every student must think or answer, so minds do not wander"),
       cliffhanger: z.string().describe("A question to end on that the next lesson answers"),
+      research_ids: z
+        .array(z.string())
+        .describe("Ids of the RESEARCH FINDINGS this section applies, e.g. [\"szpunar-quick-tests\"]; only ids given in the request"),
     })
     .describe("How to hook students on exactly what the teacher asked for, and keep their attention while teaching it"),
   summary: z.array(Cited).describe("Chapter summary, one point per item"),

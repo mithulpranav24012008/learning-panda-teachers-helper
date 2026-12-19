@@ -6,6 +6,7 @@ import { BLOOM_LEVELS, type BloomLevel, type HookKind, type QuestionFormat, type
 import type { KitResponse, SourceRef, Warning } from "@/agent/types";
 import { SECTION_LABELS, t, type UiLang } from "./i18n";
 import { REFERENCES, misconceptionById } from "@/lib/pedagogy/misconceptions";
+import { findingById, type Finding } from "@/lib/pedagogy/research-library";
 
 const ORDER = [
   "simple_explanation",
@@ -83,6 +84,40 @@ const RESET_LABELS: Record<ResetKind, Record<UiLang, string>> = {
   turn_and_explain: { en: "Turn and explain", hi: "साथी को समझाओ" },
   spot_the_mistake: { en: "Spot the mistake", hi: "गलती पकड़ो" },
 };
+
+/** The studies behind a hook section: the finding, who was studied, and a link to the paper. */
+function ResearchBehind({ ids, ui }: { ids?: string[]; ui: UiLang }) {
+  const list = (ids ?? []).map(findingById).filter((f): f is Finding => Boolean(f));
+  if (!list.length) return null;
+  const hi = ui === "hi";
+  return (
+    <section aria-label={hi ? "इसके पीछे का शोध" : "The research behind this"} className="rounded-2xl border border-line p-4 text-sm">
+      <h4 className="font-bold">📚 {hi ? "इसके पीछे का शोध" : "The research behind this"}</h4>
+      <ul className="mt-2 flex flex-col gap-3" lang="en">
+        {list.map((f) => {
+          const r = REFERENCES[f.ref];
+          return (
+            <li key={f.id}>
+              <p>{f.finding}</p>
+              <p className="mt-0.5 text-xs text-muted">
+                {r.short} · {f.who} ·{" "}
+                <a href={r.url} target="_blank" rel="noreferrer" className="text-brand">
+                  {hi ? "शोधपत्र" : "Paper"} ↗
+                </a>
+              </p>
+              <p className="mt-0.5 text-xs italic text-muted">“{f.quote}”</p>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 text-xs text-muted">
+        {hi
+          ? "उद्धरण शोधपत्र के प्रकाशित सार (abstract) से हैं। अधिकांश अध्ययन कॉलेज विद्यार्थियों पर हुए; इन्हें अपनी कक्षा के अनुसार ढालें।"
+          : "Quotes are from each paper's published abstract. Most studies were with college students; adapt them to your class."}
+      </p>
+    </section>
+  );
+}
 
 /** "Documented in research" note under a misconception, with the study it comes from. */
 function ResearchNote({ id, ui }: { id?: string; ui: UiLang }) {
@@ -223,6 +258,7 @@ function SectionBody({ kit, section, index, ui, query }: { kit: Kit; section: Se
           </Card>
 
           <p className="rounded-xl border border-brand/30 bg-brand-tint px-4 py-3"><strong>{hi ? "अगली कक्षा के लिए जिज्ञासा: " : "End on a cliffhanger: "}</strong>{g.cliffhanger}</p>
+          <ResearchBehind ids={g.research_ids} ui={ui} />
         </div>
       );
     }
@@ -461,6 +497,7 @@ export function sectionText(kit: Kit, section: Section): string {
             ...k.engagement.teacher_talk.map((l) => `“${l.text}”`),
             ...k.engagement.attention_resets.map((r) => `Minute ${r.at_minute} (${r.kind.replace(/_/g, " ")}): ${r.prompt}`),
             `Cliffhanger: ${k.engagement.cliffhanger}`,
+            ...(k.engagement.research_ids ?? []).map(findingById).filter(Boolean).map((f) => `Research: ${f!.finding} (${REFERENCES[f!.ref].short})`),
           ].join("\n")
         : "";
     case "simple_explanation":
