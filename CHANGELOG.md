@@ -2,6 +2,13 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 20 Dec 2026 — Where students get distracted: the main part of the hook
+
+- New first part of every "Hook the class" tab: **Where students may get distracted, and how to stop it**. 3–5 moments in the teacher's exact lesson, in time order over a 40-minute period, each with the minute, the moment (the formula, step, term or activity), why minds wander there, warning signs, how to prevent it, and what to do if it happens anyway. It replaces the shorter "why students drift" list (older saved kits still show that list).
+- A point is linked to a research finding only when the finding directly explains why; unknown ids are removed; points are sorted by minute.
+- Agent eval sample (69 questions): 68 passed; the one miss was Gemini returning HTTP 503 (overloaded) on both models, not a wrong answer. JSON 1.00, grounding 0.96 (unchanged; target 0.95), right chapter 1.00, refusals and injection 1.00; median 8.7 s per kit.
+- English and Hindi examples rewritten with these points. Tests: +2 unit tests (151); e2e 10/10.
+
 ## 19 Dec 2026 — Sources open at the exact page
 
 - Each source under "Sources from the NCERT book" now has **Open NCERT PDF at page N**, which opens the official chapter PDF at the cited page (`#page=N`; the stored page numbers are positions in the chapter PDF, checked against the 24-page Electricity PDF), and **Read it here**, which opens the app's chapter reader scrolled to that page (`/syllabus/<book>/<chapter>#page-N`). Links are built from the page numbers, so kits saved earlier get them too.

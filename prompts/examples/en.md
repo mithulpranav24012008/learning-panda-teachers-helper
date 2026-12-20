@@ -90,10 +90,10 @@ Written by Team Render Nest for this project. Each section shows the quality and
 
 ```json
 {
-  "why_students_drift": [
-    { "reason": "Acids and bases sound like a list of chemical names with no link to daily life.", "fix": "Start from things in their own kitchen and stomach before naming any chemical." },
-    { "reason": "Indicator colour changes are told, not seen, so students just copy them.", "fix": "Let students predict each colour change before you show it." },
-    { "reason": "Quick students finish early and start chatting.", "fix": "Keep one 'challenge' question ready for them." }
+  "distraction_points": [
+    { "at_minute": 6, "moment": "When you start listing indicators (litmus, methyl orange, phenolphthalein) and their colours", "why": "A list of names and colours with nothing to do turns into passive copying, and minds wander the longer students only listen.", "warning_signs": "Heads down copying, no eye contact, side chatter at the back.", "prevent": "Before naming any indicator, ask everyone to predict on their slate what colour red litmus turns in soap water, then show it.", "if_it_happens": "Stop and ask one row to hold up their predictions; reveal the answer only after.", "research_id": "szpunar-quick-tests" },
+    { "at_minute": 18, "moment": "Writing the neutralisation equation HCl + NaOH → NaCl + H₂O on the board", "why": "Formula, new words and balancing arrive together; students who feel lost give up.", "warning_signs": "Blank looks, students waiting for you to finish so they can copy.", "prevent": "Say it in words first ('acid plus base gives salt plus water'), then write the symbols one at a time.", "if_it_happens": "Ask a student to explain the equation in Hindi or English words to their partner.", "research_id": "" },
+    { "at_minute": 32, "moment": "The last minutes, after the activity, while you summarise", "why": "After a hands-on activity students relax and stop listening to a recap.", "warning_signs": "Packing bags, talking about the next period.", "prevent": "Replace the recap with an exit question every student answers from memory.", "if_it_happens": "Give the cliffhanger now: 'Why does baking soda fizz with lemon? Find out tomorrow.'", "research_id": "" }
   ],
   "hook": {
     "kind": "everyday_mystery",

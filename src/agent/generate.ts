@@ -111,7 +111,16 @@ export function checkResearchIds(kit: Kit, sources: SearchHit[], findings: Findi
   }
   if (out.engagement) {
     const given = new Set(findings.map((f) => f.id));
-    out = { ...out, engagement: { ...out.engagement, research_ids: [...new Set(out.engagement.research_ids ?? [])].filter((id) => given.has(id)) } };
+    out = {
+      ...out,
+      engagement: {
+        ...out.engagement,
+        research_ids: [...new Set(out.engagement.research_ids ?? [])].filter((id) => given.has(id)),
+        distraction_points: (out.engagement.distraction_points ?? [])
+          .map((d) => ({ ...d, research_id: given.has(d.research_id) ? d.research_id : "" }))
+          .sort((a, z) => a.at_minute - z.at_minute),
+      },
+    };
   }
   return out;
 }

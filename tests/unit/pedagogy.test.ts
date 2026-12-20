@@ -76,9 +76,10 @@ describe("teacher ratings report", () => {
 
 describe("engagement section", () => {
   const engagement = {
-    why_students_drift: [
-      { reason: "Feels abstract", fix: "Start from a torch" },
-      { reason: "Long derivation", fix: "One step at a time" },
+    distraction_points: [
+      { at_minute: 15, moment: "Rearranging V = IR", why: "Overload", warning_signs: "Blank looks", prevent: "Say it in words first", if_it_happens: "Partner explain", research_id: "" },
+      { at_minute: 5, moment: "Listing units", why: "Passive copying", warning_signs: "Heads down", prevent: "Predict first", if_it_happens: "Quick poll", research_id: "szpunar-quick-tests" },
+      { at_minute: 35, moment: "Recap", why: "Winding down", warning_signs: "Packing bags", prevent: "Exit ticket", if_it_happens: "Cliffhanger", research_id: "made-up-id" },
     ],
     hook: { kind: "everyday_mystery", text: "Why does a torch go dark?", payoff: "After Ohm's law", source_ids: ["jesc1-ch11-002"] },
     why_it_matters: ["Your electricity bill"],
@@ -98,6 +99,18 @@ describe("engagement section", () => {
   };
   const base = { language: "en", topic: "t", in_syllabus: true, grade_note: "", learning_outcomes: ["x"] };
 
+  it("sorts distraction points by minute and keeps only research ids that were given", () => {
+    const given = [{ id: "szpunar-quick-tests" }] as unknown as Parameters<typeof checkResearchIds>[2];
+    const out = checkResearchIds({ ...base, engagement } as unknown as Kit, [], given).engagement!.distraction_points;
+    expect(out.map((d) => d.at_minute)).toEqual([5, 15, 35]);
+    expect(out.map((d) => d.research_id)).toEqual(["szpunar-quick-tests", "", ""]);
+  });
+
+  it("requires at least three distraction points", () => {
+    const schema = kitSchemaFor(["engagement"]);
+    expect(schema.safeParse({ ...base, engagement: { ...engagement, distraction_points: engagement.distraction_points.slice(0, 2) } }).success).toBe(false);
+  });
+
   it("validates, and rejects unknown hook or reset kinds and too few resets", () => {
     const schema = kitSchemaFor(["engagement"]);
     expect(schema.safeParse({ ...base, engagement }).success).toBe(true);
@@ -107,7 +120,7 @@ describe("engagement section", () => {
 
   it("sends the hook and every teacher line to the fact checker", async () => {
     const { claimsOf } = await import("@/agent/schema");
-    const claims = claimsOf({ ...base, engagement } as Kit).filter((c) => c.section === "engagement");
+    const claims = claimsOf({ ...base, engagement } as unknown as Kit).filter((c) => c.section === "engagement");
     expect(claims.map((c) => c.text)).toEqual(["Why does a torch go dark?", "a", "b", "c", "d"]);
   });
 });

@@ -85,6 +85,61 @@ const RESET_LABELS: Record<ResetKind, Record<UiLang, string>> = {
   spot_the_mistake: { en: "Spot the mistake", hi: "गलती पकड़ो" },
 };
 
+/** The main part of the hook tab: where in this lesson students tend to drift, and how to keep them. */
+function DistractionPoints({ points, ui }: { points: NonNullable<Kit["engagement"]>["distraction_points"]; ui: UiLang }) {
+  if (!points?.length) return null;
+  const hi = ui === "hi";
+  return (
+    <section aria-labelledby="drift-heading" className="rounded-card border-2 border-brand/40 bg-surface/70 p-5">
+      <h4 id="drift-heading" className="font-display text-lg font-extrabold text-ink">
+        {hi ? "विद्यार्थियों का ध्यान कहाँ भटक सकता है, और कैसे रोकें" : "Where students may get distracted, and how to stop it"}
+      </h4>
+      <p className="mt-1 text-sm text-muted">
+        {hi ? "40 मिनट के पीरियड में, इस पाठ के लिए, समय के क्रम में।" : "For this lesson, in a 40-minute period, in time order."}
+      </p>
+      <ol className="mt-4 flex flex-col gap-4">
+        {points.map((d, i) => {
+          const f = findingById(d.research_id);
+          return (
+            <li key={i} className="grid gap-3 rounded-2xl border border-line bg-card p-4 sm:grid-cols-[4.5rem_minmax(0,1fr)]">
+              <span className="flex h-fit w-fit flex-col items-center rounded-2xl bg-brand-tint px-3 py-2 text-brand">
+                <span className="text-[0.65rem] font-bold uppercase tracking-wide">{hi ? "मिनट" : "Minute"}</span>
+                <span className="font-display text-2xl font-extrabold leading-none">~{d.at_minute}</span>
+              </span>
+              <div className="min-w-0">
+                <p className="font-bold text-ink">{d.moment}</p>
+                <p className="mt-1 text-sm text-muted"><strong className="text-ink">{hi ? "क्यों: " : "Why: "}</strong>{d.why}</p>
+                <dl className="mt-3 grid gap-2 text-sm md:grid-cols-3">
+                  <div className="rounded-xl border border-warning/40 bg-warning/5 p-2.5">
+                    <dt className="text-xs font-bold uppercase tracking-wide text-warning">{hi ? "संकेत" : "Warning signs"}</dt>
+                    <dd className="mt-1">{d.warning_signs}</dd>
+                  </div>
+                  <div className="rounded-xl border border-success/40 bg-success/5 p-2.5">
+                    <dt className="text-xs font-bold uppercase tracking-wide text-success">{hi ? "पहले से रोकें" : "Prevent it"}</dt>
+                    <dd className="mt-1">{d.prevent}</dd>
+                  </div>
+                  <div className="rounded-xl border border-line p-2.5">
+                    <dt className="text-xs font-bold uppercase tracking-wide text-muted">{hi ? "अगर हो जाए" : "If it happens"}</dt>
+                    <dd className="mt-1">{d.if_it_happens}</dd>
+                  </div>
+                </dl>
+                {f && (
+                  <p className="mt-2 text-xs text-muted" lang="en">
+                    📚 {f.finding}{" "}
+                    <a href={REFERENCES[f.ref].url} target="_blank" rel="noreferrer" className="text-brand">
+                      {REFERENCES[f.ref].short} ↗
+                    </a>
+                  </p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 /** The studies behind a hook section: the finding, who was studied, and a link to the paper. */
 function ResearchBehind({ ids, ui }: { ids?: string[]; ui: UiLang }) {
   const list = (ids ?? []).map(findingById).filter((f): f is Finding => Boolean(f));
@@ -192,6 +247,7 @@ function SectionBody({ kit, section, index, ui, query }: { kit: Kit; section: Se
       const g = kit.engagement;
       if (!g) return null;
       const hi = ui === "hi";
+      const legacyDrift = (g as { why_students_drift?: { reason: string; fix: string }[] }).why_students_drift ?? [];
       return (
         <div className="flex flex-col gap-5">
           {query && (
@@ -200,6 +256,8 @@ function SectionBody({ kit, section, index, ui, query }: { kit: Kit; section: Se
               <q className="font-semibold text-ink">{query}</q>
             </p>
           )}
+          <DistractionPoints points={g.distraction_points ?? []} ui={ui} />
+
           <div className="cta-band rounded-card p-5">
             <p className="text-xs font-bold uppercase tracking-wide text-white/70">
               {hi ? "पहले 2 मिनट · " : "First 2 minutes · "}
@@ -245,17 +303,20 @@ function SectionBody({ kit, section, index, ui, query }: { kit: Kit; section: Se
             </ol>
           </div>
 
-          <Card>
-            <h4 className="font-bold">{hi ? "विद्यार्थी क्यों भटकते हैं, और आप क्या करें" : "Why students drift here, and what to do"}</h4>
-            <ul className="mt-2 flex flex-col gap-2">
-              {g.why_students_drift.map((d, i) => (
-                <li key={i} className="grid gap-1 sm:grid-cols-2 sm:gap-4">
-                  <span className="text-muted">{d.reason}</span>
-                  <span><span className="font-semibold text-brand">→ </span>{d.fix}</span>
-                </li>
-              ))}
-            </ul>
-          </Card>
+          {/* Kits saved before distraction points existed have this shorter list instead. */}
+          {legacyDrift.length > 0 && (
+            <Card>
+              <h4 className="font-bold">{hi ? "विद्यार्थी क्यों भटकते हैं, और आप क्या करें" : "Why students drift here, and what to do"}</h4>
+              <ul className="mt-2 flex flex-col gap-2">
+                {legacyDrift.map((d, i) => (
+                  <li key={i} className="grid gap-1 sm:grid-cols-2 sm:gap-4">
+                    <span className="text-muted">{d.reason}</span>
+                    <span><span className="font-semibold text-brand">→ </span>{d.fix}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
           <p className="rounded-xl border border-brand/30 bg-brand-tint px-4 py-3"><strong>{hi ? "अगली कक्षा के लिए जिज्ञासा: " : "End on a cliffhanger: "}</strong>{g.cliffhanger}</p>
           <ResearchBehind ids={g.research_ids} ui={ui} />
@@ -492,6 +553,7 @@ export function sectionText(kit: Kit, section: Section): string {
     case "engagement":
       return k.engagement
         ? [
+            ...(k.engagement.distraction_points ?? []).map((d) => `~Minute ${d.at_minute} — ${d.moment}. Why: ${d.why} Signs: ${d.warning_signs} Prevent: ${d.prevent} If it happens: ${d.if_it_happens}`),
             `Hook: ${k.engagement.hook.text}`,
             `Why it matters: ${k.engagement.why_it_matters.join(" ")}`,
             ...k.engagement.teacher_talk.map((l) => `“${l.text}”`),

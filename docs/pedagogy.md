@@ -46,7 +46,7 @@ Every kit, whatever the teacher asked for, has a **Hook the class** section writ
 | Being told instead of asked | **Say it like this**: conversational lines the teacher can say, asking before telling | Freeman et al. (2014) |
 | Curiosity is lost at the bell | A **cliffhanger** the next lesson answers | Loewenstein (1994) |
 
-The kit also lists **why students drift on this particular topic** and what to do about each reason.
+**The main part of the tab is "Where students may get distracted, and how to stop it"**: 3–5 moments in this exact lesson, in time order over a 40-minute period (for example "~minute 8, when you write V = IR and start rearranging it"). For each, the kit gives why minds wander there, the warning signs the teacher will see, what to do just before so it does not happen, and how to win attention back if it does. A point is linked to a research finding only when that finding directly explains why; ids the agent was not given are removed.
 
 Two guard rails: the hook and the teacher's lines must be about the topic's core idea, because interesting but irrelevant details lower learning (Harp & Mayer, 1998); and every fact in them is cited and checked against the NCERT pages like the rest of the kit. "8–10 minutes" is a rhythm for breaking up passive listening, not a fixed attention span: the popular "10-minute attention span" is not well supported (Bradbury, 2016).
 

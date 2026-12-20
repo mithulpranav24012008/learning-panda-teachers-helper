@@ -89,10 +89,20 @@ export const KitSections = {
     .describe("Timed lesson plan: hook to prior knowledge, explain with a worked example, guided then independent practice, check for understanding"),
   engagement: z
     .object({
-      why_students_drift: z
-        .array(z.object({ reason: z.string(), fix: z.string() }))
-        .min(2)
-        .describe("2-3 reasons students lose attention on what this request teaches (from the attention research given), each with what the teacher does about it"),
+      distraction_points: z
+        .array(
+          z.object({
+            at_minute: z.number().describe("Roughly when it happens in a 40-minute period"),
+            moment: z.string().describe("The exact part of THIS lesson where students tend to drift, e.g. 'when you write V = IR and start rearranging it'"),
+            why: z.string().describe("Why minds wander at that moment (from the research given: passive listening, overload, no reason to care, too easy or too hard, an off-topic detail…)"),
+            warning_signs: z.string().describe("What the teacher will see when it starts: blank looks, chatting, copying without thinking…"),
+            prevent: z.string().describe("What to do just before that moment so it does not happen"),
+            if_it_happens: z.string().describe("A quick way to win attention back if it happens anyway"),
+            research_id: z.string().describe("A RESEARCH FINDINGS id only if that finding directly explains `why`; otherwise empty"),
+          }),
+        )
+        .min(3)
+        .describe("THE MAIN PART: 3-5 points in this lesson, in time order, where students generally get distracted, and how to stop it"),
       hook: z
         .object({
           kind: z.enum(HOOK_KINDS),
