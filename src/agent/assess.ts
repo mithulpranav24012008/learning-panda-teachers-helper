@@ -1,0 +1,343 @@
+import fs from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+import { errorStatus, gemini, models, withRetry } from "../lib/gemini/client";
+import type { SearchHit } from "../lib/search/types";
+import { HomeworkSchema, TestSchema, homeworkClaims, paperBlueprint, testClaims, totalMarks, type BlueprintRow, type Homework, type TestPaper } from "./assess-schema";
+import { sourceBlocks, spreadChunks, toSourceRef } from "./retrieve";
+import type { SourceRef, Warning } from "./types";
+import { checkGrounding, dropBadIds } from "./verify";
+
+/**
+ * Homework and test generators: the teacher picks chapters (from their own subjects), we sample each
+ * chapter from start to end, Gemini writes the sheet or paper, and every answer is fact-checked against
+ * the pages, with one retry if more than a quarter is unsupported.
+ */
+
+const MAX_UNSUPPORTED = 0.25;
+const TIMEOUT_MS = Number(process.env.ASSESS_TIMEOUT_MS ?? 60_000);
+
+export interface HomeworkRequest {
+  chapters: string[];
+  minutes: number;
+  difficulty: "easy" | "mixed" | "challenging";
+  include_review: boolean;
+  language: "en" | "hi";
+}
+
+export interface TestRequest {
+  chapters: string[];
+  total_marks: number;
+  minutes: number;
+  formats: ("mcq" | "assertion_reason" | "short_answer" | "long_answer" | "case_based")[];
+  difficulty: "easy" | "mixed" | "challenging";
+  language: "en" | "hi";
+}
+
+interface Meta {
+  model: string;
+  ms: number;
+  chapters: { key: string; title: string; class: number; subject: string }[];
+  grounding: { claims: number; unsupported: number | null };
+}
+
+export interface HomeworkResponse {
+  kind: "homework";
+  homework: Homework;
+  request: HomeworkRequest;
+  sources: SourceRef[];
+  warnings: Warning[];
+  /** Questions whose key an independent check disagreed with (numbered from 1). */
+  answer_flags?: { id: number; problem: string }[];
+  meta: Meta;
+}
+
+export interface TestResponse {
+  kind: "test";
+  test: TestPaper;
+  request: TestRequest;
+  sources: SourceRef[];
+  warnings: Warning[];
+  /** Questions whose key an independent check disagreed with (numbered from 1 through the paper). */
+  answer_flags?: { id: number; problem: string }[];
+  meta: Meta;
+}
+
+export interface AssessError {
+  kind: "not_found";
+  message: string;
+}
+
+/** Chunks spread through each chosen chapter, plus a few from the other-language edition for Hindi output. */
+export function chapterSources(keys: string[], language: "en" | "hi", perChapter: number): SearchHit[] {
+  const out: SearchHit[] = [];
+  for (const key of keys) {
+    const [book, ch] = key.split(":");
+    const hits = spreadChunks(book, Number(ch), perChapter);
+    out.push(...hits);
+    const pair = hits[0]?.pair_book_code;
+    const wrongMedium = hits[0] && hits[0].medium !== language;
+    if (pair && wrongMedium) out.push(...spreadChunks(pair, Number(ch), Math.ceil(perChapter / 2)));
+  }
+  return out;
+}
+
+const prompts = new Map<string, string>();
+function systemPrompt(name: "homework" | "test") {
+  if (!prompts.has(name)) prompts.set(name, fs.readFileSync(path.join(process.cwd(), "prompts", "system", `${name}.md`), "utf8"));
+  return prompts.get(name)!;
+}
+
+async function callModel(name: "homework" | "test", schema: z.ZodType, message: string): Promise<{ text: string; model: string }> {
+  const run = async (model: string, timeout: number) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    try {
+      const res = await withRetry(
+        () =>
+          gemini().models.generateContent({
+            model,
+            contents: message,
+            config: {
+              systemInstruction: systemPrompt(name),
+              responseMimeType: "application/json",
+              responseJsonSchema: z.toJSONSchema(schema, { target: "draft-7" }),
+              temperature: 0.5,
+              abortSignal: controller.signal,
+            },
+          }),
+        { retries: 1, baseDelayMs: 1500 },
+      );
+      return res.text ?? "";
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  try {
+    return { text: await run(models.generate, TIMEOUT_MS), model: models.generate };
+  } catch (err) {
+    const fallback = models.fallback !== models.generate ? models.fallback : models.fast;
+    console.warn(`[${name}] ${models.generate} failed (${errorStatus(err) ?? (err as Error)?.name}); falling back to ${fallback}`);
+    return { text: await run(fallback, TIMEOUT_MS + 20_000), model: fallback };
+  }
+}
+
+/** A question whose answer can be checked by solving it: one with options, a numerical or a fill-in. */
+export interface KeyItem {
+  id: number;
+  question: string;
+  options: string[];
+  answer: string;
+}
+
+const KeyVerdicts = z.object({ results: z.array(z.object({ id: z.number(), my_answer: z.string(), ok: z.boolean(), problem: z.string() })) });
+
+/**
+ * Solve the objective questions independently and compare with the key. The grounding check only shows
+ * that the facts are in the book; this catches wrong keys and questions with two correct options.
+ * Returns the problems (empty when the key is right, or when the check could not run).
+ */
+export async function checkAnswerKey(items: KeyItem[]): Promise<{ id: number; problem: string }[]> {
+  if (!items.length) return [];
+  answerCheckPrompt ??= fs.readFileSync(path.join(process.cwd(), "prompts", "system", "answer-check.md"), "utf8");
+  const list = items
+    .map((q) => `#${q.id}\nQUESTION: ${q.question}${q.options.length ? `\nOPTIONS: ${q.options.map((o, i) => `(${"abcde"[i]}) ${o}`).join("  ")}` : ""}\nGIVEN ANSWER: ${q.answer}`)
+    .join("\n\n");
+  try {
+    const res = await withRetry(
+      () =>
+        gemini().models.generateContent({
+          model: models.generate,
+          contents: list,
+          config: {
+            systemInstruction: answerCheckPrompt!,
+            responseMimeType: "application/json",
+            responseJsonSchema: z.toJSONSchema(KeyVerdicts, { target: "draft-7" }),
+            temperature: 0,
+          },
+        }),
+      { retries: 1 },
+    );
+    const verdicts = KeyVerdicts.parse(JSON.parse(res.text ?? "{}")).results;
+    const saysCorrect = (p: string) => /\b(given answer|answer) (is|are) correct\b|which is correct\b/i.test(p) && !/\b(but|however|also)\b.*\b(correct|quadratic|true)\b.*\b(option|too|as well)\b/i.test(p);
+    return verdicts
+      .filter((v) => !v.ok && items.some((q) => q.id === v.id) && !saysCorrect(v.problem))
+      .map((v) => ({ id: v.id, problem: v.problem || `Expected ${v.my_answer}` }));
+  } catch (err) {
+    console.warn(`[answer-check] skipped: ${(err as Error)?.message?.slice(0, 100)}`);
+    return [];
+  }
+}
+let answerCheckPrompt: string | null = null;
+
+const OBJECTIVE_HW = new Set(["mcq", "numerical", "fill_blank"]);
+const OBJECTIVE_TEST = new Set(["mcq", "assertion_reason"]);
+
+export function homeworkKeyItems(h: Homework): KeyItem[] {
+  return h.questions.flatMap((q, i) => (OBJECTIVE_HW.has(q.type) ? [{ id: i + 1, question: q.question, options: q.options, answer: q.answer.text }] : []));
+}
+
+export function testKeyItems(t: TestPaper): KeyItem[] {
+  let n = 0;
+  return t.sections.flatMap((s) =>
+    s.questions.flatMap((q) => {
+      n++;
+      const numeric = /\d/.test(q.question) && /(calculate|find|solve|ज्ञात|हल)/i.test(q.question);
+      return OBJECTIVE_TEST.has(s.format) || numeric ? [{ id: n, question: q.question, options: q.options, answer: q.answer.text }] : [];
+    }),
+  );
+}
+
+const parse = <T>(schema: z.ZodType<T>, text: string, language: "en" | "hi"): T => {
+  const json = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
+  json.language = language;
+  return schema.parse(json);
+};
+
+function chapterList(sources: SearchHit[], keys: string[]) {
+  return keys.map((key) => {
+    const [book, ch] = key.split(":");
+    const h = sources.find((s) => s.book_code === book && s.chapter === Number(ch));
+    return { key, title: h?.chapter_title ?? key, class: h?.class ?? 0, subject: h?.subject ?? "" };
+  });
+}
+
+function groundingWarnings(check: Awaited<ReturnType<typeof checkGrounding>>, language: "en" | "hi"): Warning[] {
+  const w: Warning[] = [];
+  if (check.unsupported.length) {
+    w.push({
+      code: check.unsupportedRatio > MAX_UNSUPPORTED ? "partial" : "unsupported_claims",
+      message:
+        language === "hi"
+          ? `${check.unsupported.length} उत्तर पुस्तक के स्रोतों से पूरी तरह समर्थित नहीं हैं। देने से पहले इन्हें जाँच लें।`
+          : `${check.unsupported.length} answer(s) are not fully supported by the textbook pages. Check them before handing out.`,
+      details: check.unsupported.map((x) => `${x.claim.text.slice(0, 200)} — ${x.reason}`),
+    });
+  }
+  if (check.skipped) w.push({ code: "partial", message: "The answer check could not run (busy or quota), so the answers were not fully checked." });
+  return w;
+}
+
+async function generateChecked<T>(
+  name: "homework" | "test",
+  schema: z.ZodType<T>,
+  claimsOf: (x: T) => ReturnType<typeof homeworkClaims>,
+  baseMessage: string,
+  sources: SearchHit[],
+  language: "en" | "hi",
+  keyItems: (x: T) => KeyItem[],
+) {
+  const message = (feedback?: string[]) =>
+    [baseMessage, ...(feedback?.length ? ["A CHECK OF YOUR LAST ANSWER FOUND THESE PROBLEMS. Fix them, using only the SOURCES:", ...feedback.map((f) => `- ${f}`)] : []), "", "SOURCES:", sourceBlocks(sources)].join("\n");
+  let gen = await callModel(name, schema, message());
+  let doc = parse(schema, gen.text, language);
+  const ids = new Set(sources.map((s) => s.id));
+  let [check, keyProblems] = await Promise.all([checkGrounding(claimsOf(doc), sources, dropBadIds(doc as object, ids)), checkAnswerKey(keyItems(doc))]);
+  if ((check.unsupportedRatio > MAX_UNSUPPORTED || keyProblems.length) && (doc as { in_syllabus: boolean }).in_syllabus) {
+    const feedback = [
+      ...keyProblems.map((k) => `Question ${k.id}: the answer key is wrong or the question has more than one correct answer — ${k.problem}. Rewrite this question so exactly one answer is correct, and give that answer.`),
+      ...check.unsupported.slice(0, 8).map((x) => `"${x.claim.text.slice(0, 160)}" — ${x.reason}`),
+    ];
+    gen = await callModel(name, schema, message(feedback));
+    doc = parse(schema, gen.text, language);
+    [check, keyProblems] = await Promise.all([checkGrounding(claimsOf(doc), sources, dropBadIds(doc as object, ids)), checkAnswerKey(keyItems(doc))]);
+  }
+  return { doc, check, keyProblems, model: gen.model };
+}
+
+export async function runHomework(req: HomeworkRequest): Promise<HomeworkResponse | AssessError> {
+  const t0 = Date.now();
+  const sources = chapterSources(req.chapters, req.language, req.chapters.length > 2 ? 5 : 7);
+  if (!sources.length) return { kind: "not_found", message: "Those chapters are not in the books." };
+  const message = [
+    `CHAPTERS: ${chapterList(sources, req.chapters).map((c) => `${c.title} (Class ${c.class} ${c.subject})`).join("; ")}`,
+    `TIME AT HOME: about ${req.minutes} minutes`,
+    `DIFFICULTY: ${req.difficulty}`,
+    `REVIEW QUESTIONS FROM EARLIER IDEAS: ${req.include_review ? "yes, 1-2" : "no"}`,
+    `OUTPUT LANGUAGE: ${req.language === "hi" ? "hi (Hindi, Devanagari)" : "en (English)"}`,
+  ].join("\n");
+  const { doc, check, keyProblems, model } = await generateChecked("homework", HomeworkSchema, homeworkClaims, message, sources, req.language, homeworkKeyItems);
+  if (!doc.in_syllabus) return { kind: "not_found", message: "The books do not cover these chapters well enough for homework." };
+  const warnings = [...groundingWarnings(check, req.language), ...keyWarnings(keyProblems, req.language)];
+  if (Math.abs(doc.estimated_minutes - req.minutes) > Math.max(10, req.minutes * 0.4)) {
+    warnings.push({ code: "partial", message: `This homework is estimated at ${doc.estimated_minutes} minutes, not the ${req.minutes} you asked for.` });
+  }
+  return { kind: "homework", homework: doc, request: req, sources: citedFirst(sources, doc), warnings, answer_flags: keyProblems, meta: meta(model, t0, sources, req.chapters, check) };
+}
+
+const FORMAT_NAMES: Record<BlueprintRow["format"], string> = {
+  mcq: "multiple choice",
+  assertion_reason: "assertion–reason",
+  short_answer: "short answer",
+  long_answer: "long answer",
+  case_based: "case-based",
+};
+
+/**
+ * Give every question the marks from the blueprint, matching sections to blueprint rows in order.
+ * Returns how many sections did not have the planned number of questions.
+ */
+export function applyBlueprint(t: TestPaper, plan: BlueprintRow[]): { test: TestPaper; mismatched: number } {
+  let mismatched = Math.abs(t.sections.length - plan.length);
+  const sections = t.sections.map((s, i) => {
+    const row = plan[i];
+    if (!row) return s;
+    if (s.questions.length !== row.count) mismatched++;
+    return { ...s, format: row.format, questions: s.questions.map((q) => ({ ...q, marks: row.marks })) };
+  });
+  return { test: { ...t, sections }, mismatched };
+}
+
+export async function runTest(req: TestRequest): Promise<TestResponse | AssessError> {
+  const t0 = Date.now();
+  const plan = paperBlueprint(req.total_marks, req.formats);
+  const sources = chapterSources(req.chapters, req.language, req.chapters.length > 3 ? 5 : 8);
+  if (!sources.length) return { kind: "not_found", message: "Those chapters are not in the books." };
+  const message = [
+    `CHAPTERS: ${chapterList(sources, req.chapters).map((c) => `${c.title} (Class ${c.class} ${c.subject})`).join("; ")}`,
+    `TOTAL MARKS: ${req.total_marks}`,
+    `DURATION: ${req.minutes} minutes`,
+    `PAPER STRUCTURE (follow exactly: one section per line, in this order, with exactly this many questions; the marks are set from this):`,
+    ...plan.map((r, i) => `- Section ${String.fromCharCode(65 + i)}: ${r.count} × ${FORMAT_NAMES[r.format]} of ${r.marks} mark${r.marks > 1 ? "s" : ""} each (format: ${r.format})`),
+    `DIFFICULTY: ${req.difficulty}`,
+    `OUTPUT LANGUAGE: ${req.language === "hi" ? "hi (Hindi, Devanagari)" : "en (English)"}`,
+  ].join("\n");
+  const gen = await generateChecked("test", TestSchema, testClaims, message, sources, req.language, testKeyItems);
+  const { check, keyProblems, model } = gen;
+  const { test: doc } = applyBlueprint(gen.doc, plan);
+  if (!doc.in_syllabus) return { kind: "not_found", message: "The books do not cover these chapters well enough for a test." };
+  const warnings = [...groundingWarnings(check, req.language), ...keyWarnings(keyProblems, req.language)];
+  const sum = totalMarks(doc);
+  if (sum !== req.total_marks) {
+    warnings.push({ code: "partial", message: `The questions add up to ${sum} marks, not ${req.total_marks}. Adjust a question's marks before printing.` });
+  }
+  return { kind: "test", test: doc, request: req, sources: citedFirst(sources, doc), warnings, answer_flags: keyProblems, meta: meta(model, t0, sources, req.chapters, check) };
+}
+
+function keyWarnings(problems: { id: number; problem: string }[], language: "en" | "hi"): Warning[] {
+  if (!problems.length) return [];
+  return [
+    {
+      code: "unsupported_claims",
+      message:
+        language === "hi"
+          ? `प्रश्न ${problems.map((p) => p.id).join(", ")} की उत्तर कुंजी पर संदेह है। देने से पहले जाँच लें।`
+          : `Check the answer key for question${problems.length > 1 ? "s" : ""} ${problems.map((p) => p.id).join(", ")}: an independent check did not agree with it.`,
+      details: problems.map((p) => `Q${p.id}: ${p.problem}`),
+    },
+  ];
+}
+
+function citedFirst(sources: SearchHit[], doc: object): SourceRef[] {
+  const cited = new Set(JSON.stringify(doc).match(/"[a-z]{4,5}\d-[a-z0-9-]+-\d{3}"/g)?.map((s) => s.slice(1, -1)) ?? []);
+  return [...sources.filter((s) => cited.has(s.id)), ...sources.filter((s) => !cited.has(s.id))].slice(0, 12).map(toSourceRef);
+}
+
+function meta(model: string, t0: number, sources: SearchHit[], keys: string[], check: Awaited<ReturnType<typeof checkGrounding>>): Meta {
+  return {
+    model,
+    ms: Date.now() - t0,
+    chapters: chapterList(sources, keys),
+    grounding: { claims: check.claims.length, unsupported: check.skipped ? null : check.unsupported.length },
+  };
+}

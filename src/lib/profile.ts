@@ -34,3 +34,27 @@ export function plannerDefaults(teacherId: string) {
   const profile = getProfile(teacherId);
   return { ...profileDefaults(profile), mySubjects: { "10": subjectsFor(profile, 10), "12": subjectsFor(profile, 12) } };
 }
+
+export interface ChapterGroup {
+  label: string;
+  medium: string;
+  chapters: { key: string; title: string }[];
+}
+
+/** The chapters of the teacher's own subjects, one group per book (for the homework and test pickers). */
+export function teacherChapterGroups(teacherId: string): ChapterGroup[] {
+  const profile = getProfile(teacherId);
+  if (!profile) return [];
+  const catalog = loadCatalog();
+  return profile.subjects.flatMap((pair) => {
+    const cls = pair.slice(0, 2) as "10" | "12";
+    const name = pair.slice(3);
+    const subject = catalog[cls]?.find((s) => s.name === name);
+    if (!subject) return [];
+    return subject.books.map((b) => ({
+      label: `Class ${cls} · ${name}${b.title !== name ? ` · ${b.title}` : ""}${b.medium === "hi" ? " (हिन्दी)" : ""}`,
+      medium: b.medium,
+      chapters: b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, title: `${c.chapter}. ${c.title}` })),
+    }));
+  });
+}

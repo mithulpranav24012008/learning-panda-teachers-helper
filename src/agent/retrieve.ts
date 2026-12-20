@@ -39,6 +39,21 @@ export function chapterChunks(book_code: string, chapter: number, limit = 4): Se
   return rows.map((r) => ({ ...r, score: 0, ranks: {} }));
 }
 
+/** `limit` chunks spread evenly through a chapter (start, middle and end), for homework and tests that cover it all. */
+export function spreadChunks(book_code: string, chapter: number, limit = 6): SearchHit[] {
+  const ids = (searchDb().prepare("SELECT id FROM chunks WHERE book_code = ? AND chapter = ? ORDER BY id").all(book_code, chapter) as { id: string }[]).map((r) => r.id);
+  if (!ids.length) return [];
+  const pick = ids.length <= limit ? ids : Array.from({ length: limit }, (_, i) => ids[Math.round((i * (ids.length - 1)) / (limit - 1))]);
+  const rows = searchDb()
+    .prepare(
+      `SELECT id, book_code, class, subject, medium, part, chapter, chapter_title, section, page_start, page_end,
+              quality, pair_book_code, text
+       FROM chunks WHERE id IN (${pick.map(() => "?").join(",")}) ORDER BY id`,
+    )
+    .all(...pick) as Omit<SearchHit, "score" | "ranks">[];
+  return rows.map((r) => ({ ...r, score: 0, ranks: {} }));
+}
+
 /**
  * Add a few chunks from the other-language edition of the top chapter (Hindi ↔ English).
  * Target-language chunks give the right terminology; the English edition often has cleaner text

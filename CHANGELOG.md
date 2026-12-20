@@ -2,6 +2,16 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Homework generator and test generator
+
+- Two new tabs. Both pick chapters from the teacher's own subjects (Settings), read each chapter from start to end (`spreadChunks`), write in English or Hindi, check every answer against the NCERT pages (one retry if more than a quarter is unsupported), save to History, and print for students or with answers.
+- **Homework generator** (`/homework`): up to 4 chapters, 15–60 minutes, difficulty, optional review questions. Recall questions, a real-life question, an optional challenge, an answer key and a note for parents.
+- **Test generator** (`/test`): up to 6 chapters, total marks, time, question kinds, difficulty. The paper structure is worked out in code (`paperBlueprint`, CBSE-like mix, mixed 2/3-mark short answers when needed) so the **marks always add up** (exact for every total 5–100 with the full mix); Gemini writes the questions to that structure and the app sets the marks. Marking scheme and a blueprint by chapter and Bloom level.
+- **Answer-key check:** the first live test had a wrong MCQ key (an equation that is really linear marked as quadratic) that the grounding check could not catch, because the equation is in the book. A separate pass now solves every objective question independently; disagreements trigger one rewrite, and anything still in doubt is marked "Check this answer" for the teacher (never printed). It caught the original error 3 times out of 3 and left correct questions alone.
+- Maths shows with real superscripts and subscripts (x², aₙ).
+- Live checks: Class 10 Electricity + Magnetic Effects homework (5 questions, 5/5 answers supported); 20-mark test on Quadratic Equations + Probability (exactly 20 marks, 10/10 by chapter, 11/11 supported, no key problems); Hindi Life Processes homework (4/4 supported).
+- Tests: +6 unit tests (182); e2e 14/14 with both generators.
+
 ## 21 Dec 2026 — Teachers say once what they teach
 
 - After the first sign-in (demo or through LearningPanda) a **welcome page asks once**: which classes, which subjects in each class, and the language for kits. It is never shown again; changes go through the new **Settings** page (in the main navigation).

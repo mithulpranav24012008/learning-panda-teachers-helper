@@ -35,7 +35,7 @@ test("a teacher signs in with the demo login and says once what they teach", asy
   await page.getByRole("button", { name: "Save and start" }).click();
   await expect(page).toHaveURL(/\/$/);
   // Only a chapter picker, built from the teacher's own subjects.
-  await expect(page.getByLabel("Subject")).toHaveCount(0);
+  await expect(page.getByLabel("Subject", { exact: true })).toHaveCount(0);
   await expect(page.getByLabel("Chapter").locator("optgroup").first()).toHaveAttribute("label", /^Class 10 · Science/);
   await expect(page.getByLabel("What do you want to teach?")).toBeVisible();
   await expect(page.getByText(teacherName)).toBeVisible();
@@ -157,6 +157,33 @@ test("the class planner makes a timed plan for the class length and topics", asy
   await expect(page.getByText("Every student").first()).toBeVisible();
   await expect(page.getByText("Attention may slip").first()).toBeVisible();
 
+});
+
+test("the homework generator makes a sheet with an answer key for the teacher's chapters", async () => {
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Homework generator" }).click();
+  await expect(page).toHaveURL(/\/homework$/);
+  await page.getByRole("checkbox", { name: "11. Electricity", exact: true }).check();
+  await page.getByRole("button", { name: "20 min" }).click();
+  await page.getByRole("button", { name: "Make homework" }).click();
+  const sheet = page.getByRole("article");
+  await expect(page.getByRole("button", { name: "Show answer key" })).toBeVisible({ timeout: 150_000 });
+  expect(await sheet.locator("section > ol > li").count()).toBeGreaterThanOrEqual(3);
+  await expect(sheet.getByText("Answer:")).toHaveCount(0);
+  await page.getByRole("button", { name: "Show answer key" }).click();
+  await expect(sheet.getByText("Answer:").first()).toBeVisible();
+});
+
+test("the test generator makes a paper whose marks add up, with sections and a blueprint", async () => {
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Test generator" }).click();
+  await expect(page).toHaveURL(/\/test$/);
+  await page.getByRole("checkbox", { name: "11. Electricity", exact: true }).check();
+  await page.getByRole("button", { name: "10 marks" }).click();
+  await page.getByRole("button", { name: "Make the test" }).click();
+  await expect(page.getByText("Maximum marks: 10")).toBeVisible({ timeout: 150_000 });
+  const marks = await page.getByRole("article").locator("[data-marks]").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-marks"))));
+  expect(marks.length).toBeGreaterThanOrEqual(3);
+  expect(marks.reduce((a, m) => a + m, 0)).toBe(10);
+  await expect(page.getByRole("region", { name: "Blueprint" })).toContainText("Electricity");
 });
 
 test("what the teacher teaches is not asked again, and can be changed in Settings", async () => {

@@ -23,7 +23,7 @@ export default async function SavedKitPage({ params }: { params: Promise<{ id: s
   return (
     <PageShell
       teacher={teacher.name}
-      title={kit.response.kind === "plan" ? "Saved class plan" : "Saved kit"}
+      title={{ plan: "Saved class plan", homework: "Saved homework", test: "Saved test" }[kit.response.kind as string] ?? "Saved kit"}
       intro={
         <>
           You asked “{kit.query}” on {when}. <Link href="/history" className="text-brand underline underline-offset-2 hover:decoration-2">Back to history</Link>

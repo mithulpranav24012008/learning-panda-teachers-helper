@@ -46,3 +46,29 @@ export const PlanRequestBody = z
     resources_note: z.string().trim().max(120, "Keep the list of things you have under 120 characters.").optional(),
   })
   .strict();
+
+const ChapterKey = z.string().regex(/^[a-z]{4,5}\d:\d{1,2}$/, "Pick chapters from the list.");
+const Difficulty = z.enum(["easy", "mixed", "challenging"]).default("mixed");
+
+/** Body of POST /api/homework. */
+export const HomeworkRequestBody = z
+  .object({
+    chapters: z.array(ChapterKey).min(1, "Pick at least one chapter.").max(4, "Pick at most 4 chapters for one homework."),
+    minutes: z.number().int().min(10, "Homework needs at least 10 minutes.").max(120, "Keep homework under 2 hours."),
+    difficulty: Difficulty,
+    include_review: z.boolean().default(true),
+    language: z.enum(["en", "hi"]),
+  })
+  .strict();
+
+/** Body of POST /api/test. */
+export const TestRequestBody = z
+  .object({
+    chapters: z.array(ChapterKey).min(1, "Pick at least one chapter.").max(6, "Pick at most 6 chapters for one test."),
+    total_marks: z.number().int().min(5, "A test needs at least 5 marks.").max(100, "Plan at most 100 marks."),
+    minutes: z.number().int().min(10).max(180),
+    formats: z.array(z.enum(["mcq", "assertion_reason", "short_answer", "long_answer", "case_based"])).min(1, "Pick at least one kind of question."),
+    difficulty: Difficulty,
+    language: z.enum(["en", "hi"]),
+  })
+  .strict();

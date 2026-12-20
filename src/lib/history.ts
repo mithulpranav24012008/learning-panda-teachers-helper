@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import type { HomeworkResponse, TestResponse } from "../agent/assess";
 import type { PlanResponse } from "../agent/planner";
 import type { KitResponse } from "../agent/types";
 import { appDb } from "./app-db";
@@ -44,6 +45,21 @@ export function savePlan(teacherId: string, res: PlanResponse): string {
   return id;
 }
 
+/** Save a homework sheet or test paper to a teacher's history. Returns its id. */
+export function saveAssessment(teacherId: string, res: HomeworkResponse | TestResponse): string {
+  const id = crypto.randomUUID();
+  const ch = res.meta.chapters;
+  const title = res.kind === "homework" ? res.homework.title : res.test.title;
+  const query = res.kind === "homework" ? `Homework · ${res.request.minutes} min: ${ch.map((c) => c.title).join(", ")}` : `Test · ${res.request.total_marks} marks: ${ch.map((c) => c.title).join(", ")}`;
+  appDb()
+    .prepare(
+      `INSERT INTO kits (id, teacher_id, query, language, topic, class, subject, chapter_title, response)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(id, teacherId, query, res.request.language, title, ch[0]?.class ?? null, ch[0]?.subject ?? null, ch[0]?.title ?? null, JSON.stringify(res));
+  return id;
+}
+
 /** A teacher's saved kits, newest first, optionally filtered by text in the question, topic or chapter. */
 export function listKits(teacherId: string, search = "", limit = 100): HistoryItem[] {
   const like = `%${search.replace(/[%_]/g, (c) => `\\${c}`)}%`;
@@ -57,11 +73,11 @@ export function listKits(teacherId: string, search = "", limit = 100): HistoryIt
 }
 
 /** One saved kit, only if it belongs to this teacher. */
-export function getKit(teacherId: string, id: string): (HistoryItem & { response: KitResponse | PlanResponse; rating: KitRating | null }) | null {
+export function getKit(teacherId: string, id: string): (HistoryItem & { response: KitResponse | PlanResponse | HomeworkResponse | TestResponse; rating: KitRating | null }) | null {
   const row = appDb().prepare("SELECT * FROM kits WHERE id = ? AND teacher_id = ?").get(id, teacherId) as
     | (HistoryItem & { response: string; rating: string | null })
     | undefined;
-  return row ? { ...row, response: JSON.parse(row.response) as KitResponse | PlanResponse, rating: row.rating ? (JSON.parse(row.rating) as KitRating) : null } : null;
+  return row ? { ...row, response: JSON.parse(row.response) as KitResponse | PlanResponse | HomeworkResponse | TestResponse, rating: row.rating ? (JSON.parse(row.rating) as KitRating) : null } : null;
 }
 
 /** Save the owner's checklist rating of a kit. */
