@@ -147,7 +147,34 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
     return books.flatMap((b) => b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, label: `${c.chapter}. ${c.title}`, book: b.title, medium: b.medium })));
   }, [subjects, subject, language]);
 
+  // With a profile (Settings), the sidebar shows only a chapter picker built from the teacher's own subjects.
+  const myPairs = useMemo(
+    () => (["10", "12"] as const).flatMap((c) => (mine?.[c] ?? []).map((name) => ({ cls: Number(c) as 10 | 12, subject: name }))),
+    [mine],
+  );
+  const profileMode = myPairs.length > 0;
+  const myChapters = useMemo(() => {
+    if (!catalog) return [];
+    const preferHi = language === "hi";
+    // A chapter linked from the syllabus that is outside the teacher's subjects is still offered.
+    const pairs = subject && !myPairs.some((p) => p.cls === cls && p.subject === subject) ? [...myPairs, { cls, subject }] : myPairs;
+    return pairs.flatMap((p) => {
+      const s = catalog[String(p.cls) as "10" | "12"]?.find((x) => x.name === p.subject);
+      if (!s) return [];
+      const books = [...s.books].sort((a, b) => Number(b.medium === (preferHi ? "hi" : "en")) - Number(a.medium === (preferHi ? "hi" : "en")));
+      return books.map((b) => ({
+        group: `${t("class", ui)} ${p.cls} · ${p.subject}${b.title !== p.subject ? ` · ${b.title}` : ""}`,
+        medium: b.medium,
+        options: b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, label: `${c.chapter}. ${c.title}`, cls: p.cls, subject: p.subject })),
+      }));
+    });
+  }, [catalog, myPairs, language, cls, subject, ui]);
+
   const filters = (): SearchFilters => {
+    if (profileMode && !chapterKey) {
+      // "Any chapter": search all of the teacher's own classes and subjects.
+      return { classes: [...new Set(myPairs.map((p) => p.cls))], subjects: [...new Set(myPairs.map((p) => p.subject))] };
+    }
     const f: SearchFilters = { classes: [cls] };
     if (subject) f.subjects = [subject];
     if (chapterKey) {
@@ -249,6 +276,45 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
       <main className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
         <aside className="print:hidden">
           <div className="flex flex-col gap-4 rounded-card border border-card-border bg-card p-5 shadow-card lg:sticky lg:top-24">
+            {profileMode ? (
+              <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+                {t("chapter", ui)}
+                <select
+                  id="chapter"
+                  value={chapterKey}
+                  onChange={(e) => {
+                    const key = e.target.value;
+                    setChapterKey(key);
+                    const hit = myChapters.flatMap((g) => g.options).find((o) => o.key === key);
+                    if (hit) {
+                      setCls(hit.cls);
+                      setSubject(hit.subject);
+                    }
+                  }}
+                  className="rounded-xl border border-line bg-surface px-3 py-2 font-normal"
+                  disabled={!catalog}
+                >
+                  <option value="">{ui === "hi" ? "मेरे विषयों का कोई भी अध्याय" : "Any chapter in my subjects"}</option>
+                  {myChapters.map((g) => (
+                    <optgroup key={g.group} label={g.group}>
+                      {g.options.map((o) => (
+                        <option key={o.key} value={o.key} lang={g.medium}>{o.label}</option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+                <span className="mt-1 text-xs font-normal text-muted">
+                  {myPairs.map((p) => `${t("class", ui)} ${p.cls} ${p.subject}`).join(" · ")}
+                  {!embedded && (
+                    <>
+                      {" · "}
+                      <a href="/settings" className="text-brand underline underline-offset-2">{ui === "hi" ? "बदलें" : "Change in Settings"}</a>
+                    </>
+                  )}
+                </span>
+              </label>
+            ) : (
+            <>
             <div>
               <span id="class-label" className="text-sm font-semibold text-ink">{t("class", ui)}</span>
               <div role="radiogroup" aria-labelledby="class-label" className="mt-2 grid grid-cols-2 gap-2">
@@ -307,6 +373,8 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
                 ))}
               </select>
             </label>
+            </>
+            )}
             {catalogError && <p className="text-sm text-danger">The syllabus could not be loaded. Run <code>npm run ingest</code> and refresh.</p>}
             <p className="text-xs text-muted">{t("review", ui)}</p>
           </div>

@@ -8,6 +8,7 @@ Each entry notes the evaluation metric it moved, once the eval harness exists (D
 - The workspace, the class planner and the embedded pages start from these: the first class, the teacher's subject there (if just one) and their language; their subjects are listed first with ★. Switching class picks their subject for that class. Links that set a class or subject still win.
 - Stored per teacher (`teachers.profile`), validated against the books (`PUT /api/profile`, strict schema, subjects must exist for that class).
 - Tests: +3 unit tests (174); e2e now covers the welcome question and Settings (12/12).
+- The workspace sidebar now shows **only a chapter picker**, built from the teacher's Settings subjects (grouped "Class 10 · Science · <book>"); picking a chapter sets the class and subject, and "Any chapter in my subjects" searches all of them. The class and subject pickers remain only for teachers without a profile (possible in a LearningPanda embed).
 
 ## 20 Dec 2026 — Built to plug into LearningPanda
 

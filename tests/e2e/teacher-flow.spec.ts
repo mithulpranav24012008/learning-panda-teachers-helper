@@ -34,7 +34,9 @@ test("a teacher signs in with the demo login and says once what they teach", asy
   await page.getByRole("button", { name: "Science", exact: true }).click();
   await page.getByRole("button", { name: "Save and start" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByLabel("Subject")).toHaveValue("Science");
+  // Only a chapter picker, built from the teacher's own subjects.
+  await expect(page.getByLabel("Subject")).toHaveCount(0);
+  await expect(page.getByLabel("Chapter").locator("optgroup").first()).toHaveAttribute("label", /^Class 10 · Science/);
   await expect(page.getByLabel("What do you want to teach?")).toBeVisible();
   await expect(page.getByText(teacherName)).toBeVisible();
 });
@@ -64,7 +66,6 @@ test("pages send security headers", async () => {
 
 test("an English kit for a picked chapter, with every tab and sources", async () => {
   await page.getByRole("radio", { name: "English" }).click();
-  await page.getByLabel("Subject").selectOption("Science");
   await page.getByLabel("Chapter").selectOption("jesc1:9");
   await page.getByLabel("What do you want to teach?").fill("Explain refraction of light");
   await page.getByRole("button", { name: "Make teaching kit" }).click();
@@ -172,7 +173,7 @@ test("what the teacher teaches is not asked again, and can be changed in Setting
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
   await page.goto("/");
-  await expect(page.getByLabel("Subject")).toHaveValue("Mathematics");
+  await expect(page.getByLabel("Chapter").locator("optgroup").first()).toHaveAttribute("label", /^Class 10 · Mathematics/);
 });
 
 test("signing out returns to the sign-in page", async () => {
