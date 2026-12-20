@@ -140,7 +140,7 @@ export type SectionName = keyof typeof KitSections;
 export const SECTION_NAMES = Object.keys(KitSections) as SectionName[];
 
 const KitBase = z.object({
-  language: z.enum(["en", "hi"]),
+  language: z.enum(["en", "hi", "ta"]),
   topic: z.string().describe("The topic, in the kit's language"),
   in_syllabus: z.boolean().describe("false if the SOURCES do not cover this topic"),
   grade_note: z.string().describe("If the teacher asked for a different class than the book's, say so here; else empty"),

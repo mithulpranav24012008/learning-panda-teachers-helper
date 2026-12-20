@@ -1,8 +1,8 @@
 import type { Kit } from "./schema";
 import type { SearchFilters } from "../lib/search/types";
 
-export type OutputLanguage = "en" | "hi" | "both";
-export type InputLanguage = "en" | "hi" | "hinglish";
+export type OutputLanguage = "en" | "hi" | "ta" | "both";
+export type InputLanguage = "en" | "hi" | "ta" | "hinglish";
 
 export type Intent =
   | "explain"
@@ -26,7 +26,7 @@ export type FollowUp = "simpler" | "another" | "language" | "shorter" | "add" | 
 export interface PreviousTurn {
   query: string;
   topic: string;
-  language: "en" | "hi";
+  language: "en" | "hi" | "ta";
   intent: Intent;
   /** Chapters the earlier kit was grounded in. */
   chapters: { book_code: string; chapter: number }[];
@@ -64,7 +64,7 @@ export interface Warning {
 export interface KitResponse {
   kind: "kit";
   intent: Intent;
-  kits: Partial<Record<"en" | "hi", Kit>>;
+  kits: Partial<Record<"en" | "hi" | "ta", Kit>>;
   sources: SourceRef[];
   warnings: Warning[];
   meta: {
@@ -73,7 +73,7 @@ export interface KitResponse {
     retrieval: string;
     regenerated: boolean;
     /** Per language: factual claims checked and how many were unsupported (null when the check could not run). */
-    grounding: Partial<Record<"en" | "hi", { claims: number; unsupported: number | null }>>;
+    grounding: Partial<Record<"en" | "hi" | "ta", { claims: number; unsupported: number | null }>>;
   };
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { LANG_NAMES } from "@/lib/lang";
 import { useState, type FormEvent, type ReactNode } from "react";
 import type { HomeworkResponse, TestResponse } from "@/agent/assess";
 import { apiFetch } from "@/lib/client/api";
@@ -84,7 +85,7 @@ function Stepper({ value, min, max, onChange, label, compact = false }: { value:
 }
 
 /** Homework generator: chapters (and topics), number of questions, how many easy and challenging, review questions, language. */
-export function HomeworkGenerator({ groups, defaultLanguage }: { groups: ChapterGroup[]; defaultLanguage: "en" | "hi" }) {
+export function HomeworkGenerator({ groups, defaultLanguage }: { groups: ChapterGroup[]; defaultLanguage: "en" | "hi" | "ta" }) {
   const [chapters, setChapters] = useState<string[]>([]);
   const [topics, setTopics] = useState<Record<string, string[]>>({});
   const [count, setCount] = useState(6);
@@ -92,7 +93,7 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
   const [challenging, setChallenging] = useState(1);
   const medium = count - easy - challenging;
   const [review, setReview] = useState(true);
-  const [language, setLanguage] = useState<"en" | "hi">(defaultLanguage);
+  const [language, setLanguage] = useState<"en" | "hi" | "ta">(defaultLanguage);
   const [status, setStatus] = useState<Status<HomeworkResponse>>({ state: "idle" });
   const hi = language === "hi";
   const L = (en: string, h: string) => (hi ? h : en);
@@ -143,9 +144,9 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
         </div>
         <div className="flex flex-wrap gap-6">
           <Field label={L("Language", "भाषा")}>
-            {(["en", "hi"] as const).map((l) => (
+            {(["en", "hi", "ta"] as const).map((l) => (
               <button key={l} type="button" aria-pressed={language === l} onClick={() => setLanguage(l)} className={pill(language === l)}>
-                {l === "en" ? "English" : "हिन्दी"}
+                {LANG_NAMES[l]}
               </button>
             ))}
           </Field>
@@ -200,12 +201,12 @@ function rowsFor(total: number, current?: Record<Format, Row>): Record<Format, R
 }
 
 /** Test generator: chapters (and topics), each kind of question with its count, marks and easy/challenging split, time, language. */
-export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGroup[]; defaultLanguage: "en" | "hi" }) {
+export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGroup[]; defaultLanguage: "en" | "hi" | "ta" }) {
   const [chapters, setChapters] = useState<string[]>([]);
   const [topics, setTopics] = useState<Record<string, string[]>>({});
   const [rows, setRows] = useState<Record<Format, Row>>(() => rowsFor(20));
   const [minutes, setMinutes] = useState(40);
-  const [language, setLanguage] = useState<"en" | "hi">(defaultLanguage);
+  const [language, setLanguage] = useState<"en" | "hi" | "ta">(defaultLanguage);
   const [status, setStatus] = useState<Status<TestResponse>>({ state: "idle" });
   const hi = language === "hi";
   const L = (en: string, h: string) => (hi ? h : en);
@@ -346,9 +347,9 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
             </label>
           </Field>
           <Field label={L("Language", "भाषा")}>
-            {(["en", "hi"] as const).map((l) => (
+            {(["en", "hi", "ta"] as const).map((l) => (
               <button key={l} type="button" aria-pressed={language === l} onClick={() => setLanguage(l)} className={pill(language === l)}>
-                {l === "en" ? "English" : "हिन्दी"}
+                {LANG_NAMES[l]}
               </button>
             ))}
           </Field>

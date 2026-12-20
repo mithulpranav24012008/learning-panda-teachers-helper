@@ -8,6 +8,7 @@ import type { ResourceLevel } from "../lib/pedagogy/levels";
 import type { SearchHit } from "../lib/search/types";
 import { fixTimeline, planClaims, planJsonSchema, SessionPlanSchema, type SessionPlan } from "./plan-schema";
 import { addPairLanguage, retrieve, sourceBlocks, toSourceRef } from "./retrieve";
+import { editionFor, outputLanguageLine, uiFor } from "../lib/lang";
 import { preCheck, refusal } from "./router";
 import type { RefusalResponse, SourceRef, Warning } from "./types";
 import { understand } from "./understand";
@@ -25,7 +26,7 @@ export interface PlanRequest {
   minutes: number;
   cls: 10 | 12;
   subject?: string;
-  language: "en" | "hi";
+  language: "en" | "hi" | "ta";
   /** What the teacher has in class; defaults to the blackboard only. */
   resources?: ResourceLevel;
   /** Extra things the teacher says they have, e.g. "a torch and two cells". */
@@ -72,7 +73,7 @@ export function buildPlanMessage(req: PlanRequest, sources: SearchHit[], finding
     `CLASS LENGTH: ${req.minutes} minutes (the segments must run from minute 0 to minute ${req.minutes})`,
     `TODAY'S TOPICS, in the teacher's order: ${req.topics.map((t, i) => `${i + 1}. ${t}`).join("  ")}`,
     `CLASS: ${req.cls}${req.subject ? ` · SUBJECT: ${req.subject}` : ""}`,
-    `OUTPUT LANGUAGE: ${req.language === "hi" ? "hi (Hindi, Devanagari)" : "en (English)"}`,
+    `OUTPUT LANGUAGE: ${outputLanguageLine(req.language)}`,
     `CLASSROOM RESOURCES: ${RESOURCE_TEXT[req.resources ?? "board"]}${req.resources_note ? ` The teacher also has: ${req.resources_note}.` : ""}`,
   ];
   const research = researchBlock(misconceptionsFor(sources));
@@ -143,10 +144,11 @@ async function generate(req: PlanRequest, sources: SearchHit[], findings: Findin
 export async function runPlanner(req: PlanRequest): Promise<PlanResponse | RefusalResponse | PlanNotFound> {
   const t0 = Date.now();
   const lang = req.language;
+  const msg = uiFor(lang);
 
   // 1. Rule checks on every topic (unsafe, prompt injection, out of syllabus).
   for (const topic of req.topics) {
-    const pre = preCheck(topic, lang);
+    const pre = preCheck(topic, msg);
     if (pre) return pre.response;
   }
 
@@ -159,7 +161,7 @@ export async function runPlanner(req: PlanRequest): Promise<PlanResponse | Refus
       kind: "not_found",
       topics: missing,
       message:
-        lang === "hi"
+        msg === "hi"
           ? `ये विषय कक्षा ${req.cls} की NCERT पुस्तकों में नहीं मिले: ${missing.join(", ")}। नाम या कक्षा/विषय जाँचें।`
           : `These topics were not found in the Class ${req.cls} NCERT books: ${missing.join(", ")}. Check the names or the class and subject.`,
     };
@@ -175,7 +177,7 @@ export async function runPlanner(req: PlanRequest): Promise<PlanResponse | Refus
       merged.push(h);
     }
   }
-  const sources = addPairLanguage(merged.slice(0, 16), lang);
+  const sources = addPairLanguage(merged.slice(0, 16), editionFor(lang));
 
   // 3. Research findings for a whole lesson on these topics.
   const findings = await findingsFor(req.topics.join("; "), "lesson_plan", 6);
@@ -190,7 +192,7 @@ export async function runPlanner(req: PlanRequest): Promise<PlanResponse | Refus
     badIds = dropBadIds(gen.plan, new Set(sources.map((s) => s.id)));
     check = await checkGrounding(planClaims(gen.plan), sources, badIds);
   }
-  if (!gen.plan.in_syllabus) return refusal("not_in_books", lang);
+  if (!gen.plan.in_syllabus) return refusal("not_in_books", msg);
 
   const warnings: Warning[] = [];
   if (check.unsupported.length) {
@@ -204,6 +206,9 @@ export async function runPlanner(req: PlanRequest): Promise<PlanResponse | Refus
     });
   }
   if (check.skipped) warnings.push({ code: "partial", message: "The grounding check could not run (busy or quota), so this plan was not fully checked." });
+  if (lang === "ta") {
+    warnings.push({ code: "translated_from_english", message: "NCERT has no Tamil edition, so this plan was written in Tamil from the English edition's pages. Check the Tamil terms against your state textbook." });
+  }
   if (lang === "hi" && !sources.some((s) => s.medium === "hi")) {
     warnings.push({ code: "translated_from_english", message: "इन विषयों की हिंदी माध्यम पुस्तक उपलब्ध नहीं है; योजना अंग्रेज़ी पुस्तक के आधार पर हिंदी में लिखी गई है।" });
   }

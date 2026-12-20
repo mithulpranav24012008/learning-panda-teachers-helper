@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import { Fredoka, Inter, Noto_Sans_Devanagari } from "next/font/google";
+import { Fredoka, Inter, Noto_Sans_Devanagari, Noto_Sans_Tamil } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 // LearningPanda's app screens (sign-in, dashboard) use Fredoka for headings and buttons.
 const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"], weight: ["500", "600", "700"] });
 const devanagari = Noto_Sans_Devanagari({ variable: "--font-devanagari", subsets: ["devanagari"], weight: ["400", "500", "600", "700"] });
+// Tamil content (written from the English NCERT pages; there is no Tamil edition).
+const tamil = Noto_Sans_Tamil({ variable: "--font-tamil", subsets: ["tamil"], weight: ["400", "500", "600", "700"], preload: false });
 
 export const metadata: Metadata = {
   title: "Panda Teacher Companion",
-  description: "Teaching kits for CBSE Class 10 and 12 topics in English and Hindi, grounded in the NCERT textbooks.",
+  description: "Teaching kits for CBSE Class 10 and 12 topics in English, Hindi and Tamil, grounded in the NCERT textbooks.",
 };
 
 /**
@@ -20,7 +22,7 @@ const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("ptc-theme");if
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${fredoka.variable} ${devanagari.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${fredoka.variable} ${devanagari.variable} ${tamil.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

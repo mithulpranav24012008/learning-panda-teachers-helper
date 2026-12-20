@@ -1,5 +1,6 @@
 "use client";
 
+import { uiFor } from "@/lib/lang";
 import { useMemo, useState } from "react";
 import type { HomeworkResponse, TestResponse } from "@/agent/assess";
 import { blueprint, totalMarks } from "@/agent/assess-schema";
@@ -106,7 +107,7 @@ function Options({ options }: { options: string[] }) {
 
 export function HomeworkView({ res }: { res: HomeworkResponse }) {
   const h = res.homework;
-  const ui: UiLang = h.language;
+  const ui: UiLang = uiFor(h.language);
   const [showAnswers, setShowAnswers] = useState(false);
   const index = useMemo(() => new Map(res.sources.map((s, i) => [s.id, i + 1])), [res.sources]);
   const text = () =>
@@ -176,7 +177,7 @@ export function HomeworkView({ res }: { res: HomeworkResponse }) {
 
 export function TestView({ res }: { res: TestResponse }) {
   const t = res.test;
-  const ui: UiLang = t.language;
+  const ui: UiLang = uiFor(t.language);
   const [showAnswers, setShowAnswers] = useState(false);
   const index = useMemo(() => new Map(res.sources.map((s, i) => [s.id, i + 1])), [res.sources]);
   const total = totalMarks(t);

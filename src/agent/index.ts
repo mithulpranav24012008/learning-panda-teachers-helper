@@ -3,6 +3,7 @@ import { generateKit } from "./generate";
 import { search } from "../lib/search/hybrid";
 import { addPairLanguage, chapterChunks, chaptersOf, retrieve, toSourceRef } from "./retrieve";
 import { language2, preCheck, refusal } from "./router";
+import { editionFor, uiFor } from "../lib/lang";
 import type { Kit } from "./schema";
 import type { AgentRequest, AgentResponse, ClarifyResponse, KitResponse, Warning } from "./types";
 import { understand } from "./understand";
@@ -36,7 +37,7 @@ export function isAmbiguous(
   return topShare < 0.5;
 }
 
-function targetLanguages(lang: AgentRequest["language"], detected: "en" | "hi"): ("en" | "hi")[] {
+function targetLanguages(lang: AgentRequest["language"], detected: "en" | "hi" | "ta"): ("en" | "hi" | "ta")[] {
   if (lang === "both") return ["en", "hi"];
   return [lang ?? detected];
 }
@@ -45,7 +46,8 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
   const t0 = Date.now();
   const u = understand(req.query);
   const detected = language2(u.language);
-  const msgLang = req.language && req.language !== "both" ? req.language : detected;
+  // Messages (refusals, questions back) are in English or Hindi; Tamil requests get English messages.
+  const msgLang = uiFor(req.language && req.language !== "both" ? req.language : detected);
 
   // 1. Safety, injection and scope rules.
   const pre = preCheck(req.query, msgLang);
@@ -71,7 +73,8 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
       const wantsHi = /hindi|हिंदी|हिन्दी/i.test(req.query);
       const wantsEn = /english|अंग्रेज़ी|अंग्रेजी/i.test(req.query);
       const also = /\balso\b|भी|bhi/i.test(req.query);
-      const target: "en" | "hi" = wantsHi ? "hi" : wantsEn ? "en" : prev.language === "en" ? "hi" : "en";
+      const wantsTa = /tamil|தமிழ்/i.test(req.query);
+      const target: "en" | "hi" | "ta" = wantsTa ? "ta" : wantsHi ? "hi" : wantsEn ? "en" : prev.language === "en" ? "hi" : "en";
       languages = also ? ["en", "hi"] : [target];
     } else if (!req.language) {
       languages = [prev.language];
@@ -129,7 +132,7 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
 
   await Promise.all(
     languages.map(async (lang) => {
-      const sources = addPairLanguage(retrieved.hits, lang);
+      const sources = addPairLanguage(retrieved.hits, editionFor(lang));
       sources.forEach((s) => usedSources.set(s.id, s));
       const input = { query: req.query, intent, language: lang, classLevel, requestedClass, followUp: u.followUp, previousTopic: req.previous?.topic, sources };
       let gen = await generateKit(input);
@@ -156,6 +159,9 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
         });
       }
       if (check.skipped) warnings.push({ code: "partial", message: "The grounding check could not run (busy or quota), so this kit was not fully checked." });
+      if (lang === "ta") {
+        warnings.push({ code: "translated_from_english", message: "NCERT has no Tamil edition of this book, so this kit was written in Tamil from the English edition's pages and checked against them. Check the Tamil terms against your state textbook." });
+      }
       if (lang === "hi" && !sources.some((s) => s.medium === "hi")) {
         warnings.push({ code: "translated_from_english", message: "इस विषय की हिंदी माध्यम पुस्तक उपलब्ध नहीं है; यह सामग्री अंग्रेज़ी पुस्तक के आधार पर हिंदी में लिखी गई है।" });
       }

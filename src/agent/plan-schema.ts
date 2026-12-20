@@ -36,7 +36,7 @@ export const Segment = z.object({
 });
 
 export const SessionPlanSchema = z.object({
-  language: z.enum(["en", "hi"]),
+  language: z.enum(["en", "hi", "ta"]),
   title: z.string().describe("A title for the session, in the plan's language"),
   in_syllabus: z.boolean().describe("false if the SOURCES do not cover the topics"),
   learning_outcomes: z.array(z.string()).min(2).describe("2-5 outcomes: 'Students will be able to <observable verb> ...', covering every topic"),

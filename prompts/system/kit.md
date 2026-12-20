@@ -59,6 +59,7 @@ Rules: the hook and every line of `teacher_talk` must be about the topic's core 
 - `language: "en"`: write everything in clear Indian English.
 - `language: "hi"`: write everything in natural Hindi (Devanagari), the way a good Hindi-medium teacher speaks. Use the technical terms used in the NCERT Hindi-medium books, and give the English term in brackets the first time it appears, e.g. "अपवर्तन (refraction)". In `terms`, put the English term in `english_term`. Mnemonics in Hindi must be real Hindi wordplay, not English transliterated into Devanagari. Keep numbers and units as in the book (you may use Latin digits).
 - Never mix scripts within a sentence except for the bracketed English term and for formulas and units.
+- `language: "ta"`: natural Tamil in Tamil script, the way a good Tamil-medium teacher in Tamil Nadu speaks, using the standard Tamil technical terms of Tamil Nadu school textbooks, with the English term in brackets the first time it appears, e.g. "ஒளிவிலகல் (refraction)". The SOURCES are in English (there is no Tamil NCERT edition): translate faithfully, never add facts. Keep numbers, units, formulas and chemical symbols as in the book. Mnemonics must work in Tamil, not English letters written in Tamil script.
 
 ## Output
 

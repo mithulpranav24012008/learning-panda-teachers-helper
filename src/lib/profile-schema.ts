@@ -12,7 +12,7 @@ export const TeacherProfile = z
       .array(z.string().regex(/^(10|12):[^:]{1,60}$/, "Subjects are stored as class:subject."))
       .min(1, "Pick at least one subject.")
       .max(20),
-    language: z.enum(["en", "hi", "both"]),
+    language: z.enum(["en", "hi", "ta", "both"]),
   })
   .strict()
   .refine((p) => p.subjects.every((s) => p.classes.includes(Number(s.split(":")[0]) as 10 | 12)), { message: "Each subject must belong to a class you teach." });
@@ -25,7 +25,7 @@ export function subjectsFor(profile: TeacherProfile | null, cls: 10 | 12): strin
 }
 
 /** Defaults for a form: the first class they teach, their subject there if they have just one, their language. */
-export function profileDefaults(profile: TeacherProfile | null): { cls: 10 | 12; subject: string; language: "en" | "hi" | "both" } {
+export function profileDefaults(profile: TeacherProfile | null): { cls: 10 | 12; subject: string; language: "en" | "hi" | "ta" | "both" } {
   const cls = profile?.classes[0] ?? 10;
   const subs = subjectsFor(profile, cls);
   return { cls, subject: subs.length === 1 ? subs[0] : "", language: profile?.language ?? "en" };

@@ -2,6 +2,13 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Tamil
+
+- **Tamil (தமிழ்)** is a language choice everywhere: the Workspace language switch, the Planner, the Homework and Test generators, the welcome question and Settings (it can be the saved default). Questions typed in Tamil script are recognised as Tamil.
+- NCERT publishes these books in English and Hindi, not Tamil, so Tamil kits, plans, homework and tests are written from the **English edition's pages**, with Tamil Nadu textbook terms and the English term in brackets the first time (e.g. "ஒளிவிலகல் (refraction)"). The grounding check and answer-key check run as usual, and every Tamil result carries a note that it was translated from the English book. Buttons and messages stay in English for Tamil.
+- Noto Sans Tamil font (loaded only when Tamil text appears). Shared language rules in `src/lib/lang.ts`; the partner API and OpenAPI accept `"ta"`.
+- Live checks: a Tamil kit on Ohm's law (17 claims, 2 unsupported, flagged) and a Tamil homework set (4 questions, 2 easy / 1 medium / 1 challenging, every answer key passed). Tests: +3 unit tests (192); e2e 14/14.
+
 ## 21 Dec 2026 — Test generator: questions and difficulty per kind
 
 - **Kinds of question** is now a table. For each kind (MCQ, assertion–reason, short, long, case-based): include it or not, **how many questions**, **marks each**, and **how many easy and how many challenging** (medium is the rest, shown). Subtotals and the paper's **total marks** update live (up to 100). Quick-fill buttons (10, 20, 25, 40, 80 marks) fill the table with a CBSE-style mix and a 40% easy / 20% challenging split to start from. The single difficulty setting is gone.

@@ -25,7 +25,7 @@ export const instant = false;
 export default async function AboutPage() {
   const teacher = await currentTeacher();
   return (
-    <PageShell teacher={teacher?.name} title="About" intro="Panda Teacher Companion turns any CBSE Class 10 or 12 topic into a ready-to-teach kit in English or Hindi, grounded in the NCERT textbooks.">
+    <PageShell teacher={teacher?.name} title="About" intro="Panda Teacher Companion turns any CBSE Class 10 or 12 topic into a ready-to-teach kit in English, Hindi or Tamil, grounded in the NCERT textbooks.">
       <section className="rounded-card border border-card-border bg-card p-6 shadow-card">
         <h2 className="font-display text-xl font-bold">What a kit contains</h2>
         <p className="mt-2 text-muted">

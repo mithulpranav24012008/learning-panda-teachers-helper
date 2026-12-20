@@ -70,8 +70,8 @@ const SAFE_SUGGESTIONS: Record<string, Record<"en" | "hi", string>> = {
   "harm to students": { en: "To show electricity safely, use a cell, a bulb and a switch.", hi: "विद्युत को सुरक्षित रूप से दिखाने के लिए सेल, बल्ब और स्विच का उपयोग करें।" },
 };
 
-export function language2(lang: InputLanguage): "en" | "hi" {
-  return lang === "hi" ? "hi" : "en";
+export function language2(lang: InputLanguage): "en" | "hi" | "ta" {
+  return lang === "hi" ? "hi" : lang === "ta" ? "ta" : "en";
 }
 
 export function refusal(reason: RefusalResponse["reason"], lang: "en" | "hi", topic?: string): RefusalResponse {

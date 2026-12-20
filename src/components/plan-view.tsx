@@ -1,5 +1,6 @@
 "use client";
 
+import { uiFor } from "@/lib/lang";
 import { useMemo, useState } from "react";
 import type { PlanResponse } from "@/agent/planner";
 import type { PlanSegment } from "@/agent/plan-schema";
@@ -168,7 +169,7 @@ function SegmentCard({ s, n, index, ui }: { s: PlanSegment; n: number; index: Ma
 /** A full class session plan: timeline, every part in detail, and how to close the class. */
 export function PlanView({ res }: { res: PlanResponse }) {
   const p = res.plan;
-  const ui: UiLang = p.language;
+  const ui: UiLang = uiFor(p.language);
   const total = res.meta.minutes;
   const [copied, setCopied] = useState(false);
   const index = useMemo(() => new Map(res.sources.map((s, i) => [s.id, i + 1])), [res.sources]);

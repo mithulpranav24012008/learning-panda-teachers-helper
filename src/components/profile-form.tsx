@@ -15,7 +15,7 @@ export function ProfileForm({ initial, subjects, mode, next = "/" }: { initial: 
   const router = useRouter();
   const [classes, setClasses] = useState<(10 | 12)[]>(initial?.classes ?? []);
   const [picked, setPicked] = useState<Set<string>>(new Set(initial?.subjects ?? []));
-  const [language, setLanguage] = useState<"en" | "hi" | "both">(initial?.language ?? "en");
+  const [language, setLanguage] = useState<"en" | "hi" | "ta" | "both">(initial?.language ?? "en");
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -104,6 +104,7 @@ export function ProfileForm({ initial, subjects, mode, next = "/" }: { initial: 
             [
               ["en", "English"],
               ["hi", "हिन्दी"],
+              ["ta", "தமிழ்"],
               ["both", "Both · दोनों"],
             ] as const
           ).map(([v, label]) => (

@@ -6,6 +6,7 @@ import { BLOOM_LEVELS, type BloomLevel, type HookKind, type QuestionFormat, type
 import type { KitResponse, SourceRef, Warning } from "@/agent/types";
 import { SECTION_LABELS, t, type UiLang } from "./i18n";
 import { isEmbedded } from "@/lib/client/api";
+import { LANG_NAMES, uiFor } from "@/lib/lang";
 import { REFERENCES, misconceptionById } from "@/lib/pedagogy/misconceptions";
 import { findingById, type Finding } from "@/lib/pedagogy/research-library";
 
@@ -226,7 +227,7 @@ function BloomSpread({ levels, ui }: { levels: (BloomLevel | undefined)[]; ui: U
 }
 
 /** "By the end, students will be able to…" for the whole kit. */
-function Outcomes({ res, langs, ui }: { res: KitResponse; langs: ("en" | "hi")[]; ui: UiLang }) {
+function Outcomes({ res, langs, ui }: { res: KitResponse; langs: ("en" | "hi" | "ta")[]; ui: UiLang }) {
   const lists = langs.map((l) => [l, res.kits[l]?.learning_outcomes ?? []] as const).filter(([, o]) => o.length);
   if (!lists.length) return null;
   return (
@@ -689,7 +690,7 @@ export function SourceList({ sources, ui }: { sources: SourceRef[]; ui: UiLang }
 }
 
 export function KitView({ res, ui, query }: { res: KitResponse; ui: UiLang; query?: string }) {
-  const langs = (["en", "hi"] as const).filter((l) => res.kits[l]);
+  const langs = (["en", "hi", "ta"] as const).filter((l) => res.kits[l]);
   const first = res.kits[langs[0]];
   const sections = ORDER.filter((s) => langs.some((l) => hasSection(res.kits[l], s)));
   const [active, setActive] = useState<Section>(sections[0] ?? "simple_explanation");
@@ -778,8 +779,8 @@ export function KitView({ res, ui, query }: { res: KitResponse; ui: UiLang; quer
             {langs.map((l) =>
               hasSection(res.kits[l], s) ? (
                 <div key={l} lang={l} className="min-w-0">
-                  {langs.length > 1 && <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">{l === "hi" ? "हिन्दी" : "English"}</p>}
-                  <SectionBody kit={res.kits[l]!} section={s} index={index} ui={l} query={query ?? (res as { query?: string }).query} />
+                  {langs.length > 1 && <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">{LANG_NAMES[l]}</p>}
+                  <SectionBody kit={res.kits[l]!} section={s} index={index} ui={uiFor(l)} query={query ?? (res as { query?: string }).query} />
                 </div>
               ) : null,
             )}

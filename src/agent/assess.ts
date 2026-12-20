@@ -6,6 +6,7 @@ import type { SearchHit } from "../lib/search/types";
 import { HomeworkSchema, TestSchema, homeworkClaims, testClaims, totalMarks, type BlueprintRow, type Homework, type TestPaper } from "./assess-schema";
 import { sourceBlocks, spreadChunks, toSourceRef } from "./retrieve";
 import { chapterTopics } from "../lib/syllabus/topics";
+import { editionFor, outputLanguageLine } from "../lib/lang";
 import { searchDb } from "../lib/search/db";
 import type { SourceRef, Warning } from "./types";
 import { checkGrounding, dropBadIds } from "./verify";
@@ -28,7 +29,7 @@ export interface HomeworkRequest {
   include_review: boolean;
   /** Chosen topics per chapter; a chapter left out (or with an empty list) means the whole chapter. */
   topics?: Record<string, string[]>;
-  language: "en" | "hi";
+  language: "en" | "hi" | "ta" | "ta";
 }
 
 export interface TestSectionRequest {
@@ -45,7 +46,7 @@ export interface TestRequest {
   sections: TestSectionRequest[];
   minutes: number;
   topics?: Record<string, string[]>;
-  language: "en" | "hi";
+  language: "en" | "hi" | "ta" | "ta";
 }
 
 export function requestMarks(req: TestRequest): number {
@@ -116,7 +117,7 @@ export function topicNames(key: string, topicIds: string[] | undefined): string 
  * Chunks for each chosen chapter: only the chosen topics' pages when topics are picked, otherwise spread
  * through the whole chapter; plus a few from the other-language edition for Hindi output.
  */
-export function chapterSources(keys: string[], language: "en" | "hi", perChapter: number, topics: Record<string, string[]> = {}): SearchHit[] {
+export function chapterSources(keys: string[], language: "en" | "hi" | "ta", perChapter: number, topics: Record<string, string[]> = {}): SearchHit[] {
   const out: SearchHit[] = [];
   for (const key of keys) {
     const [book, ch] = key.split(":");
@@ -124,7 +125,7 @@ export function chapterSources(keys: string[], language: "en" | "hi", perChapter
     const hits = chosen.length ? chosen : spreadChunks(book, Number(ch), perChapter);
     out.push(...hits);
     const pair = hits[0]?.pair_book_code;
-    const wrongMedium = hits[0] && hits[0].medium !== language;
+    const wrongMedium = hits[0] && hits[0].medium !== editionFor(language);
     if (pair && wrongMedium) out.push(...spreadChunks(pair, Number(ch), Math.ceil(perChapter / 2)));
   }
   return out;
@@ -236,7 +237,7 @@ export function testKeyItems(t: TestPaper): KeyItem[] {
   );
 }
 
-const parse = <T>(schema: z.ZodType<T>, text: string, language: "en" | "hi"): T => {
+const parse = <T>(schema: z.ZodType<T>, text: string, language: "en" | "hi" | "ta"): T => {
   const json = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
   json.language = language;
   return schema.parse(json);
@@ -250,7 +251,7 @@ function chapterList(sources: SearchHit[], keys: string[]) {
   });
 }
 
-function groundingWarnings(check: Awaited<ReturnType<typeof checkGrounding>>, language: "en" | "hi"): Warning[] {
+function groundingWarnings(check: Awaited<ReturnType<typeof checkGrounding>>, language: "en" | "hi" | "ta"): Warning[] {
   const w: Warning[] = [];
   if (check.unsupported.length) {
     w.push({
@@ -272,7 +273,7 @@ async function generateChecked<T>(
   claimsOf: (x: T) => ReturnType<typeof homeworkClaims>,
   baseMessage: string,
   sources: SearchHit[],
-  language: "en" | "hi",
+  language: "en" | "hi" | "ta",
   keyItems: (x: T) => KeyItem[],
 ) {
   const message = (feedback?: string[]) =>
@@ -309,11 +310,11 @@ export async function runHomework(req: HomeworkRequest): Promise<HomeworkRespons
     ...(Object.values(req.topics ?? {}).some((t) => t.length) ? ["Set questions only on the topics listed for each chapter (the whole chapter where none are listed)."] : []),
     `NUMBER OF QUESTIONS: exactly ${req.questions} — ${req.easy} easy, ${req.questions - req.easy - req.challenging} medium, ${req.challenging} challenging (label each question's difficulty)`,
     `REVIEW QUESTIONS FROM EARLIER IDEAS: ${req.include_review ? "yes, 1-2" : "no"}`,
-    `OUTPUT LANGUAGE: ${req.language === "hi" ? "hi (Hindi, Devanagari)" : "en (English)"}`,
+    `OUTPUT LANGUAGE: ${outputLanguageLine(req.language)}`,
   ].join("\n");
   const { doc, check, keyProblems, model } = await generateChecked("homework", HomeworkSchema, homeworkClaims, message, sources, req.language, homeworkKeyItems);
   if (!doc.in_syllabus) return { kind: "not_found", message: "The books do not cover these chapters well enough for homework." };
-  const warnings = [...groundingWarnings(check, req.language), ...keyWarnings(keyProblems, req.language)];
+  const warnings = [...groundingWarnings(check, req.language), ...keyWarnings(keyProblems, req.language), ...tamilNote(req.language)];
   const counts = difficultyCounts(doc);
   const wanted = { easy: req.easy, medium: req.questions - req.easy - req.challenging, challenging: req.challenging };
   if (doc.questions.length !== req.questions || counts.easy !== wanted.easy || counts.challenging !== wanted.challenging) {
@@ -369,13 +370,13 @@ export async function runTest(req: TestRequest): Promise<TestResponse | AssessEr
       (s, i) =>
         `- Section ${String.fromCharCode(65 + i)}: ${s.count} × ${FORMAT_NAMES[s.format]} of ${s.marks} mark${s.marks > 1 ? "s" : ""} each (format: ${s.format}) — ${s.easy} easy, ${s.count - s.easy - s.challenging} medium, ${s.challenging} challenging`,
     ),
-    `OUTPUT LANGUAGE: ${req.language === "hi" ? "hi (Hindi, Devanagari)" : "en (English)"}`,
+    `OUTPUT LANGUAGE: ${outputLanguageLine(req.language)}`,
   ].join("\n");
   const gen = await generateChecked("test", TestSchema, testClaims, message, sources, req.language, testKeyItems);
   const { check, keyProblems, model } = gen;
   const { test: doc } = applyBlueprint(gen.doc, plan);
   if (!doc.in_syllabus) return { kind: "not_found", message: "The books do not cover these chapters well enough for a test." };
-  const warnings = [...groundingWarnings(check, req.language), ...keyWarnings(keyProblems, req.language)];
+  const warnings = [...groundingWarnings(check, req.language), ...keyWarnings(keyProblems, req.language), ...tamilNote(req.language)];
   const sum = totalMarks(doc);
   if (sum !== total) {
     warnings.push({ code: "partial", message: `The questions add up to ${sum} marks, not ${total}: a section has a different number of questions than asked. Check it before printing.` });
@@ -401,7 +402,11 @@ export function splitMismatches(t: TestPaper, sections: TestSectionRequest[]): s
   });
 }
 
-function keyWarnings(problems: { id: number; problem: string }[], language: "en" | "hi"): Warning[] {
+function tamilNote(language: "en" | "hi" | "ta"): Warning[] {
+  return language === "ta" ? [{ code: "translated_from_english", message: "NCERT has no Tamil edition, so this was written in Tamil from the English edition's pages and checked against them. Check the Tamil terms against your state textbook." }] : [];
+}
+
+function keyWarnings(problems: { id: number; problem: string }[], language: "en" | "hi" | "ta"): Warning[] {
   if (!problems.length) return [];
   return [
     {

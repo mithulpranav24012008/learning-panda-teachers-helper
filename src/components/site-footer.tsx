@@ -20,7 +20,7 @@ export function SiteFooter({ hindi = false }: { hindi?: boolean }) {
           <p className="mt-2 text-sm">
             {hindi
               ? "शिक्षकों के लिए शिक्षण किट, NCERT की किताबों पर आधारित। CBSE कक्षा 10 और 12, अंग्रेज़ी और हिन्दी में।"
-              : "Teaching kits grounded in the NCERT textbooks. CBSE Class 10 and 12, in English and Hindi."}
+              : "Teaching kits grounded in the NCERT textbooks. CBSE Class 10 and 12, in English, Hindi and Tamil."}
           </p>
         </div>
         <nav aria-label={hindi ? "फ़ुटर" : "Footer"} className="flex flex-wrap gap-2 text-sm">

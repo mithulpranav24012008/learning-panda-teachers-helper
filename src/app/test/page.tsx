@@ -16,7 +16,7 @@ export default async function Page() {
   const profile = getProfile(teacher.id);
   return (
     <PageShell teacher={teacher.name} title="Test generator" intro="Pick chapters, total marks and the kinds of question. You get a question paper in the CBSE pattern whose marks always add up, with an answer key and marking scheme checked against the NCERT pages, and a blueprint.">
-      <TestGenerator groups={teacherChapterGroups(teacher.id)} defaultLanguage={profile?.language === "hi" ? "hi" : "en"} />
+      <TestGenerator groups={teacherChapterGroups(teacher.id)} defaultLanguage={profile?.language === "hi" || profile?.language === "ta" ? profile.language : "en"} />
     </PageShell>
   );
 }

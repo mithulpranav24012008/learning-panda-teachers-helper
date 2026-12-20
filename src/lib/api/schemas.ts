@@ -15,13 +15,13 @@ const Intent = z.enum(["explain", "definition", "compare", "process", "numerical
 export const QueryRequest = z
   .object({
     query: z.string().trim().min(1, "Type a topic or question.").max(500, "Keep the question under 500 characters."),
-    language: z.enum(["en", "hi", "both"]).optional(),
+    language: z.enum(["en", "hi", "ta", "both"]).optional(),
     filters: Filters.optional(),
     previous: z
       .object({
         query: z.string().max(500),
         topic: z.string().max(200),
-        language: z.enum(["en", "hi"]),
+        language: z.enum(["en", "hi", "ta"]),
         intent: Intent,
         chapters: z.array(z.object({ book_code: z.string().regex(/^[a-z]{4,5}\d$/), chapter: z.number().int() })).max(3),
       })
@@ -41,7 +41,7 @@ export const PlanRequestBody = z
     minutes: z.number().int().min(10, "A class needs at least 10 minutes.").max(180, "Plan at most 180 minutes."),
     cls: z.union([z.literal(10), z.literal(12)]),
     subject: z.string().max(60).optional(),
-    language: z.enum(["en", "hi"]),
+    language: z.enum(["en", "hi", "ta"]),
     resources: z.enum(["board", "everyday", "lab"]).default("board"),
     resources_note: z.string().trim().max(120, "Keep the list of things you have under 120 characters.").optional(),
   })
@@ -63,7 +63,7 @@ export const HomeworkRequestBody = z
     challenging: z.number().int().min(0),
     include_review: z.boolean().default(true),
     topics: TopicChoice,
-    language: z.enum(["en", "hi"]),
+    language: z.enum(["en", "hi", "ta"]),
   })
   .strict()
   .refine((h) => h.easy + h.challenging <= h.questions, { message: "Easy and challenging questions cannot be more than the total." });
@@ -91,6 +91,6 @@ export const TestRequestBody = z
       .refine((ss) => ss.reduce((a, x) => a + x.count * x.marks, 0) <= 100, { message: "Keep the paper at 100 marks or less." }),
     minutes: z.number().int().min(10).max(180),
     topics: TopicChoice,
-    language: z.enum(["en", "hi"]),
+    language: z.enum(["en", "hi", "ta"]),
   })
   .strict();

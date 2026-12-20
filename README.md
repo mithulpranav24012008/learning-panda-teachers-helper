@@ -2,7 +2,7 @@
 
 **Teaching kits for any CBSE Class 10 or 12 topic, in English and हिन्दी, grounded in the NCERT textbooks.**
 
-A teacher picks a chapter or types a question (in English, Hindi or Hinglish) and gets a ready-to-teach kit: a simple and a step-by-step explanation, everyday examples, stories and analogies, mnemonics, key terms, common misconceptions, a classroom activity and exam practice at 1, 2, 3 and 5 marks. Every fact is linked to the NCERT page it came from, and a second AI pass checks each claim against the book before the teacher sees it.
+A teacher picks a chapter or types a question (in English, Hindi, Hinglish or Tamil) and gets a ready-to-teach kit, in English, Hindi or Tamil: a simple and a step-by-step explanation, everyday examples, stories and analogies, mnemonics, key terms, common misconceptions, a classroom activity and exam practice at 1, 2, 3 and 5 marks. Every fact is linked to the NCERT page it came from, and a second AI pass checks each claim against the book before the teacher sees it.
 
 Team **Render Nest** · unofficial entry to the LearningPanda National AI Agents Hackathon 2026 (built 18–25 Dec 2026).
 
@@ -14,7 +14,7 @@ More: [mnemonics](docs/screenshots/04-kit-mnemonics.png) · [misconceptions](doc
 
 ## The problem
 
-A teacher preparing tomorrow's lesson needs one topic explained several ways: simply, in steps, through an example from students' lives, with a way to remember it, and with the mistakes students usually make. In many Indian classrooms they need it in Hindi as well as English. General AI chatbots can write this, but they make up facts and cite nothing, which a teacher cannot hand to a class. Panda Teacher Companion uses only the NCERT books the class follows, shows its sources, and says so when a topic is not in them.
+A teacher preparing tomorrow's lesson needs one topic explained several ways: simply, in steps, through an example from students' lives, with a way to remember it, and with the mistakes students usually make. In many Indian classrooms they need it in Hindi or Tamil as well as English. NCERT has no Tamil edition, so Tamil material is written from the English book's pages, checked against them, and marked as translated. General AI chatbots can write this, but they make up facts and cite nothing, which a teacher cannot hand to a class. Panda Teacher Companion uses only the NCERT books the class follows, shows its sources, and says so when a topic is not in them.
 
 ## Architecture
 
@@ -117,7 +117,7 @@ We wrote 345 test questions ([eval/test-questions.md](eval/test-questions.md) �
 
 Per-type and per-language tables: [eval/results/agent.md](eval/results/agent.md). Open failures: [eval/failures.md](eval/failures.md). Every change and the metric it moved: [CHANGELOG.md](CHANGELOG.md).
 
-**Quality checks:** 189 unit tests · 14 end-to-end browser tests (homework and test generators, sign-in with the one-time welcome question, settings, chapter reader in English and Hindi, security headers, English kit with every tab, language switch, Hindi kit, refusal, history with rating and delete, class planner, sign-out) · Lighthouse on a production build (mobile): performance 94–95, accessibility 100, best practices 100 on every page.
+**Quality checks:** 192 unit tests · 14 end-to-end browser tests (homework and test generators, sign-in with the one-time welcome question, settings, chapter reader in English and Hindi, security headers, English kit with every tab, language switch, Hindi kit, refusal, history with rating and delete, class planner, sign-out) · Lighthouse on a production build (mobile): performance 94–95, accessibility 100, best practices 100 on every page.
 
 ## How it answers
 

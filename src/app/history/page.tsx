@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "History · Panda Teacher Companion" 
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const LANG_LABEL: Record<string, string> = { en: "English", hi: "हिन्दी", both: "English + हिन्दी" };
+const LANG_LABEL: Record<string, string> = { en: "English", hi: "हिन्दी", ta: "தமிழ்", both: "English + हिन्दी" };
 
 /** Reads the session cookie before rendering (to redirect signed-out visitors), so this route renders per request. */
 export const instant = false;

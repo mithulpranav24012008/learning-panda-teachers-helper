@@ -16,7 +16,7 @@ export default async function Page() {
   const profile = getProfile(teacher.id);
   return (
     <PageShell teacher={teacher.name} title="Homework generator" intro="Pick chapters and how long students should spend at home. You get a homework sheet with recall questions, a real-life question and an optional challenge, plus an answer key checked against the NCERT pages.">
-      <HomeworkGenerator groups={teacherChapterGroups(teacher.id)} defaultLanguage={profile?.language === "hi" ? "hi" : "en"} />
+      <HomeworkGenerator groups={teacherChapterGroups(teacher.id)} defaultLanguage={profile?.language === "hi" || profile?.language === "ta" ? profile.language : "en"} />
     </PageShell>
   );
 }

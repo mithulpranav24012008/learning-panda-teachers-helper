@@ -5,6 +5,7 @@ import { errorStatus, gemini, models, withRetry } from "../lib/gemini/client";
 import type { SearchHit } from "../lib/search/types";
 import { kitJsonSchema, kitSchemaFor, type Kit, type SectionName } from "./schema";
 import { sourceBlocks } from "./retrieve";
+import { outputLanguageLine } from "../lib/lang";
 import { misconceptionsFor, researchBlock } from "../lib/pedagogy/misconceptions";
 import type { Finding } from "../lib/pedagogy/research-library";
 import { findingsBlock, findingsFor } from "../lib/pedagogy/research-search";
@@ -60,7 +61,9 @@ function kitSystemPrompt(): string {
 const exampleBlocks = new Map<string, Record<string, string>>();
 
 /** Style examples (prompts/examples/<lang>.md) for the requested sections, split by "## <section>" headings. */
-export function examplesFor(language: "en" | "hi", sections: SectionName[]): string {
+export function examplesFor(lang: "en" | "hi" | "ta", sections: SectionName[]): string {
+  // Tamil follows the English examples for style.
+  const language = lang === "ta" ? "en" : lang;
   if (!exampleBlocks.has(language)) {
     const file = path.join(process.cwd(), "prompts", "examples", `${language}.md`);
     const blocks: Record<string, string> = {};
@@ -83,7 +86,7 @@ export function examplesFor(language: "en" | "hi", sections: SectionName[]): str
 export interface GenerateInput {
   query: string;
   intent: Intent;
-  language: "en" | "hi";
+  language: "en" | "hi" | "ta";
   classLevel: number | null;
   /** The teacher wants material for a class other than the book's. */
   requestedClass: number | null;
@@ -126,7 +129,7 @@ export function checkResearchIds(kit: Kit, sources: SearchHit[], findings: Findi
 }
 
 export function buildUserMessage(input: GenerateInput, sections: SectionName[]): string {
-  const lines = [`TEACHER REQUEST: ${input.query}`, `OUTPUT LANGUAGE: ${input.language === "hi" ? "hi (Hindi, Devanagari)" : "en (English)"}`];
+  const lines = [`TEACHER REQUEST: ${input.query}`, `OUTPUT LANGUAGE: ${outputLanguageLine(input.language)}`];
   if (input.classLevel) lines.push(`CLASS LEVEL OF THE BOOK: Class ${input.classLevel}`);
   if (input.requestedClass && input.requestedClass !== input.classLevel) {
     lines.push(
@@ -171,7 +174,7 @@ export interface Generated {
 const PRIMARY_TIMEOUT_MS = Number(process.env.GEN_TIMEOUT_MS ?? 30_000);
 const FALLBACK_TIMEOUT_MS = 60_000;
 
-async function callModel(model: string, userMessage: string, sections: SectionName[], language: "en" | "hi", timeoutMs: number) {
+async function callModel(model: string, userMessage: string, sections: SectionName[], language: "en" | "hi" | "ta", timeoutMs: number) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -197,7 +200,7 @@ async function callModel(model: string, userMessage: string, sections: SectionNa
   }
 }
 
-function parseKit(text: string, sections: SectionName[], language: "en" | "hi"): Kit {
+function parseKit(text: string, sections: SectionName[], language: "en" | "hi" | "ta"): Kit {
   const json = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
   json.language = language; // the request decides the language, not the model
   return kitSchemaFor(sections).parse(json) as unknown as Kit;

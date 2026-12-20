@@ -13,7 +13,7 @@ const Answer = z.object({ text: z.string().describe("The correct answer, complet
 export const HOMEWORK_TYPES = ["short_answer", "long_answer", "numerical", "mcq", "fill_blank", "real_life", "diagram", "activity"] as const;
 
 export const HomeworkSchema = z.object({
-  language: z.enum(["en", "hi"]),
+  language: z.enum(["en", "hi", "ta"]),
   title: z.string(),
   in_syllabus: z.boolean(),
   instructions: z.string().describe("1-2 sentences for students: how to do it and how long it should take"),
@@ -37,7 +37,7 @@ export const HomeworkSchema = z.object({
 export type Homework = z.infer<typeof HomeworkSchema>;
 
 export const TestSchema = z.object({
-  language: z.enum(["en", "hi"]),
+  language: z.enum(["en", "hi", "ta"]),
   title: z.string(),
   in_syllabus: z.boolean(),
   general_instructions: z.array(z.string()).min(2),

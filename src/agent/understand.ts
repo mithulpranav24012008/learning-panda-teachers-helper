@@ -1,4 +1,5 @@
 import { devanagariShare } from "../lib/text/tokens";
+import { tamilShare } from "../lib/lang";
 import { parseHints, type QueryHints } from "../lib/search/hints";
 import { queryTerms } from "../lib/search/query-terms";
 import type { FollowUp, InputLanguage, Intent } from "./types";
@@ -9,6 +10,7 @@ const HINGLISH_MARKERS =
 
 export function detectLanguage(query: string): InputLanguage {
   if (devanagariShare(query) > 0.4) return "hi";
+  if (tamilShare(query) > 0.4) return "ta";
   return HINGLISH_MARKERS.test(query) ? "hinglish" : "en";
 }
 

@@ -31,7 +31,7 @@ export function openApiSpec(serverUrl: string) {
       title: "Panda Teacher Companion — partner API",
       version: API_VERSION,
       description:
-        "Teaching kits and class session plans for CBSE Class 10 and 12, grounded in the NCERT textbooks, in English and Hindi. Server-to-server: authenticate with `Authorization: Bearer <API key>`. See docs/integration.md for the sign-in bridge and iframe embedding.",
+        "Teaching kits and class session plans for CBSE Class 10 and 12, grounded in the NCERT textbooks, in English, Hindi and Tamil (Tamil is written from the English edition). Server-to-server: authenticate with `Authorization: Bearer <API key>`. See docs/integration.md for the sign-in bridge and iframe embedding.",
     },
     servers: [{ url: serverUrl }],
     security: [{ apiKey: [] }],

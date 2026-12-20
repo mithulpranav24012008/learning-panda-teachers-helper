@@ -1,5 +1,6 @@
 "use client";
 
+import { LANG_NAMES } from "@/lib/lang";
 import { apiFetch, postToParent } from "@/lib/client/api";
 import { useState, type FormEvent } from "react";
 import type { PlanResponse } from "@/agent/planner";
@@ -21,7 +22,7 @@ export function Planner({
 }: {
   subjects: Record<"10" | "12", string[]>;
   /** From the teacher's profile: their first class, subject (if one) and language, and their subjects per class. */
-  defaults?: { cls: 10 | 12; subject: string; language: "en" | "hi" | "both"; mySubjects: Record<"10" | "12", string[]> };
+  defaults?: { cls: 10 | 12; subject: string; language: "en" | "hi" | "ta" | "both"; mySubjects: Record<"10" | "12", string[]> };
 }) {
   const mine = defaults?.mySubjects;
   const mySubjectFor = (c: 10 | 12) => (mine?.[String(c) as "10" | "12"]?.length === 1 ? mine[String(c) as "10" | "12"][0] : "");
@@ -29,7 +30,7 @@ export function Planner({
   const [subject, setSubject] = useState(defaults?.subject ?? "");
   const [minutes, setMinutes] = useState(40);
   const [topics, setTopics] = useState<string[]>([""]);
-  const [language, setLanguage] = useState<"en" | "hi">(defaults?.language === "hi" ? "hi" : "en");
+  const [language, setLanguage] = useState<"en" | "hi" | "ta">(defaults?.language === "hi" || defaults?.language === "ta" ? defaults.language : "en");
   const [resources, setResources] = useState<"board" | "everyday" | "lab">("board");
   const [resourcesNote, setResourcesNote] = useState("");
   const [status, setStatus] = useState<Status>({ state: "idle" });
@@ -123,9 +124,9 @@ export function Planner({
           <fieldset>
             <legend className="text-sm font-semibold text-ink">{L("Plan language", "योजना की भाषा")}</legend>
             <div className="mt-2 flex gap-2" role="radiogroup">
-              {(["en", "hi"] as const).map((l) => (
+              {(["en", "hi", "ta"] as const).map((l) => (
                 <button key={l} type="button" role="radio" aria-checked={language === l} onClick={() => setLanguage(l)} className={pill(language === l)}>
-                  {l === "en" ? "English" : "हिन्दी"}
+                  {LANG_NAMES[l]}
                 </button>
               ))}
             </div>

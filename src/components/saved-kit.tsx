@@ -8,6 +8,7 @@ import { PlanView } from "./plan-view";
 import type { HomeworkResponse, TestResponse } from "@/agent/assess";
 import { HomeworkView, TestView } from "./assess-view";
 import { KitView } from "./kit-view";
+import { uiFor } from "@/lib/lang";
 import { KitRatingForm } from "./kit-rating";
 import type { KitRating } from "@/lib/pedagogy/rubric";
 
@@ -16,7 +17,7 @@ export function SavedKit({ id, res, rating, query }: { id: string; res: KitRespo
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const ui = res.kind === "plan" ? res.plan.language : res.kind === "homework" ? res.homework.language : res.kind === "test" ? res.test.language : res.kits.en ? "en" : "hi";
+  const ui = uiFor(res.kind === "plan" ? res.plan.language : res.kind === "homework" ? res.homework.language : res.kind === "test" ? res.test.language : res.kits.en ? "en" : res.kits.hi ? "hi" : "ta");
 
   const remove = async () => {
     const r = await fetch(`/api/history/${id}`, { method: "DELETE" });

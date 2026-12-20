@@ -22,6 +22,7 @@ type Status =
 const LANG_OPTIONS: { value: OutputLanguage; label: string }[] = [
   { value: "en", label: "English" },
   { value: "hi", label: "हिन्दी" },
+  { value: "ta", label: "தமிழ்" },
   { value: "both", label: "Both · दोनों" },
 ];
 
