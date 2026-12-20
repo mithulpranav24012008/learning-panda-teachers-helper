@@ -248,6 +248,7 @@ export function TestView({ res }: { res: TestResponse }) {
                             <ul className="mt-1 list-disc pl-5 text-muted">{q.marking_points.map((m, i) => <li key={i}><MathText text={m} /></li>)}</ul>
                           )}
                           <p className="mt-1 text-xs text-muted">
+                            {q.difficulty ? `${DIFFICULTY[q.difficulty][ui]} · ` : ""}
                             {BLOOM[q.level][ui]} · {q.chapter}
                           </p>
                         </div>
@@ -264,7 +265,7 @@ export function TestView({ res }: { res: TestResponse }) {
 
       <section className="rounded-card border border-card-border bg-card p-5 shadow-card print:hidden" aria-label={L(ui, "Blueprint", "ब्लूप्रिंट")}>
         <h3 className="text-sm font-bold uppercase tracking-wide text-muted">{L(ui, "Blueprint", "ब्लूप्रिंट")}</h3>
-        <div className="mt-3 grid gap-4 md:grid-cols-2">
+        <div className="mt-3 grid gap-4 md:grid-cols-3">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-muted">
@@ -297,6 +298,24 @@ export function TestView({ res }: { res: TestResponse }) {
               ))}
             </tbody>
           </table>
+          {bp.byDifficulty.length > 0 && (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-muted">
+                  <th className="font-semibold">{L(ui, "Difficulty", "कठिनाई")}</th>
+                  <th className="text-right font-semibold">{L(ui, "Marks", "अंक")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bp.byDifficulty.map(([d, m]) => (
+                  <tr key={d} className="border-t border-line">
+                    <td className="py-1">{DIFFICULTY[d as "easy" | "medium" | "challenging"]?.[ui] ?? d}</td>
+                    <td className="py-1 text-right">{m}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </section>
       <div className="print:hidden">

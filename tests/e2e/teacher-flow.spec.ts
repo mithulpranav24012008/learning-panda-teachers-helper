@@ -187,12 +187,16 @@ test("the test generator makes a paper whose marks add up, with sections and a b
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Test generator" }).click();
   await expect(page).toHaveURL(/\/test$/);
   await page.getByRole("checkbox", { name: "11. Electricity", exact: true }).check();
+  // Quick fill 10 marks, then one more multiple-choice question: 11 marks.
   await page.getByRole("button", { name: "10 marks" }).click();
+  await expect(page.locator("[data-total-marks]")).toHaveAttribute("data-total-marks", "10");
+  await page.getByRole("button", { name: "Multiple choice: questions: +1" }).click();
+  await expect(page.locator("[data-total-marks]")).toHaveAttribute("data-total-marks", "11");
   await page.getByRole("button", { name: "Make the test" }).click();
-  await expect(page.getByText("Maximum marks: 10")).toBeVisible({ timeout: 150_000 });
+  await expect(page.getByText("Maximum marks: 11")).toBeVisible({ timeout: 150_000 });
   const marks = await page.getByRole("article").locator("[data-marks]").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-marks"))));
   expect(marks.length).toBeGreaterThanOrEqual(3);
-  expect(marks.reduce((a, m) => a + m, 0)).toBe(10);
+  expect(marks.reduce((a, m) => a + m, 0)).toBe(11);
   await expect(page.getByRole("region", { name: "Blueprint" })).toContainText("Electricity");
 });
 

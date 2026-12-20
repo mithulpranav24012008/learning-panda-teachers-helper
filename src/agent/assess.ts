@@ -3,7 +3,7 @@ import path from "node:path";
 import { z } from "zod";
 import { errorStatus, gemini, models, withRetry } from "../lib/gemini/client";
 import type { SearchHit } from "../lib/search/types";
-import { HomeworkSchema, TestSchema, homeworkClaims, paperBlueprint, testClaims, totalMarks, type BlueprintRow, type Homework, type TestPaper } from "./assess-schema";
+import { HomeworkSchema, TestSchema, homeworkClaims, testClaims, totalMarks, type BlueprintRow, type Homework, type TestPaper } from "./assess-schema";
 import { sourceBlocks, spreadChunks, toSourceRef } from "./retrieve";
 import { chapterTopics } from "../lib/syllabus/topics";
 import { searchDb } from "../lib/search/db";
@@ -31,14 +31,25 @@ export interface HomeworkRequest {
   language: "en" | "hi";
 }
 
+export interface TestSectionRequest {
+  format: "mcq" | "assertion_reason" | "short_answer" | "long_answer" | "case_based";
+  count: number;
+  marks: number;
+  easy: number;
+  challenging: number;
+}
+
 export interface TestRequest {
   chapters: string[];
-  total_marks: number;
+  /** The kinds of question, in paper order: how many, marks each, and the easy/challenging split (the rest medium). */
+  sections: TestSectionRequest[];
   minutes: number;
-  formats: ("mcq" | "assertion_reason" | "short_answer" | "long_answer" | "case_based")[];
-  difficulty: "easy" | "mixed" | "challenging";
   topics?: Record<string, string[]>;
   language: "en" | "hi";
+}
+
+export function requestMarks(req: TestRequest): number {
+  return req.sections.reduce((a, s) => a + s.count * s.marks, 0);
 }
 
 interface Meta {
@@ -342,17 +353,22 @@ export function applyBlueprint(t: TestPaper, plan: BlueprintRow[]): { test: Test
 
 export async function runTest(req: TestRequest): Promise<TestResponse | AssessError> {
   const t0 = Date.now();
-  const plan = paperBlueprint(req.total_marks, req.formats);
+  const order: TestSectionRequest["format"][] = ["mcq", "assertion_reason", "short_answer", "long_answer", "case_based"];
+  const sections = [...req.sections].sort((a, b) => order.indexOf(a.format) - order.indexOf(b.format));
+  const plan: BlueprintRow[] = sections.map((s) => ({ format: s.format, count: s.count, marks: s.marks }));
+  const total = requestMarks(req);
   const sources = chapterSources(req.chapters, req.language, req.chapters.length > 3 ? 5 : 8, req.topics);
   if (!sources.length) return { kind: "not_found", message: "Those chapters are not in the books." };
   const message = [
     `CHAPTERS: ${chapterList(sources, req.chapters).map((c) => `${c.title} (Class ${c.class} ${c.subject})${topicNames(c.key, req.topics?.[c.key]) ? ` — ONLY these topics: ${topicNames(c.key, req.topics?.[c.key])}` : ""}`).join("; ")}`,
     ...(Object.values(req.topics ?? {}).some((t) => t.length) ? ["Set questions only on the topics listed for each chapter (the whole chapter where none are listed)."] : []),
-    `TOTAL MARKS: ${req.total_marks}`,
+    `TOTAL MARKS: ${total}`,
     `DURATION: ${req.minutes} minutes`,
-    `PAPER STRUCTURE (follow exactly: one section per line, in this order, with exactly this many questions; the marks are set from this):`,
-    ...plan.map((r, i) => `- Section ${String.fromCharCode(65 + i)}: ${r.count} × ${FORMAT_NAMES[r.format]} of ${r.marks} mark${r.marks > 1 ? "s" : ""} each (format: ${r.format})`),
-    `DIFFICULTY: ${req.difficulty}`,
+    `PAPER STRUCTURE (follow exactly: one section per line, in this order, with exactly this many questions and exactly this difficulty split; label each question's difficulty; the marks are set from this):`,
+    ...sections.map(
+      (s, i) =>
+        `- Section ${String.fromCharCode(65 + i)}: ${s.count} × ${FORMAT_NAMES[s.format]} of ${s.marks} mark${s.marks > 1 ? "s" : ""} each (format: ${s.format}) — ${s.easy} easy, ${s.count - s.easy - s.challenging} medium, ${s.challenging} challenging`,
+    ),
     `OUTPUT LANGUAGE: ${req.language === "hi" ? "hi (Hindi, Devanagari)" : "en (English)"}`,
   ].join("\n");
   const gen = await generateChecked("test", TestSchema, testClaims, message, sources, req.language, testKeyItems);
@@ -361,10 +377,28 @@ export async function runTest(req: TestRequest): Promise<TestResponse | AssessEr
   if (!doc.in_syllabus) return { kind: "not_found", message: "The books do not cover these chapters well enough for a test." };
   const warnings = [...groundingWarnings(check, req.language), ...keyWarnings(keyProblems, req.language)];
   const sum = totalMarks(doc);
-  if (sum !== req.total_marks) {
-    warnings.push({ code: "partial", message: `The questions add up to ${sum} marks, not ${req.total_marks}. Adjust a question's marks before printing.` });
+  if (sum !== total) {
+    warnings.push({ code: "partial", message: `The questions add up to ${sum} marks, not ${total}: a section has a different number of questions than asked. Check it before printing.` });
+  }
+  const off = splitMismatches(doc, sections);
+  if (off.length) {
+    warnings.push({ code: "partial", message: `The easy / medium / challenging split differs from what you asked in: ${off.join("; ")}.` });
   }
   return { kind: "test", test: doc, request: req, sources: citedFirst(sources, doc), warnings, answer_flags: keyProblems, meta: meta(model, t0, sources, req.chapters, check, req.topics) };
+}
+
+/** Sections whose difficulty split differs from the request, described for the teacher. */
+export function splitMismatches(t: TestPaper, sections: TestSectionRequest[]): string[] {
+  return t.sections.flatMap((s, i) => {
+    const want = sections[i];
+    if (!want) return [];
+    const got = { easy: 0, medium: 0, challenging: 0 };
+    for (const q of s.questions) if (q.difficulty) got[q.difficulty]++;
+    const wantMedium = want.count - want.easy - want.challenging;
+    return got.easy === want.easy && got.challenging === want.challenging && got.medium === wantMedium
+      ? []
+      : [`${s.name} (${got.easy}/${got.medium}/${got.challenging} instead of ${want.easy}/${wantMedium}/${want.challenging})`];
+  });
 }
 
 function keyWarnings(problems: { id: number; problem: string }[], language: "en" | "hi"): Warning[] {

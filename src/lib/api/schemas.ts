@@ -48,7 +48,6 @@ export const PlanRequestBody = z
   .strict();
 
 const ChapterKey = z.string().regex(/^[a-z]{4,5}\d:\d{1,2}$/, "Pick chapters from the list.");
-const Difficulty = z.enum(["easy", "mixed", "challenging"]).default("mixed");
 
 /** Optional topics per chosen chapter ({ "jesc1:11": ["11.4", "11.6.1"] }); a chapter left out means all of it. */
 const TopicChoice = z
@@ -69,14 +68,28 @@ export const HomeworkRequestBody = z
   .strict()
   .refine((h) => h.easy + h.challenging <= h.questions, { message: "Easy and challenging questions cannot be more than the total." });
 
+/** One kind of question in a test: how many, marks each, and how many easy and challenging (the rest medium). */
+export const TestSection = z
+  .object({
+    format: z.enum(["mcq", "assertion_reason", "short_answer", "long_answer", "case_based"]),
+    count: z.number().int().min(1, "Each kind needs at least 1 question.").max(30),
+    marks: z.number().int().min(1).max(10),
+    easy: z.number().int().min(0),
+    challenging: z.number().int().min(0),
+  })
+  .strict()
+  .refine((s) => s.easy + s.challenging <= s.count, { message: "Easy and challenging questions cannot be more than that kind's total." });
+
 /** Body of POST /api/test. */
 export const TestRequestBody = z
   .object({
     chapters: z.array(ChapterKey).min(1, "Pick at least one chapter.").max(6, "Pick at most 6 chapters for one test."),
-    total_marks: z.number().int().min(5, "A test needs at least 5 marks.").max(100, "Plan at most 100 marks."),
+    sections: z
+      .array(TestSection)
+      .min(1, "Pick at least one kind of question.")
+      .max(6)
+      .refine((ss) => ss.reduce((a, x) => a + x.count * x.marks, 0) <= 100, { message: "Keep the paper at 100 marks or less." }),
     minutes: z.number().int().min(10).max(180),
-    formats: z.array(z.enum(["mcq", "assertion_reason", "short_answer", "long_answer", "case_based"])).min(1, "Pick at least one kind of question."),
-    difficulty: Difficulty,
     topics: TopicChoice,
     language: z.enum(["en", "hi"]),
   })

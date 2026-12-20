@@ -31,7 +31,7 @@ describe("paper blueprint", () => {
   });
 });
 
-const q = (marks: number, extra = {}) => ({ question: "q", options: [], marks, level: "apply" as const, chapter: "Electricity", answer: { text: "a", source_ids: [] }, marking_points: [], ...extra });
+const q = (marks: number, extra = {}) => ({ question: "q", options: [], marks, difficulty: "medium" as const, level: "apply" as const, chapter: "Electricity", answer: { text: "a", source_ids: [] }, marking_points: [], ...extra });
 const paper = (sections: TestPaper["sections"]): TestPaper => ({ language: "en", title: "T", in_syllabus: true, general_instructions: ["a", "b"], sections });
 
 describe("applying the blueprint", () => {
@@ -72,11 +72,13 @@ describe("homework and test requests", () => {
     expect(HomeworkRequestBody.safeParse({ ...hw, easy: 4, challenging: 3 }).success).toBe(false);
     expect(HomeworkRequestBody.safeParse({ ...hw, easy: 3, challenging: 3 }).success).toBe(true);
     expect(HomeworkRequestBody.safeParse({ ...hw, easy: -1 }).success).toBe(false);
-    const t = { chapters: ["jesc1:11"], total_marks: 20, minutes: 40, formats: ["mcq"], language: "hi" };
+    const sec = { format: "mcq", count: 5, marks: 1, easy: 2, challenging: 1 };
+    const t = { chapters: ["jesc1:11"], sections: [sec], minutes: 40, language: "hi" };
     expect(TestRequestBody.safeParse(t).success).toBe(true);
-    expect(TestRequestBody.safeParse({ ...t, formats: [] }).success).toBe(false);
-    expect(TestRequestBody.safeParse({ ...t, total_marks: 200 }).success).toBe(false);
-    expect(TestRequestBody.safeParse({ ...t, formats: ["essay"] }).success).toBe(false);
+    expect(TestRequestBody.safeParse({ ...t, sections: [] }).success).toBe(false);
+    expect(TestRequestBody.safeParse({ ...t, sections: [{ ...sec, easy: 4, challenging: 2 }] }).success).toBe(false);
+    expect(TestRequestBody.safeParse({ ...t, sections: [{ ...sec, format: "essay" }] }).success).toBe(false);
+    expect(TestRequestBody.safeParse({ ...t, sections: [{ ...sec, count: 30, marks: 4 }] }).success).toBe(false); // 120 marks
   });
 });
 
@@ -131,5 +133,18 @@ describe("homework difficulty split", () => {
   it("counts questions by difficulty", () => {
     const h = { questions: ["easy", "easy", "medium", "challenging"].map((d) => ({ difficulty: d })) } as unknown as Homework;
     expect(difficultyCounts(h)).toEqual({ easy: 2, medium: 1, challenging: 1 });
+  });
+});
+
+describe("test difficulty split", async () => {
+  const { splitMismatches, requestMarks } = await import("@/agent/assess");
+  it("adds up the marks from the kinds asked for", () => {
+    expect(requestMarks({ chapters: [], minutes: 40, language: "en", sections: [{ format: "mcq", count: 5, marks: 1, easy: 2, challenging: 1 }, { format: "long_answer", count: 2, marks: 5, easy: 0, challenging: 1 }] })).toBe(15);
+  });
+  it("reports sections whose split differs from the request", () => {
+    const t = paper([{ name: "Section A", title: "MCQ", format: "mcq", questions: [q(1, { difficulty: "easy" }), q(1, { difficulty: "easy" }), q(1, { difficulty: "challenging" })] }]);
+    expect(splitMismatches(t, [{ format: "mcq", count: 3, marks: 1, easy: 2, challenging: 1 }])).toEqual([]);
+    expect(splitMismatches(t, [{ format: "mcq", count: 3, marks: 1, easy: 1, challenging: 1 }])).toEqual(["Section A (2/0/1 instead of 1/1/1)"]);
+    expect(blueprint(t).byDifficulty).toEqual([["easy", 2], ["challenging", 1]]);
   });
 });

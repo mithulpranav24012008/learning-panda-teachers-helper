@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/client/api";
 import type { ChapterGroup } from "@/lib/profile";
 import { ChapterPicker } from "./chapter-picker";
 import { HomeworkView, TestView } from "./assess-view";
+import { paperBlueprint, type PaperFormat } from "@/agent/assess-schema";
 
 type Status<T> = { state: "idle" } | { state: "loading" } | { state: "done"; res: T } | { state: "message"; text: string; tone: "error" | "info" };
 
@@ -173,28 +174,64 @@ const FORMATS = [
   ["case_based", "Case-based", "केस आधारित"],
 ] as const;
 type Format = (typeof FORMATS)[number][0];
+type Row = { on: boolean; count: number; marks: number; easy: number; challenging: number };
 
-/** Test generator: chapters, total marks, duration, question formats, difficulty, language. */
+const DEFAULT_MARKS: Record<Format, number> = { mcq: 1, assertion_reason: 1, short_answer: 2, long_answer: 5, case_based: 4 };
+
+/** A starting split for n questions: about 40% easy, 20% challenging, the rest medium. */
+function defaultSplit(n: number) {
+  const challenging = n >= 3 ? Math.max(1, Math.round(n * 0.2)) : 0;
+  const easy = Math.min(n - challenging, Math.round(n * 0.4));
+  return { easy, challenging };
+}
+
+/** Fill the table with a CBSE-style mix for a total (the kinds that are ticked, or all of them). */
+function rowsFor(total: number, current?: Record<Format, Row>): Record<Format, Row> {
+  const on = current ? FORMATS.map((f) => f[0]).filter((f) => current[f].on) : [];
+  const plan = paperBlueprint(total, (on.length ? on : FORMATS.map((f) => f[0])) as PaperFormat[]);
+  const rows = Object.fromEntries(FORMATS.map(([f]) => [f, { on: false, count: 1, marks: DEFAULT_MARKS[f], easy: 1, challenging: 0 }])) as Record<Format, Row>;
+  for (const r of plan) {
+    const prev = rows[r.format as Format];
+    // Two short-answer rows (2 and 3 marks) collapse into one: keep the larger group's marks.
+    const count = prev.on ? prev.count + r.count : r.count;
+    rows[r.format as Format] = { on: true, count, marks: prev.on && prev.count > r.count ? prev.marks : r.marks, ...defaultSplit(count) };
+  }
+  return rows;
+}
+
+/** Test generator: chapters (and topics), each kind of question with its count, marks and easy/challenging split, time, language. */
 export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGroup[]; defaultLanguage: "en" | "hi" }) {
   const [chapters, setChapters] = useState<string[]>([]);
   const [topics, setTopics] = useState<Record<string, string[]>>({});
-  const [marks, setMarks] = useState(20);
+  const [rows, setRows] = useState<Record<Format, Row>>(() => rowsFor(20));
   const [minutes, setMinutes] = useState(40);
-  const [formats, setFormats] = useState<Format[]>(FORMATS.map((f) => f[0]));
-  const [difficulty, setDifficulty] = useState<"easy" | "mixed" | "challenging">("mixed");
   const [language, setLanguage] = useState<"en" | "hi">(defaultLanguage);
   const [status, setStatus] = useState<Status<TestResponse>>({ state: "idle" });
   const hi = language === "hi";
   const L = (en: string, h: string) => (hi ? h : en);
   if (!groups.length) return <NoSubjects />;
 
+  const chosen = FORMATS.map(([f]) => [f, rows[f]] as const).filter(([, r]) => r.on);
+  const total = chosen.reduce((a, [, r]) => a + r.count * r.marks, 0);
+  const setRow = (f: Format, patch: Partial<Row>) =>
+    setRows((rs) => {
+      const r = { ...rs[f], ...patch };
+      // Keep the split inside the row's total: trim challenging first, then easy.
+      r.challenging = Math.min(r.challenging, r.count);
+      r.easy = Math.min(r.easy, r.count - r.challenging);
+      return { ...rs, [f]: r };
+    });
+  const canSubmit = chapters.length > 0 && chosen.length > 0 && total <= 100 && minutes >= 10 && status.state !== "loading";
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!chapters.length || !formats.length || status.state === "loading") return;
+    if (!canSubmit) return;
     setStatus({ state: "loading" });
-    setStatus(await post<TestResponse>("/api/test", { chapters, total_marks: marks, minutes, formats, difficulty, topics: chosenTopics(topics, chapters), language }, hi, "test"));
+    const sections = chosen.map(([format, r]) => ({ format, count: r.count, marks: r.marks, easy: r.easy, challenging: r.challenging }));
+    setStatus(await post<TestResponse>("/api/test", { chapters, sections, minutes, topics: chosenTopics(topics, chapters), language }, hi, "test"));
   };
 
+  const th = "px-2 py-1.5 text-left text-xs font-bold uppercase tracking-wide text-muted";
   return (
     <div className="flex flex-col gap-6">
       <form onSubmit={submit} aria-label={L("Make a test", "परीक्षा बनाइए")} className="flex flex-col gap-5 rounded-card border border-card-border bg-card p-5 shadow-card sm:p-6 print:hidden">
@@ -203,54 +240,95 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
             <ChapterPicker groups={groups} value={chapters} onChange={setChapters} topics={topics} onTopicsChange={setTopics} max={6} hi={hi} />
           </div>
         </Field>
-        <Field label={L("Total marks", "पूर्णांक")}>
-          {[
-            [10, 20],
-            [20, 40],
-            [25, 45],
-            [40, 90],
-            [80, 180],
-          ].map(([m, t]) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={marks === m}
-              onClick={() => {
-                setMarks(m);
-                setMinutes(t);
-              }}
-              className={pill(marks === m)}
-            >
-              {m} {L("marks", "अंक")}
-            </button>
-          ))}
-        </Field>
-        <Field label={L("Time", "समय")}>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="number" min={10} max={180} value={minutes} onChange={(e) => setMinutes(Math.round(Number(e.target.value) || 0))} className="w-20 rounded-pill border border-line bg-surface px-3 py-2 text-center" aria-label={L("Test time in minutes", "परीक्षा का समय (मिनट)")} />
-            {L("minutes", "मिनट")}
-          </label>
-        </Field>
-        <Field label={L("Kinds of question (CBSE pattern)", "प्रश्नों के प्रकार (CBSE पैटर्न)")}>
-          {FORMATS.map(([v, en, h]) => (
-            <button key={v} type="button" aria-pressed={formats.includes(v)} onClick={() => setFormats((fs) => (fs.includes(v) ? fs.filter((x) => x !== v) : [...fs, v]))} className={pill(formats.includes(v))}>
-              {hi ? h : en}
-            </button>
-          ))}
-        </Field>
-        <div className="flex flex-wrap gap-6">
-          <Field label={L("Difficulty", "कठिनाई")}>
-            {(
-              [
-                ["easy", L("Easy", "आसान")],
-                ["mixed", L("Mixed", "मिश्रित")],
-                ["challenging", L("Challenging", "कठिन")],
-              ] as const
-            ).map(([v, label]) => (
-              <button key={v} type="button" aria-pressed={difficulty === v} onClick={() => setDifficulty(v)} className={pill(difficulty === v)}>
-                {label}
+
+        <fieldset>
+          <legend className="text-sm font-semibold text-ink">{L("Kinds of question (CBSE pattern)", "प्रश्नों के प्रकार (CBSE पैटर्न)")}</legend>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted">{L("Quick fill:", "जल्दी भरें:")}</span>
+            {[10, 20, 25, 40, 80].map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => {
+                  setRows((rs) => rowsFor(m, rs));
+                  setMinutes(m <= 10 ? 20 : m <= 25 ? 45 : m <= 40 ? 90 : 180);
+                }}
+                className={pill(false)}
+              >
+                {m} {L("marks", "अंक")}
               </button>
             ))}
+          </div>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[40rem] text-sm">
+              <thead>
+                <tr className="border-b border-line">
+                  <th className={th}>{L("Kind", "प्रकार")}</th>
+                  <th className={th}>{L("Questions", "प्रश्न")}</th>
+                  <th className={th}>{L("Marks each", "प्रति प्रश्न अंक")}</th>
+                  <th className={th}>{L("Easy", "आसान")}</th>
+                  <th className={th}>{L("Medium", "मध्यम")}</th>
+                  <th className={th}>{L("Challenging", "कठिन")}</th>
+                  <th className={`${th} text-right`}>{L("Marks", "अंक")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FORMATS.map(([f, en, h]) => {
+                  const r = rows[f];
+                  const name = hi ? h : en;
+                  return (
+                    <tr key={f} className={`border-b border-line ${r.on ? "" : "text-muted"}`}>
+                      <td className="px-2 py-2">
+                        <label className="flex items-center gap-2 font-semibold">
+                          <input type="checkbox" checked={r.on} onChange={(e) => setRow(f, { on: e.target.checked })} className="accent-[var(--brand)]" />
+                          {name}
+                        </label>
+                      </td>
+                      {r.on ? (
+                        <>
+                          <td className="px-2 py-2">
+                            <Stepper value={r.count} min={1} max={30} label={`${name}: ${L("questions", "प्रश्न")}`} onChange={(n) => setRow(f, { count: n })} />
+                          </td>
+                          <td className="px-2 py-2">
+                            <Stepper value={r.marks} min={1} max={10} label={`${name}: ${L("marks each", "प्रति प्रश्न अंक")}`} onChange={(n) => setRow(f, { marks: n })} />
+                          </td>
+                          <td className="px-2 py-2">
+                            <Stepper value={r.easy} min={0} max={r.count - r.challenging} label={`${name}: ${L("easy", "आसान")}`} onChange={(n) => setRow(f, { easy: n })} />
+                          </td>
+                          <td className="px-2 py-2 text-center font-semibold" aria-label={`${name}: ${L("medium", "मध्यम")}`}>{r.count - r.easy - r.challenging}</td>
+                          <td className="px-2 py-2">
+                            <Stepper value={r.challenging} min={0} max={r.count - r.easy} label={`${name}: ${L("challenging", "कठिन")}`} onChange={(n) => setRow(f, { challenging: n })} />
+                          </td>
+                          <td className="px-2 py-2 text-right font-semibold">{r.count * r.marks}</td>
+                        </>
+                      ) : (
+                        <td colSpan={6} className="px-2 py-2 text-xs">{L("Not in this paper", "इस प्रश्नपत्र में नहीं")}</td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td className="px-2 py-2 font-bold">{L("Total", "कुल")}</td>
+                  <td className="px-2 py-2 font-semibold">{chosen.reduce((a, [, r]) => a + r.count, 0)}</td>
+                  <td colSpan={4} />
+                  <td className={`px-2 py-2 text-right font-display text-lg font-bold ${total > 100 ? "text-danger" : "text-brand"}`} aria-live="polite" data-total-marks={total}>
+                    {total} {L("marks", "अंक")}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          {total > 100 && <p className="mt-1 text-sm text-danger">{L("Keep the paper at 100 marks or less.", "प्रश्नपत्र 100 अंक या उससे कम रखें।")}</p>}
+        </fieldset>
+
+        <div className="flex flex-wrap gap-6">
+          <Field label={L("Time", "समय")}>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="number" min={10} max={180} value={minutes} onChange={(e) => setMinutes(Math.round(Number(e.target.value) || 0))} className="w-20 rounded-pill border border-line bg-surface px-3 py-2 text-center" aria-label={L("Test time in minutes", "परीक्षा का समय (मिनट)")} />
+              {L("minutes", "मिनट")}
+            </label>
           </Field>
           <Field label={L("Language", "भाषा")}>
             {(["en", "hi"] as const).map((l) => (
@@ -261,10 +339,10 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
           </Field>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={!chapters.length || !formats.length || minutes < 10 || status.state === "loading"} className="btn-primary rounded-pill px-7 py-3 font-bold disabled:opacity-50">
+          <button type="submit" disabled={!canSubmit} className="btn-primary rounded-pill px-7 py-3 font-bold disabled:opacity-50">
             {status.state === "loading" ? L("Making the test…", "परीक्षा बन रही है…") : L("Make the test", "परीक्षा बनाइए")}
           </button>
-          <p className="text-sm text-muted">{L("Marks always add up; answer key and marking scheme checked against the book; blueprint by chapter and thinking level.", "अंक हमेशा पूरे जुड़ते हैं; उत्तर कुंजी और अंक योजना पुस्तक से जाँची गई; अध्याय और चिंतन स्तर के अनुसार ब्लूप्रिंट।")}</p>
+          <p className="text-sm text-muted">{L("Exactly the questions, marks and difficulty you set; answer key and marking scheme checked against the book; blueprint by chapter, difficulty and thinking level.", "आपके तय किए प्रश्न, अंक और कठिनाई; उत्तर कुंजी और अंक योजना पुस्तक से जाँची गई; अध्याय, कठिनाई और चिंतन स्तर के अनुसार ब्लूप्रिंट।")}</p>
         </div>
       </form>
       <Result status={status} hi={hi} wait={L("Reading the chapters, writing the paper and checking every answer against the book… about 10–40 seconds.", "अध्याय पढ़कर प्रश्नपत्र लिखा जा रहा है और हर उत्तर पुस्तक से जाँचा जा रहा है… लगभग 10–40 सेकंड।")} render={(res) => <TestView key={res.meta.ms} res={res} />} />

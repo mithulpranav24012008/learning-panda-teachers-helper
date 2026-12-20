@@ -50,7 +50,7 @@ export function saveAssessment(teacherId: string, res: HomeworkResponse | TestRe
   const id = crypto.randomUUID();
   const ch = res.meta.chapters;
   const title = res.kind === "homework" ? res.homework.title : res.test.title;
-  const query = res.kind === "homework" ? `Homework · ${res.request.questions ?? ""} questions: ${ch.map((c) => c.title).join(", ")}` : `Test · ${res.request.total_marks} marks: ${ch.map((c) => c.title).join(", ")}`;
+  const query = res.kind === "homework" ? `Homework · ${res.request.questions ?? ""} questions: ${ch.map((c) => c.title).join(", ")}` : `Test · ${res.test.sections.reduce((a, x) => a + x.questions.reduce((b, q) => b + q.marks, 0), 0)} marks: ${ch.map((c) => c.title).join(", ")}`;
   appDb()
     .prepare(
       `INSERT INTO kits (id, teacher_id, query, language, topic, class, subject, chapter_title, response)

@@ -2,6 +2,12 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Test generator: questions and difficulty per kind
+
+- **Kinds of question** is now a table. For each kind (MCQ, assertion–reason, short, long, case-based): include it or not, **how many questions**, **marks each**, and **how many easy and how many challenging** (medium is the rest, shown). Subtotals and the paper's **total marks** update live (up to 100). Quick-fill buttons (10, 20, 25, 40, 80 marks) fill the table with a CBSE-style mix and a 40% easy / 20% challenging split to start from. The single difficulty setting is gone.
+- Gemini writes exactly those sections with exactly that split, labels each question's difficulty and orders each section easy to challenging; the app sets the marks from the table and tells the teacher if a section's count or split comes back different. The answer key shows each question's difficulty, and the blueprint adds marks by difficulty.
+- Live check: 4 MCQs (2/1/1), 2 short answers of 3 marks (1/0/1), 1 case-based of 4 marks (0/1/0) came back exactly so, 14 marks. Tests: +2 unit tests (189); the e2e test quick-fills 10 marks, adds an MCQ and checks the paper is 11 marks (14/14).
+
 ## 21 Dec 2026 — Homework by number of questions and difficulty split
 
 - The homework generator asks for the **number of questions** (2–20) and **how many easy** and **how many challenging** (the rest are medium, shown live) instead of the time at home and one difficulty setting.

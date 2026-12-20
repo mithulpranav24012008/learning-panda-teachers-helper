@@ -53,6 +53,7 @@ export const TestSchema = z.object({
               question: z.string().describe("For case_based: the short case, then the sub-questions"),
               options: z.array(z.string()).describe("4 options for mcq; the 4 standard choices for assertion_reason; empty otherwise"),
               marks: z.number(),
+              difficulty: z.enum(["easy", "medium", "challenging"]).describe("As set for this section in the PAPER STRUCTURE"),
               level: z.enum(BLOOM_LEVELS),
               chapter: z.string(),
               answer: Answer,
@@ -82,13 +83,16 @@ export function totalMarks(t: TestPaper): number {
 export function blueprint(t: TestPaper) {
   const byChapter = new Map<string, number>();
   const byLevel = new Map<string, number>();
+  const byDifficulty = new Map<string, number>();
   for (const s of t.sections) {
     for (const q of s.questions) {
       byChapter.set(q.chapter, (byChapter.get(q.chapter) ?? 0) + q.marks);
       byLevel.set(q.level, (byLevel.get(q.level) ?? 0) + q.marks);
+      if (q.difficulty) byDifficulty.set(q.difficulty, (byDifficulty.get(q.difficulty) ?? 0) + q.marks);
     }
   }
-  return { byChapter: [...byChapter], byLevel: [...byLevel] };
+  const order = ["easy", "medium", "challenging"];
+  return { byChapter: [...byChapter], byLevel: [...byLevel], byDifficulty: [...byDifficulty].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])) };
 }
 
 export type PaperFormat = "mcq" | "assertion_reason" | "short_answer" | "long_answer" | "case_based";
