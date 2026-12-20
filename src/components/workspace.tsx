@@ -1,6 +1,7 @@
 "use client";
 
 import { apiFetch, postToParent } from "@/lib/client/api";
+import { chapterPlaceholder, chapterTitle, subjectExamples, type Example } from "./subject-examples";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { AgentResponse, KitResponse, OutputLanguage, PreviousTurn } from "@/agent/types";
@@ -75,16 +76,16 @@ function LoadingSteps({ ui }: { ui: UiLang }) {
   );
 }
 
-function Welcome({ ui, onPick }: { ui: UiLang; onPick: (q: string, cls: 10 | 12) => void }) {
+function Welcome({ ui, onPick, examples }: { ui: UiLang; onPick: (e: Example) => void; examples?: Example[] }) {
   return (
     <div className="rounded-card border border-card-border bg-card p-6 shadow-card sm:p-8">
       <h2 className="font-display text-2xl font-extrabold">{t("welcomeTitle", ui)}</h2>
       <p className="mt-2 max-w-prose text-muted">{t("welcomeBody", ui)}</p>
       <p className="mt-6 text-sm font-semibold text-ink">{t("tryOne", ui)}</p>
       <ul className="mt-2 flex flex-wrap gap-2">
-        {EXAMPLES[ui].map((e) => (
+        {(examples?.length ? examples : (EXAMPLES[ui] as Example[])).map((e) => (
           <li key={e.label}>
-            <button type="button" onClick={() => onPick(e.label, e.cls)} className="rounded-pill border border-line bg-surface px-4 py-2 text-left text-sm hover:border-brand">
+            <button type="button" onClick={() => onPick(e)} className="rounded-pill border border-line bg-surface px-4 py-2 text-left text-sm hover:border-brand">
               {e.label} <span className="text-muted">· {t("class", ui)} {e.cls}</span>
             </button>
           </li>
@@ -165,10 +166,19 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
       return books.map((b) => ({
         group: `${t("class", ui)} ${p.cls} · ${p.subject}${b.title !== p.subject ? ` · ${b.title}` : ""}`,
         medium: b.medium,
-        options: b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, label: `${c.chapter}. ${c.title}`, cls: p.cls, subject: p.subject })),
+        options: b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, label: `${c.chapter}. ${c.title}`, cls: p.cls, subject: p.subject, title: c.title, altTitle: c.pair_title })),
       }));
     });
   }, [catalog, myPairs, language, cls, subject, ui]);
+
+  // Example questions about the teacher's own chapters (for the question box and "Try one").
+  const myExamples = useMemo(() => subjectExamples(myChapters, ui), [myChapters, ui]);
+  const pickedChapter = myChapters.flatMap((g) => g.options.map((o) => ({ ...o, medium: g.medium }))).find((o) => o.key === chapterKey);
+  const placeholder = pickedChapter
+    ? chapterPlaceholder(chapterTitle(pickedChapter, pickedChapter.medium, ui), pickedChapter.subject, ui)
+    : myExamples.length >= 2
+      ? `${ui === "hi" ? "कोई विषय या प्रश्न, जैसे" : "A topic or question, e.g."} "${myExamples[0].label}" ${ui === "hi" ? "या" : "or"} "${myExamples[1].label}"`
+      : t("askPlaceholder", ui);
 
   const filters = (): SearchFilters => {
     if (profileMode && !chapterKey) {
@@ -395,7 +405,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
               }}
               rows={2}
               maxLength={500}
-              placeholder={t("askPlaceholder", ui)}
+              placeholder={placeholder}
               className="mt-2 w-full resize-y rounded-xl border border-line bg-surface px-4 py-3 text-base"
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -414,13 +424,22 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
             {status.state === "idle" && (
               <Welcome
                 ui={ui}
-                onPick={(q, c) => {
-                  setQuery(q);
-                  setCls(c);
-                  setSubject(mySubjectFor(c));
-                  setChapterKey("");
+                examples={myExamples}
+                onPick={(e) => {
+                  setQuery(e.label);
+                  setCls(e.cls);
                   setPrevious(undefined);
-                  ask(q, { filters: { classes: [c] } });
+                  if (e.chapterKey && e.subject) {
+                    // An example about one of the teacher's chapters: ask about exactly that chapter.
+                    const [book, ch] = e.chapterKey.split(":");
+                    setSubject(e.subject);
+                    setChapterKey(e.chapterKey);
+                    ask(e.label, { filters: { classes: [e.cls], subjects: [e.subject], book_codes: [book], chapter: Number(ch) } });
+                  } else {
+                    setSubject(mySubjectFor(e.cls));
+                    setChapterKey("");
+                    ask(e.label, { filters: { classes: [e.cls] } });
+                  }
                 }}
               />
             )}

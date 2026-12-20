@@ -9,6 +9,7 @@ Each entry notes the evaluation metric it moved, once the eval harness exists (D
 - Stored per teacher (`teachers.profile`), validated against the books (`PUT /api/profile`, strict schema, subjects must exist for that class).
 - Tests: +3 unit tests (174); e2e now covers the welcome question and Settings (12/12).
 - The workspace sidebar now shows **only a chapter picker**, built from the teacher's Settings subjects (grouped "Class 10 · Science · <book>"); picking a chapter sets the class and subject, and "Any chapter in my subjects" searches all of them. The class and subject pickers remain only for teachers without a profile (possible in a LearningPanda embed).
+- The **example in the question box** and the **"Try one" examples** now come from the teacher's own chapters (e.g. "Summarise Lost Spring", "5-mark questions on Indigo" for Class 12 English), in the interface language, a different kind of request each; with a chapter picked, the box suggests questions about that chapter. Clicking an example asks about exactly that chapter. Tests: +2 unit tests (176).
 
 ## 20 Dec 2026 — Built to plug into LearningPanda
 
