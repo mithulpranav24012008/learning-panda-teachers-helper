@@ -19,7 +19,7 @@ export default async function PlanPage() {
     <PageShell
       teacher={teacher.name}
       title="Class planner"
-      intro="Tell us how long your class is and what you will teach today. You get a minute-by-minute plan that keeps every student listening, taking part and curious, with the facts linked to their NCERT pages and a timer to run during the class."
+      intro="Tell us how long your class is and what you will teach today. You get a minute-by-minute plan that keeps every student listening, taking part and curious, with the facts linked to their NCERT pages."
     >
       <Planner subjects={subjects} />
     </PageShell>

@@ -130,7 +130,7 @@ test("history keeps both kits; a saved kit opens and can be deleted", async () =
   await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(3);
 });
 
-test("the class planner makes a timed plan for the class length and topics, with a live timer", async () => {
+test("the class planner makes a timed plan for the class length and topics", async () => {
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Planner" }).click();
   await expect(page).toHaveURL(/\/plan$/);
   await page.getByRole("button", { name: "35 min" }).click();
@@ -149,10 +149,6 @@ test("the class planner makes a timed plan for the class length and topics, with
   await expect(page.getByText("Every student").first()).toBeVisible();
   await expect(page.getByText("Attention may slip").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Start class" }).click();
-  await expect(page.getByRole("region", { name: "Class timer" })).toContainText("Now:");
-  await page.getByRole("button", { name: "Pause" }).click();
-  await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
 });
 
 test("signing out returns to the sign-in page", async () => {

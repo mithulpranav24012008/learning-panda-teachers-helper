@@ -2,6 +2,10 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 20 Dec 2026 — Class timer removed
+
+- Removed the live class timer from session plans at the teacher's request: the plan shows the timeline and every part, without a running clock. The planner e2e test no longer checks the timer.
+
 ## 20 Dec 2026 — Class planner: a full interactive session from class length and topics
 
 - New **Planner** page (`/plan`): class, optional subject, class length (presets 30–80 or any 10–180 minutes), up to five topics in order, English or Hindi.
