@@ -2,6 +2,17 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 20 Dec 2026 — Built to plug into LearningPanda
+
+- Studied LearningPanda's app: Next.js 16.5 App Router with Turbopack, its own `/api/auth/*` (`session-status` → `{ loggedIn }`), Google and email sign-in with Cloudflare Turnstile, Fredoka on app screens. We run the same stack (Next.js 16.5 App Router).
+- **`GET /api/auth/session-status`** with the same shape as LearningPanda's.
+- **Sign-in bridge** `GET /auth/learningpanda?token=…&next=…`: HS256 JWT from LearningPanda (teachers only, ≤ 10 min, one-time `jti`), one teacher per LearningPanda user (`teachers.external_id`), safe `next`, clear errors on the sign-in page.
+- **Embed** `/embed/kit` and `/embed/plan`: no header or footer, framable only by `LP_EMBED_ORIGINS`, session held in memory and sent as `Authorization: Session …` (third-party iframes block cookies), `postMessage` events `ptc:ready`, `ptc:resize`, `ptc:kit`, `ptc:plan` to the allowed parent only.
+- **Partner API v1**: `/api/v1/health`, `/syllabus`, `/kits`, `/plans` with API keys and per-key rate limits; optional `teacher` saves to that teacher's history; **OpenAPI 3.1** at `/api/v1/openapi.json`, generated from the same zod validators.
+- Headings now use **Fredoka**, as on LearningPanda's app screens (Plus Jakarta Sans removed).
+- `npm run lp:token` prints test tokens and links; `docs/integration.md` has the token format and LearningPanda-side code.
+- Checked live on a stand-in LearningPanda page on another origin: the embedded planner signed in from the token, made and saved a plan, and the parent received all four events. Tests: +10 unit tests (171).
+
 ## 20 Dec 2026 — Planner works without materials
 
 - New planner choice **What do you have in class?**: only the blackboard (default), everyday things, or lab equipment, plus an optional note ("a torch and two cells").

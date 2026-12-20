@@ -13,7 +13,16 @@ export const metadata: Metadata = {
 /** Reads the session cookie before rendering (to redirect signed-out visitors), so this route renders per request. */
 export const instant = false;
 
-export default async function SignInPage() {
+const LP_ERRORS: Record<string, string> = {
+  expired: "Your LearningPanda link has expired. Go back to LearningPanda and open Teacher tools again.",
+  used: "That LearningPanda link was already used. Go back to LearningPanda and open Teacher tools again.",
+  not_teacher: "Teacher tools are for teacher accounts. Sign in to LearningPanda with your teacher account.",
+  not_configured: "Sign-in through LearningPanda is not set up on this server yet.",
+};
+
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ lp_error?: string }> }) {
+  const { lp_error } = await searchParams;
+  const lpMessage = lp_error ? (LP_ERRORS[lp_error] ?? "We could not sign you in through LearningPanda. Please try again from LearningPanda.") : null;
   if (await currentTeacher()) redirect("/");
   return (
     <>
@@ -41,7 +50,14 @@ export default async function SignInPage() {
             <li className="chip chip-gold">Every NCERT textbook</li>
           </ul>
         </section>
-        <SignInCard />
+        <div className="flex flex-col gap-4">
+          {lpMessage && (
+            <p role="alert" className="rounded-2xl border border-warning/40 bg-warning/5 px-4 py-3 text-sm text-ink">
+              {lpMessage}
+            </p>
+          )}
+          <SignInCard />
+        </div>
       </main>
       <SiteFooter />
     </>

@@ -5,6 +5,7 @@ import type { Kit } from "@/agent/schema";
 import { BLOOM_LEVELS, type BloomLevel, type HookKind, type QuestionFormat, type ResetKind } from "@/lib/pedagogy/levels";
 import type { KitResponse, SourceRef, Warning } from "@/agent/types";
 import { SECTION_LABELS, t, type UiLang } from "./i18n";
+import { isEmbedded } from "@/lib/client/api";
 import { REFERENCES, misconceptionById } from "@/lib/pedagogy/misconceptions";
 import { findingById, type Finding } from "@/lib/pedagogy/research-library";
 
@@ -653,7 +654,7 @@ function SourceLinks({ source, ui }: { source: SourceRef; ui: UiLang }) {
           {page ? (hi ? `NCERT PDF, पृष्ठ ${page} खोलें ↗` : `Open NCERT PDF at page ${page} ↗`) : "ncert.nic.in ↗"}
         </a>
       )}
-      {reader && (
+      {reader && !isEmbedded() && (
         <a href={reader} className="text-brand underline underline-offset-2 hover:decoration-2">
           {hi ? "यहीं पढ़ें" : "Read it here"}
         </a>

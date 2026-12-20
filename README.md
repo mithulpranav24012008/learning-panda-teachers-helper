@@ -53,6 +53,7 @@ If the data repo is elsewhere, set `DATA_REPO_PATH`. Without embeddings the app 
 |---|---|
 | `npm run ask -- "question" [--class=10] [--lang=en\|hi\|both]` | Ask the agent from the command line |
 | `npm run eval:retrieval -- --mode=hybrid` | Search evaluation → `eval/results/retrieval-hybrid.md` |
+| `npm run lp:token` | Print test sign-in tokens and links for the LearningPanda bridge and embed |
 | `npm run research:check` | Re-check every research quote against the paper's abstract (needs internet) |
 | `npm run eval:ratings` | Teacher checklist ratings → `eval/results/ratings.md` |
 | `npm run eval:agent -- --sample=0` | Agent evaluation on all 345 questions → `eval/results/agent.md`, `eval/failures.md` |
@@ -69,6 +70,16 @@ If the data repo is elsewhere, set `DATA_REPO_PATH`. Without embeddings the app 
 - **History:** every kit and class plan is saved on this computer; search, reopen or delete it.
 - **About:** how it works, measured results and its limits.
 - **Light / dark mode:** the sun/moon button in the header switches theme; the choice is remembered in this browser (by default the device setting is followed).
+
+## Built to plug into LearningPanda
+
+Same stack as LearningPanda's app (Next.js 16 App Router, TypeScript), the same brand tokens and Fredoka headings, and a `GET /api/auth/session-status` with the same shape as theirs. Three ways in, each switched on by one setting:
+
+- **Sign-in bridge** — LearningPanda signs a one-time token for a teacher and redirects to `/auth/learningpanda`; they arrive signed in, with their own history.
+- **Embed** — `/embed/kit` and `/embed/plan` run inside an iframe on LearningPanda (only their origins may frame it), with `postMessage` events (`ptc:ready`, `ptc:resize`, `ptc:kit`, `ptc:plan`).
+- **Partner API** — `/api/v1/kits`, `/api/v1/plans`, `/api/v1/syllabus` with an API key, described in OpenAPI 3.1 at `/api/v1/openapi.json`.
+
+Details, token format and example code: [docs/integration.md](docs/integration.md).
 
 ## Evaluation
 
@@ -103,7 +114,7 @@ We wrote 345 test questions ([eval/test-questions.md](eval/test-questions.md) �
 
 Per-type and per-language tables: [eval/results/agent.md](eval/results/agent.md). Open failures: [eval/failures.md](eval/failures.md). Every change and the metric it moved: [CHANGELOG.md](CHANGELOG.md).
 
-**Quality checks:** 161 unit tests · 11 end-to-end browser tests (sign-in, chapter reader in English and Hindi, security headers, English kit with every tab, language switch, Hindi kit, refusal, history with rating and delete, class planner, sign-out) · Lighthouse on a production build (mobile): performance 94–95, accessibility 100, best practices 100 on every page.
+**Quality checks:** 171 unit tests · 11 end-to-end browser tests (sign-in, chapter reader in English and Hindi, security headers, English kit with every tab, language switch, Hindi kit, refusal, history with rating and delete, class planner, sign-out) · Lighthouse on a production build (mobile): performance 94–95, accessibility 100, best practices 100 on every page.
 
 ## How it answers
 

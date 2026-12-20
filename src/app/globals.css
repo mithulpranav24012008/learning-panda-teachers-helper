@@ -104,7 +104,7 @@
   --color-danger: var(--danger);
   --color-footer: var(--footer);
   --color-gold: var(--gold);
-  --font-display: var(--font-jakarta), var(--font-devanagari), system-ui, sans-serif;
+  --font-display: var(--font-fredoka), var(--font-devanagari), system-ui, sans-serif;
   --font-sans: var(--font-inter), var(--font-devanagari), system-ui, sans-serif;
   --radius-card: 24px;
   --radius-pill: 9999px;
@@ -127,10 +127,11 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-jakarta), var(--font-devanagari), system-ui, sans-serif;
+  /* Fredoka, as on LearningPanda's app screens (their marketing pages use Plus Jakarta Sans). */
+  font-family: var(--font-fredoka), var(--font-devanagari), system-ui, sans-serif;
   color: var(--ink);
   text-wrap: balance;
-  letter-spacing: -0.025em; /* learningpanda.ai: -1.26px at 63px, -0.9px at 36px */
+  letter-spacing: -0.01em;
 }
 
 /* Glass surfaces, as on learningpanda.ai. */

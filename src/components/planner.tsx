@@ -1,5 +1,6 @@
 "use client";
 
+import { apiFetch, postToParent } from "@/lib/client/api";
 import { useState, type FormEvent } from "react";
 import type { PlanResponse } from "@/agent/planner";
 import { PlanView } from "./plan-view";
@@ -38,7 +39,7 @@ export function Planner({ subjects }: { subjects: Record<"10" | "12", string[]> 
     if (!canSubmit) return;
     setStatus({ state: "loading" });
     try {
-      const r = await fetch("/api/plan", {
+      const r = await apiFetch("/api/plan", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ topics: filled, minutes, cls, language, resources, ...(subject ? { subject } : {}), ...(resourcesNote.trim() ? { resources_note: resourcesNote.trim() } : {}) }),
@@ -46,7 +47,11 @@ export function Planner({ subjects }: { subjects: Record<"10" | "12", string[]> 
       });
       const data = await r.json().catch(() => null);
       if (!r.ok) return setStatus({ state: "message", tone: "error", text: data?.message ?? L("Something went wrong. Please try again.", "कुछ गड़बड़ हुई। फिर से कोशिश करें।") });
-      if (data?.kind === "plan") return setStatus({ state: "done", res: data as PlanResponse });
+      if (data?.kind === "plan") {
+        const plan = data as PlanResponse & { history_id?: string };
+        postToParent({ type: "ptc:plan", history_id: plan.history_id, title: plan.plan.title, minutes: plan.meta.minutes, topics: plan.meta.topics });
+        return setStatus({ state: "done", res: plan });
+      }
       setStatus({ state: "message", tone: "info", text: data?.message ?? L("No plan could be made for these topics.", "इन विषयों के लिए योजना नहीं बन सकी।") });
     } catch {
       setStatus({ state: "message", tone: "error", text: L("The request took too long. Please try again.", "अनुरोध में बहुत समय लगा। फिर से कोशिश करें।") });

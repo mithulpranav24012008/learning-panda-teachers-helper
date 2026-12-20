@@ -44,5 +44,10 @@ export function appDb(): Database.Database {
   // A teacher's checklist rating of a kit (src/lib/pedagogy/rubric.ts).
   const kitCols = db.prepare("PRAGMA table_info(kits)").all() as { name: string }[];
   if (!kitCols.some((c) => c.name === "rating")) db.exec("ALTER TABLE kits ADD COLUMN rating TEXT");
+  // LearningPanda integration: teachers who sign in through LearningPanda, and one-time token ids.
+  const teacherCols = db.prepare("PRAGMA table_info(teachers)").all() as { name: string }[];
+  if (!teacherCols.some((c) => c.name === "external_id")) db.exec("ALTER TABLE teachers ADD COLUMN external_id TEXT");
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS teachers_external ON teachers(external_id) WHERE external_id IS NOT NULL");
+  db.exec("CREATE TABLE IF NOT EXISTS lp_token_jti (jti TEXT PRIMARY KEY, exp INTEGER NOT NULL)");
   return db;
 }

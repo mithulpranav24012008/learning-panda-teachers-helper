@@ -1,5 +1,6 @@
 "use client";
 
+import { apiFetch } from "@/lib/client/api";
 import { useState } from "react";
 import { RUBRIC, type KitRating, type RubricKey } from "@/lib/pedagogy/rubric";
 import type { UiLang } from "./i18n";
@@ -18,7 +19,7 @@ export function KitRatingForm({ historyId, initial, ui }: { historyId: string; i
 
   const save = async () => {
     setState("saving");
-    const r = await fetch(`/api/history/${historyId}/rating`, {
+    const r = await apiFetch(`/api/history/${historyId}/rating`, {
       method: "PUT",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ answers, comment }),

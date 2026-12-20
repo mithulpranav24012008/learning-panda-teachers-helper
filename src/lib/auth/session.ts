@@ -99,6 +99,9 @@ export const cookieOptions = {
 
 /** Read the session from the request's cookies (for route handlers). */
 export function sessionFromRequest(request: Request): Session | null {
+  // Embedded pages (iframes on LearningPanda) cannot use cookies, so they send "Authorization: Session <value>".
+  const header = request.headers.get("authorization")?.match(/^Session\s+(\S+)$/);
+  if (header) return decodeSession(header[1]);
   const cookie = request.headers.get("cookie") ?? "";
   const m = cookie.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([^;]+)`));
   return decodeSession(m ? decodeURIComponent(m[1]) : undefined);

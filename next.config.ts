@@ -10,18 +10,27 @@ const isDev = process.env.NODE_ENV === "development";
  * Not set here because judges run the app on plain http://localhost: upgrade-insecure-requests and HSTS.
  * Add both when serving over HTTPS.
  */
-const csp = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
-  "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
+/** Sites allowed to show /embed/* pages in an iframe (LearningPanda by default). See docs/integration.md. */
+const embedOrigins = (process.env.LP_EMBED_ORIGINS || "https://www.learningpanda.ai,https://learningpanda.ai")
+  .split(",")
+  .map((o) => o.trim())
+  .filter((o) => /^https?:\/\/[\w.-]+(:\d+)?$/.test(o));
+
+const cspWith = (frameAncestors: string) =>
+  [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' blob: data:",
+    "font-src 'self'",
+    `connect-src 'self'${isDev ? " ws:" : ""}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    `frame-ancestors ${frameAncestors}`,
+  ].join("; ");
+
+const csp = cspWith("'none'");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
@@ -39,7 +48,18 @@ const nextConfig: NextConfig = {
   // Native modules (SQLite, ONNX runtime for local embeddings): load from node_modules at runtime instead of bundling.
   serverExternalPackages: ["better-sqlite3", "@huggingface/transformers", "onnxruntime-node"],
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      // Every page except /embed/*: no framing at all.
+      { source: "/:path((?!embed(?:/|$)).*)", headers: securityHeaders },
+      // /embed/*: the same headers, but LearningPanda's origins may show it in an iframe.
+      {
+        source: "/embed/:path*",
+        headers: [
+          ...securityHeaders.filter((h) => h.key !== "Content-Security-Policy" && h.key !== "X-Frame-Options" && h.key !== "Cross-Origin-Opener-Policy"),
+          { key: "Content-Security-Policy", value: cspWith(["'self'", ...embedOrigins].join(" ")) },
+        ],
+      },
+    ];
   },
   turbopack: {
     rules: {

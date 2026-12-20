@@ -1,5 +1,6 @@
 "use client";
 
+import { apiFetch, postToParent } from "@/lib/client/api";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { AgentResponse, KitResponse, OutputLanguage, PreviousTurn } from "@/agent/types";
@@ -106,7 +107,7 @@ export interface WorkspaceInitial {
   language: OutputLanguage;
 }
 
-export function Workspace({ teacher, initial }: { teacher: string; initial: WorkspaceInitial }) {
+export function Workspace({ teacher, initial, embedded = false }: { teacher: string; initial: WorkspaceInitial; embedded?: boolean }) {
   const router = useRouter();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [catalogError, setCatalogError] = useState(false);
@@ -121,7 +122,7 @@ export function Workspace({ teacher, initial }: { teacher: string; initial: Work
   const ui: UiLang = language === "hi" ? "hi" : "en";
 
   useEffect(() => {
-    fetch("/api/syllabus")
+    apiFetch("/api/syllabus")
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(setCatalog)
       .catch(() => setCatalogError(true));
@@ -170,7 +171,7 @@ export function Workspace({ teacher, initial }: { teacher: string; initial: Work
     setStatus((prev) => ({ state: "loading", id: prev.state === "loading" ? prev.id + 1 : 0 }));
     requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     try {
-      const r = await fetch("/api/query", {
+      const r = await apiFetch("/api/query", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
@@ -188,7 +189,11 @@ export function Workspace({ teacher, initial }: { teacher: string; initial: Work
       const res = data as AgentResponse;
       if (!opts.previous && res.kind === "kit") kitCache.current.set(cacheKey(text, f, lang), res);
       setStatus({ state: "done", res });
-      if (res.kind === "kit") setPrevious(toPrevious(text, res));
+      if (res.kind === "kit") {
+        setPrevious(toPrevious(text, res));
+        const first = res.kits.en ?? res.kits.hi;
+        postToParent({ type: "ptc:kit", history_id: (res as { history_id?: string }).history_id, topic: first?.topic ?? text, languages: Object.keys(res.kits) });
+      }
     } catch (err) {
       const timedOut = (err as Error)?.name === "TimeoutError";
       const message = timedOut
@@ -225,8 +230,9 @@ export function Workspace({ teacher, initial }: { teacher: string; initial: Work
     <div className="flex min-h-full flex-col">
       <header className="z-20 bg-surface/70 backdrop-blur-md print:hidden sm:sticky sm:top-0">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <BrandMark />
-          <SiteNav teacher={teacher} hindi={ui === "hi"} />
+          {/* Inside LearningPanda (embedded) its own header and navigation are already on screen. */}
+          {embedded ? <span className="font-display text-base font-extrabold text-ink">Panda Teacher Companion</span> : <BrandMark />}
+          {!embedded && <SiteNav teacher={teacher} hindi={ui === "hi"} />}
           <LanguageSwitch value={language} onChange={changeLanguage} ui={ui} />
         </div>
       </header>
@@ -413,7 +419,7 @@ export function Workspace({ teacher, initial }: { teacher: string; initial: Work
         </section>
       </main>
 
-      <SiteFooter hindi={ui === "hi"} />
+      {!embedded && <SiteFooter hindi={ui === "hi"} />}
     </div>
   );
 }

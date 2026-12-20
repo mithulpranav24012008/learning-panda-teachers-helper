@@ -20,6 +20,17 @@ Review done on 18 Dec 2026. Scope: the Next.js app, its API, sign-in, stored dat
 | AI safety | Rule checks refuse unsafe requests and prompt injection before any model call; the model must cite sources; a second pass checks every factual claim; the system prompt tells the model to ignore instructions inside the request or sources | `src/agent/` |
 | Dependencies | `npm audit`: 0 known vulnerabilities (runtime and dev) on 18 Dec 2026 | `package-lock.json` |
 
+## LearningPanda integration
+
+| Area | Control | Where |
+|---|---|---|
+| Sign-in tokens | HS256 JWT from LearningPanda: constant-time signature check, `alg` must be HS256, issuer, audience, expiry, lifetime ≤ 10 min, teachers only, one-time `jti` (stored until expiry) | `src/lib/integration/learningpanda.ts` |
+| Redirects | `next` after sign-in must be a path on this site; off-site values fall back to `/` | `safeNext` |
+| Framing | Only `/embed/*` may be framed, and only by `LP_EMBED_ORIGINS`; all other pages send `frame-ancestors 'none'` and `X-Frame-Options: DENY` | `next.config.ts` |
+| Embedded sessions | Held in memory, sent as `Authorization: Session …` (never in shared server state); cross-site checks still apply | `src/lib/client/api.ts`, `sessionFromRequest` |
+| Events | `postMessage` only to an allowed parent origin | `postToParent` |
+| Partner API | API keys compared by SHA-256 in constant time, per-key rate limit, strict request schemas, no cookies and no CORS (server-to-server only) | `src/lib/integration/partner.ts` |
+
 ## Tests
 
 `tests/unit/auth-history.test.ts` covers forged, tampered and expired sessions, owner-only history, same-name-different-browser identities, the cross-site check and the rate limiter. `tests/unit/agent-rules.test.ts` runs the safety, scope and injection rules over the whole gold set.

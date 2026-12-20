@@ -20,7 +20,8 @@
     "eval:agent": "tsx --env-file-if-exists=.env.local scripts/eval/agent.ts",
     "test:e2e": "playwright test",
     "eval:ratings": "tsx scripts/eval/ratings.ts",
-    "research:check": "tsx scripts/research/check-quotes.ts"
+    "research:check": "tsx scripts/research/check-quotes.ts",
+    "lp:token": "tsx --env-file-if-exists=.env.local scripts/integration/sign-token.ts"
   },
   "dependencies": {
     "@google/genai": "3.11.1",
