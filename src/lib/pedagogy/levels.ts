@@ -13,3 +13,11 @@ export type HookKind = (typeof HOOK_KINDS)[number];
 /** Short moments where every student has to think or respond. */
 export const RESET_KINDS = ["think_pair_share", "predict_then_check", "quick_poll", "show_me_board", "turn_and_explain", "spot_the_mistake"] as const;
 export type ResetKind = (typeof RESET_KINDS)[number];
+
+/** Kinds of part in a class session (session planner). */
+export const PHASES = ["hook", "recall", "explain", "demo", "activity", "discussion", "practice", "check", "bridge", "wrap_up"] as const;
+export type Phase = (typeof PHASES)[number];
+
+/** How students take part in a session part. */
+export const INTERACTIONS = [...RESET_KINDS, "cold_call", "volunteer_demo", "group_task", "story_and_predict", "board_race", "individual_practice"] as const;
+export type Interaction = (typeof INTERACTIONS)[number];

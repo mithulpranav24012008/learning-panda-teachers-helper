@@ -2,6 +2,17 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 20 Dec 2026 — Class planner: a full interactive session from class length and topics
+
+- New **Planner** page (`/plan`): class, optional subject, class length (presets 30–80 or any 10–180 minutes), up to five topics in order, English or Hindi.
+- `runPlanner` (`src/agent/planner.ts`): the same rule checks as kits on every topic; NCERT retrieval per topic within the class (and subject), interleaved so every topic keeps its best pages; research findings for a whole lesson; research misconceptions for the chapters; one Gemini call with a session-plan schema (`src/agent/plan-schema.ts`); the lines the teacher will say are fact-checked against the pages, with one retry if more than 25% are unsupported. Topics not found in the books are named back to the teacher.
+- The plan: learning outcomes, materials, board plan, back-to-back parts from minute 0 to the end (hook, recall, explain, demo, activity, discussion, practice, check, bridge, wrap-up), each with what the teacher does, lines to say (cited), what every student does, the interaction, a check question, where attention may slip and how to prevent it, and the research it applies; support for struggling students and fast finishers; exit ticket; homework; next-class hook. `fixTimeline` makes the parts add up to exactly the class length.
+- **Live class timer:** Start / pause / resume / reset; a red marker moves along the colour-coded timeline, the current part is highlighted and scrolled into view, with time left and what comes next.
+- Plans are saved in History and reopen with the timer. Copy and print supported.
+- `POST /api/plan`: signed-in, same-origin, rate-limited, strict request schema (10–180 minutes, 1–5 topics).
+- Live checks: 40 min on Ohm's law + resistors in series (7 parts, 9/10 facts supported); 35 min Hindi on photosynthesis + respiration (6 parts, 7/8 supported, used the research misconceptions as attention risks).
+- Tests: +8 unit tests (159); new e2e planner test passes. The kit e2e tests could not finish in this run because Gemini's main model was rate-limited (HTTP 429) and the fallback intermittently overloaded (503); they passed in the previous run and the kit code only gained exports.
+
 ## 20 Dec 2026 — Where students get distracted: the main part of the hook
 
 - New first part of every "Hook the class" tab: **Where students may get distracted, and how to stop it**. 3–5 moments in the teacher's exact lesson, in time order over a 40-minute period, each with the minute, the moment (the formula, step, term or activity), why minds wander there, warning signs, how to prevent it, and what to do if it happens anyway. It replaces the shorter "why students drift" list (older saved kits still show that list).

@@ -104,7 +104,7 @@ describe("history", () => {
     const id = saveKit(owner, "Private", res("Private kit"));
     expect(getKit(other, id)).toBeNull();
     expect(deleteKit(other, id)).toBe(false);
-    expect(getKit(owner, id)?.response.kits.en?.topic).toBe("Private kit");
+    expect((getKit(owner, id)?.response as KitResponse).kits.en?.topic).toBe("Private kit");
     expect(deleteKit(owner, id)).toBe(true);
     expect(getKit(owner, id)).toBeNull();
   });

@@ -3,16 +3,18 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { KitResponse } from "@/agent/types";
+import type { PlanResponse } from "@/agent/planner";
+import { PlanView } from "./plan-view";
 import { KitView } from "./kit-view";
 import { KitRatingForm } from "./kit-rating";
 import type { KitRating } from "@/lib/pedagogy/rubric";
 
 /** A saved kit with a two-step delete (the viewer blocks browser confirm dialogs, so the confirmation is in the page). */
-export function SavedKit({ id, res, rating, query }: { id: string; res: KitResponse; rating?: KitRating | null; query?: string }) {
+export function SavedKit({ id, res, rating, query }: { id: string; res: KitResponse | PlanResponse; rating?: KitRating | null; query?: string }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const ui = res.kits.en ? "en" : "hi";
+  const ui = res.kind === "plan" ? res.plan.language : res.kits.en ? "en" : "hi";
 
   const remove = async () => {
     const r = await fetch(`/api/history/${id}`, { method: "DELETE" });
@@ -25,12 +27,18 @@ export function SavedKit({ id, res, rating, query }: { id: string; res: KitRespo
 
   return (
     <div className="flex flex-col gap-4">
-      <KitView res={res} ui={ui} query={query} />
-      <KitRatingForm historyId={id} initial={rating} ui={ui} />
+      {res.kind === "plan" ? (
+        <PlanView res={res} />
+      ) : (
+        <>
+          <KitView res={res} ui={ui} query={query} />
+          <KitRatingForm historyId={id} initial={rating} ui={ui} />
+        </>
+      )}
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         {confirming ? (
           <>
-            <span className="text-sm text-ink">Delete this kit from your history?</span>
+            <span className="text-sm text-ink">{res.kind === "plan" ? "Delete this plan from your history?" : "Delete this kit from your history?"}</span>
             <button type="button" onClick={remove} className="rounded-pill bg-danger px-4 py-2 text-sm font-semibold text-white">Delete</button>
             <button type="button" onClick={() => setConfirming(false)} className="rounded-pill border border-line px-4 py-2 text-sm font-semibold">Keep it</button>
           </>

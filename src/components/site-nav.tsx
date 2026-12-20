@@ -6,6 +6,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 const LINKS = [
   { href: "/", label: "Workspace", hi: "कार्यक्षेत्र" },
+  { href: "/plan", label: "Planner", hi: "कक्षा योजना" },
   { href: "/syllabus", label: "Syllabus", hi: "पाठ्यक्रम" },
   { href: "/history", label: "History", hi: "इतिहास" },
   { href: "/about", label: "About", hi: "परिचय" },

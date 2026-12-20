@@ -64,8 +64,9 @@ If the data repo is elsewhere, set `DATA_REPO_PATH`. Without embeddings the app 
 
 - **Sign in** with the demo-teacher button (optionally your name). Signing in again with the same name brings back your saved kits.
 - **Workspace:** pick a class (and optionally subject and chapter), choose English, हिन्दी or both, and ask. Follow-up buttons make a kit simpler, shorter, give another example or switch language. Copy any section, or print / save the kit as PDF.
-- **Syllabus:** every Class 10 and 12 chapter; each opens the workspace set to that chapter.
-- **History:** every kit is saved on this computer; search, reopen or delete it.
+- **Class planner:** enter how long the class is (10–180 minutes) and up to five topics for the day. You get a minute-by-minute session plan: an opening hook, short explanation bursts, something every student does in every part, a check before moving on, where attention may slip and how to prevent it, bridges between topics, support for students who fall behind and a challenge for fast finishers, an exit ticket, homework and a cliffhanger. The facts the teacher says are linked to NCERT pages and checked; the research behind it is shown. **Start class** runs a timer that follows the plan and highlights what to do now. Plans are saved in History.
+- **Syllabus:** every Class 10 and 12 chapter; each opens a reader with the book text, page by page, and a button to make a kit for it.
+- **History:** every kit and class plan is saved on this computer; search, reopen or delete it.
 - **About:** how it works, measured results and its limits.
 - **Light / dark mode:** the sun/moon button in the header switches theme; the choice is remembered in this browser (by default the device setting is followed).
 
@@ -102,7 +103,7 @@ We wrote 345 test questions ([eval/test-questions.md](eval/test-questions.md) �
 
 Per-type and per-language tables: [eval/results/agent.md](eval/results/agent.md). Open failures: [eval/failures.md](eval/failures.md). Every change and the metric it moved: [CHANGELOG.md](CHANGELOG.md).
 
-**Quality checks:** 151 unit tests · 10 end-to-end browser tests (sign-in, chapter reader in English and Hindi, security headers, English kit with every tab, language switch, Hindi kit, refusal, history with rating and delete, sign-out) · Lighthouse on a production build (mobile): performance 94–95, accessibility 100, best practices 100 on every page.
+**Quality checks:** 159 unit tests · 11 end-to-end browser tests (sign-in, chapter reader in English and Hindi, security headers, English kit with every tab, language switch, Hindi kit, refusal, history with rating and delete, class planner with timer, sign-out) · Lighthouse on a production build (mobile): performance 94–95, accessibility 100, best practices 100 on every page.
 
 ## How it answers
 

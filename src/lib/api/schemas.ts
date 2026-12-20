@@ -30,3 +30,17 @@ export const QueryRequest = z
   .strict();
 
 export type QueryRequest = z.infer<typeof QueryRequest>;
+
+/** Body of POST /api/plan: the length of the class and today's topics. */
+export const PlanRequestBody = z
+  .object({
+    topics: z
+      .array(z.string().trim().min(2, "Each topic needs a name.").max(120, "Keep each topic under 120 characters."))
+      .min(1, "Add at least one topic.")
+      .max(5, "Plan at most 5 topics in one class."),
+    minutes: z.number().int().min(10, "A class needs at least 10 minutes.").max(180, "Plan at most 180 minutes."),
+    cls: z.union([z.literal(10), z.literal(12)]),
+    subject: z.string().max(60).optional(),
+    language: z.enum(["en", "hi"]),
+  })
+  .strict();

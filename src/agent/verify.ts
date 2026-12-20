@@ -28,8 +28,8 @@ export function repairId(id: string, allowed: Set<string>): string | null {
   return null;
 }
 
-/** Repair or remove cited ids that were not retrieved. Returns the ids removed. Mutates the kit. */
-export function dropBadIds(kit: Kit, allowed: Set<string>): string[] {
+/** Repair or remove cited ids that were not retrieved. Returns the ids removed. Mutates the kit (or plan). */
+export function dropBadIds(kit: Kit | object, allowed: Set<string>): string[] {
   const bad = new Set<string>();
   const clean = (ids: string[]) =>
     ids.flatMap((id) => {
@@ -97,7 +97,11 @@ async function checkWithFallback(claims: Claim[], sources: SearchHit[]) {
 
 export async function verifyKit(kit: Kit, sources: SearchHit[]): Promise<Verification> {
   const badIds = dropBadIds(kit, new Set(sources.map((s) => s.id)));
-  const claims = claimsOf(kit);
+  return checkGrounding(claimsOf(kit), sources, badIds);
+}
+
+/** Check a list of cited claims against the sources (used for kits and session plans). */
+export async function checkGrounding(claims: Claim[], sources: SearchHit[], badIds: string[] = []): Promise<Verification> {
   if (claims.length === 0) return { badIds, claims, unsupported: [], unsupportedRatio: 0, skipped: false };
   // Claims with no valid citation are unsupported by definition.
   const uncited = claims.filter((c) => c.source_ids.length === 0);

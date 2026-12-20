@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import type { PlanResponse } from "../agent/planner";
 import type { KitResponse } from "../agent/types";
 import { appDb } from "./app-db";
 import type { KitRating } from "./pedagogy/rubric";
@@ -29,6 +30,20 @@ export function saveKit(teacherId: string, query: string, res: KitResponse): str
   return id;
 }
 
+/** Save a class session plan to a teacher's history (same list as kits). Returns its id. */
+export function savePlan(teacherId: string, res: PlanResponse): string {
+  const id = crypto.randomUUID();
+  const top = res.sources[0];
+  const query = `${res.meta.minutes} min: ${res.meta.topics.join(", ")}`;
+  appDb()
+    .prepare(
+      `INSERT INTO kits (id, teacher_id, query, language, topic, class, subject, chapter_title, response)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(id, teacherId, query, res.plan.language, res.plan.title, top?.class ?? null, top?.subject ?? null, top?.chapter_title ?? null, JSON.stringify(res));
+  return id;
+}
+
 /** A teacher's saved kits, newest first, optionally filtered by text in the question, topic or chapter. */
 export function listKits(teacherId: string, search = "", limit = 100): HistoryItem[] {
   const like = `%${search.replace(/[%_]/g, (c) => `\\${c}`)}%`;
@@ -42,11 +57,11 @@ export function listKits(teacherId: string, search = "", limit = 100): HistoryIt
 }
 
 /** One saved kit, only if it belongs to this teacher. */
-export function getKit(teacherId: string, id: string): (HistoryItem & { response: KitResponse; rating: KitRating | null }) | null {
+export function getKit(teacherId: string, id: string): (HistoryItem & { response: KitResponse | PlanResponse; rating: KitRating | null }) | null {
   const row = appDb().prepare("SELECT * FROM kits WHERE id = ? AND teacher_id = ?").get(id, teacherId) as
     | (HistoryItem & { response: string; rating: string | null })
     | undefined;
-  return row ? { ...row, response: JSON.parse(row.response) as KitResponse, rating: row.rating ? (JSON.parse(row.rating) as KitRating) : null } : null;
+  return row ? { ...row, response: JSON.parse(row.response) as KitResponse | PlanResponse, rating: row.rating ? (JSON.parse(row.rating) as KitRating) : null } : null;
 }
 
 /** Save the owner's checklist rating of a kit. */

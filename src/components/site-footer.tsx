@@ -2,6 +2,7 @@ import Link from "next/link";
 
 const LINKS = [
   { href: "/", en: "Workspace", hi: "कार्यक्षेत्र" },
+  { href: "/plan", en: "Planner", hi: "कक्षा योजना" },
   { href: "/syllabus", en: "Syllabus", hi: "पाठ्यक्रम" },
   { href: "/history", en: "History", hi: "इतिहास" },
   { href: "/about", en: "About", hi: "परिचय" },

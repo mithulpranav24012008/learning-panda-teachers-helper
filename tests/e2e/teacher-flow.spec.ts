@@ -130,6 +130,31 @@ test("history keeps both kits; a saved kit opens and can be deleted", async () =
   await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(3);
 });
 
+test("the class planner makes a timed plan for the class length and topics, with a live timer", async () => {
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Planner" }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+  await page.getByRole("button", { name: "35 min" }).click();
+  await page.getByLabel("Subject (optional)").selectOption("Science");
+  await page.getByLabel("Topic 1", { exact: true }).fill("Ohm's law");
+  await page.getByRole("button", { name: "+ Add another topic" }).click();
+  await page.getByLabel("Topic 2", { exact: true }).fill("Resistors in series");
+  await page.getByRole("button", { name: "Plan my class" }).click();
+
+  const timeline = page.getByRole("list", { name: "Class timeline" });
+  await expect(timeline).toBeVisible({ timeout: 150_000 });
+  const parts = await timeline.getByRole("listitem").evaluateAll((els) => els.map((e) => e.getAttribute("title") ?? ""));
+  expect(parts.length).toBeGreaterThanOrEqual(3);
+  expect(parts[0]).toMatch(/^0–\d+ min/);
+  expect(parts.at(-1)).toMatch(/–35 min/);
+  await expect(page.getByText("Every student").first()).toBeVisible();
+  await expect(page.getByText("Attention may slip").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Start class" }).click();
+  await expect(page.getByRole("region", { name: "Class timer" })).toContainText("Now:");
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
+});
+
 test("signing out returns to the sign-in page", async () => {
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/sign-in$/);

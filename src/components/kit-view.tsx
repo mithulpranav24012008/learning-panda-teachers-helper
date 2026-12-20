@@ -28,7 +28,7 @@ const ORDER = [
 type Section = (typeof ORDER)[number];
 
 /** Citation chips: [1] [2] linking to the numbered source list. */
-function Cites({ ids, index }: { ids?: string[]; index: Map<string, number> }) {
+export function Cites({ ids, index }: { ids?: string[]; index: Map<string, number> }) {
   const nums = [...new Set((ids ?? []).map((id) => index.get(id)).filter((n): n is number => n != null))].sort((a, b) => a - b);
   if (!nums.length) return null;
   return (
@@ -141,7 +141,7 @@ function DistractionPoints({ points, ui }: { points: NonNullable<Kit["engagement
 }
 
 /** The studies behind a hook section: the finding, who was studied, and a link to the paper. */
-function ResearchBehind({ ids, ui }: { ids?: string[]; ui: UiLang }) {
+export function ResearchBehind({ ids, ui }: { ids?: string[]; ui: UiLang }) {
   const list = (ids ?? []).map(findingById).filter((f): f is Finding => Boolean(f));
   if (!list.length) return null;
   const hi = ui === "hi";
@@ -607,7 +607,7 @@ function hasSection(kit: Kit | undefined, s: Section): boolean {
   return Array.isArray(v) ? v.length > 0 : Boolean(v);
 }
 
-function WarningList({ warnings }: { warnings: Warning[] }) {
+export function WarningList({ warnings }: { warnings: Warning[] }) {
   if (!warnings.length) return null;
   return (
     <div className="flex flex-col gap-2" role="status">
@@ -662,7 +662,7 @@ function SourceLinks({ source, ui }: { source: SourceRef; ui: UiLang }) {
   );
 }
 
-function SourceList({ sources, ui }: { sources: SourceRef[]; ui: UiLang }) {
+export function SourceList({ sources, ui }: { sources: SourceRef[]; ui: UiLang }) {
   return (
     <section aria-labelledby="sources-heading" className="rounded-card border border-card-border bg-card p-5 shadow-card">
       <h3 id="sources-heading" className="font-display text-base font-bold">{t("sources", ui)}</h3>
