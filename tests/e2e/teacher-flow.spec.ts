@@ -24,10 +24,17 @@ test("signed-out visitors are sent to sign-in", async () => {
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
 
-test("a teacher signs in with the demo login", async () => {
+test("a teacher signs in with the demo login and says once what they teach", async () => {
   await page.getByLabel(/Your name/).fill(teacherName);
   await page.getByRole("button", { name: "Continue as demo teacher" }).click();
+  // First sign-in: the welcome question, once.
+  await expect(page).toHaveURL(/\/welcome/);
+  await expect(page.getByRole("heading", { name: "What do you teach?" })).toBeVisible();
+  await page.getByRole("button", { name: "Class 10", exact: true }).click();
+  await page.getByRole("button", { name: "Science", exact: true }).click();
+  await page.getByRole("button", { name: "Save and start" }).click();
   await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByLabel("Subject")).toHaveValue("Science");
   await expect(page.getByLabel("What do you want to teach?")).toBeVisible();
   await expect(page.getByText(teacherName)).toBeVisible();
 });
@@ -149,6 +156,23 @@ test("the class planner makes a timed plan for the class length and topics", asy
   await expect(page.getByText("Every student").first()).toBeVisible();
   await expect(page.getByText("Attention may slip").first()).toBeVisible();
 
+});
+
+test("what the teacher teaches is not asked again, and can be changed in Settings", async () => {
+  await page.goto("/plan");
+  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page.getByLabel("Subject (optional)")).toHaveValue("Science");
+  await page.goto("/welcome");
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Settings" }).click();
+  await expect(page.getByRole("button", { name: "Science", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Science", exact: true }).click();
+  await page.getByRole("button", { name: "Mathematics", exact: true }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByLabel("Subject")).toHaveValue("Mathematics");
 });
 
 test("signing out returns to the sign-in page", async () => {

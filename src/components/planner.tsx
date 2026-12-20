@@ -15,12 +15,21 @@ type Status =
   | { state: "message"; text: string; tone: "error" | "info" };
 
 /** Class planner: how long the class is and today's topics → a full interactive session plan. */
-export function Planner({ subjects }: { subjects: Record<"10" | "12", string[]> }) {
-  const [cls, setCls] = useState<10 | 12>(10);
-  const [subject, setSubject] = useState("");
+export function Planner({
+  subjects,
+  defaults,
+}: {
+  subjects: Record<"10" | "12", string[]>;
+  /** From the teacher's profile: their first class, subject (if one) and language, and their subjects per class. */
+  defaults?: { cls: 10 | 12; subject: string; language: "en" | "hi" | "both"; mySubjects: Record<"10" | "12", string[]> };
+}) {
+  const mine = defaults?.mySubjects;
+  const mySubjectFor = (c: 10 | 12) => (mine?.[String(c) as "10" | "12"]?.length === 1 ? mine[String(c) as "10" | "12"][0] : "");
+  const [cls, setCls] = useState<10 | 12>(defaults?.cls ?? 10);
+  const [subject, setSubject] = useState(defaults?.subject ?? "");
   const [minutes, setMinutes] = useState(40);
   const [topics, setTopics] = useState<string[]>([""]);
-  const [language, setLanguage] = useState<"en" | "hi">("en");
+  const [language, setLanguage] = useState<"en" | "hi">(defaults?.language === "hi" ? "hi" : "en");
   const [resources, setResources] = useState<"board" | "everyday" | "lab">("board");
   const [resourcesNote, setResourcesNote] = useState("");
   const [status, setStatus] = useState<Status>({ state: "idle" });
@@ -68,7 +77,7 @@ export function Planner({ subjects }: { subjects: Record<"10" | "12", string[]> 
             <legend className="text-sm font-semibold text-ink">{L("Class", "कक्षा")}</legend>
             <div className="mt-2 flex gap-2" role="radiogroup">
               {([10, 12] as const).map((c) => (
-                <button key={c} type="button" role="radio" aria-checked={cls === c} onClick={() => (setCls(c), setSubject(""))} className={pill(cls === c)}>
+                <button key={c} type="button" role="radio" aria-checked={cls === c} onClick={() => (setCls(c), setSubject(mySubjectFor(c)))} className={pill(cls === c)}>
                   {c}
                 </button>
               ))}
@@ -78,9 +87,11 @@ export function Planner({ subjects }: { subjects: Record<"10" | "12", string[]> 
             {L("Subject (optional)", "विषय (वैकल्पिक)")}
             <select value={subject} onChange={(e) => setSubject(e.target.value)} className="rounded-pill border border-line bg-surface px-4 py-2.5 font-normal">
               <option value="">{L("Any subject", "कोई भी विषय")}</option>
-              {subjects[String(cls) as "10" | "12"].map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
+              {[...subjects[String(cls) as "10" | "12"]]
+                .sort((a, z) => Number(Boolean(mine?.[String(cls) as "10" | "12"]?.includes(z))) - Number(Boolean(mine?.[String(cls) as "10" | "12"]?.includes(a))))
+                .map((s) => (
+                  <option key={s} value={s}>{s}{mine?.[String(cls) as "10" | "12"]?.includes(s) ? " ★" : ""}</option>
+                ))}
             </select>
           </label>
 

@@ -14,7 +14,7 @@ export const instant = false;
 
 /** One saved kit, shown exactly as it was generated. */
 export default async function SavedKitPage({ params }: { params: Promise<{ id: string }> }) {
-  const teacher = await requireTeacher();
+  const teacher = await requireTeacher("/history");
   await connection();
   const { id } = await params;
   const kit = getKit(teacher.id, id);

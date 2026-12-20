@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { requireSignedIn } from "@/lib/auth/current";
+import { safeNext } from "@/lib/integration/learningpanda";
+import { getProfile } from "@/lib/profile";
+import { loadCatalog } from "@/lib/syllabus/catalog";
+import { ProfileForm } from "@/components/profile-form";
+import { BrandMark } from "@/components/site-nav";
+import { ThemeToggle } from "@/components/theme-toggle";
+
+export const metadata: Metadata = { title: "Welcome · Panda Teacher Companion" };
+
+/** Reads the session cookie, so this route renders per request. */
+export const instant = false;
+
+/** Asked once, right after the first sign-in: which classes and subjects the teacher teaches. */
+export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const teacher = await requireSignedIn();
+  await connection();
+  const next = safeNext((await searchParams).next);
+  // Already answered: this page is not shown again (changes go through Settings).
+  if (getProfile(teacher.id)) redirect(next);
+  const catalog = loadCatalog();
+  const subjects = { "10": catalog["10"].map((s) => s.name), "12": catalog["12"].map((s) => s.name) };
+  return (
+    <>
+      <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-3 sm:px-6">
+        <BrandMark />
+        <ThemeToggle />
+      </header>
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
+        <div>
+          <span className="chip text-sm text-ink">Welcome, {teacher.name}</span>
+          <h1 className="mt-4 font-display text-3xl font-bold sm:text-4xl">What do you teach?</h1>
+          <p className="mt-2 max-w-prose text-lg text-muted">
+            One quick question so kits and class plans start with your class and subject. <span lang="hi">आप क्या पढ़ाते हैं?</span>
+          </p>
+        </div>
+        <ProfileForm initial={null} subjects={subjects} mode="welcome" next={next} />
+      </main>
+    </>
+  );
+}

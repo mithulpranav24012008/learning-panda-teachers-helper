@@ -16,7 +16,7 @@ export const instant = false;
 
 /** The teacher's saved kits, newest first, with a search box. */
 export default async function HistoryPage({ searchParams }: { searchParams: SearchParams }) {
-  const teacher = await requireTeacher();
+  const teacher = await requireTeacher("/history");
   await connection();
   const sp = await searchParams;
   const q = (typeof sp.q === "string" ? sp.q : "").slice(0, 100);

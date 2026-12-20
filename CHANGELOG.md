@@ -2,6 +2,13 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Teachers say once what they teach
+
+- After the first sign-in (demo or through LearningPanda) a **welcome page asks once**: which classes, which subjects in each class, and the language for kits. It is never shown again; changes go through the new **Settings** page (in the main navigation).
+- The workspace, the class planner and the embedded pages start from these: the first class, the teacher's subject there (if just one) and their language; their subjects are listed first with ★. Switching class picks their subject for that class. Links that set a class or subject still win.
+- Stored per teacher (`teachers.profile`), validated against the books (`PUT /api/profile`, strict schema, subjects must exist for that class).
+- Tests: +3 unit tests (174); e2e now covers the welcome question and Settings (12/12).
+
 ## 20 Dec 2026 — Built to plug into LearningPanda
 
 - Studied LearningPanda's app: Next.js 16.5 App Router with Turbopack, its own `/api/auth/*` (`session-status` → `{ loggedIn }`), Google and email sign-in with Cloudflare Turnstile, Fredoka on app screens. We run the same stack (Next.js 16.5 App Router).

@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/syllabus", label: "Syllabus", hi: "पाठ्यक्रम" },
   { href: "/history", label: "History", hi: "इतिहास" },
   { href: "/about", label: "About", hi: "परिचय" },
+  { href: "/settings", label: "Settings", hi: "सेटिंग्स" },
 ];
 
 /** Main navigation, the signed-in teacher's name and sign-out. */

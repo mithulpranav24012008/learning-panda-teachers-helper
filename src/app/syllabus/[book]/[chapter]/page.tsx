@@ -16,7 +16,7 @@ const pageLabel = (a: number | null, b: number | null) => (a == null ? null : b 
 
 /** A chapter of an NCERT book, page by page, with a shortcut to make a teaching kit for it. */
 export default async function ChapterReader({ params }: { params: Promise<{ book: string; chapter: string }> }) {
-  const teacher = await requireTeacher();
+  const teacher = await requireTeacher("/syllabus");
   await connection();
   const { book, chapter } = await params;
   if (!/^[a-z]{4,5}\d$/.test(book) || !/^\d{1,2}$/.test(chapter)) notFound();

@@ -14,7 +14,7 @@ export const instant = false;
 
 /** Every Class 10 or 12 book and chapter in the library; each chapter opens the workspace pre-set to it. */
 export default async function SyllabusPage({ searchParams }: { searchParams: SearchParams }) {
-  const teacher = await requireTeacher();
+  const teacher = await requireTeacher("/syllabus");
   await connection();
   const sp = await searchParams;
   const cls = sp.class === "12" ? "12" : "10";

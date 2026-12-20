@@ -49,5 +49,7 @@ export function appDb(): Database.Database {
   if (!teacherCols.some((c) => c.name === "external_id")) db.exec("ALTER TABLE teachers ADD COLUMN external_id TEXT");
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS teachers_external ON teachers(external_id) WHERE external_id IS NOT NULL");
   db.exec("CREATE TABLE IF NOT EXISTS lp_token_jti (jti TEXT PRIMARY KEY, exp INTEGER NOT NULL)");
+  // What each teacher teaches (asked once after the first sign-in; see src/lib/profile.ts).
+  if (!teacherCols.some((c) => c.name === "profile")) db.exec("ALTER TABLE teachers ADD COLUMN profile TEXT");
   return db;
 }

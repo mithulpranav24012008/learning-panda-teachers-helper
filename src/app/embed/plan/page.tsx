@@ -6,6 +6,7 @@ import { loadCatalog } from "@/lib/syllabus/catalog";
 import { EmbedExpired } from "@/components/embed-expired";
 import { EmbedShell } from "@/components/embed-shell";
 import { Planner } from "@/components/planner";
+import { plannerDefaults } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Class planner · Panda Teacher Companion", robots: { index: false } };
 
@@ -26,7 +27,7 @@ export default async function EmbedPlan({ searchParams }: { searchParams: Promis
       <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
         <h1 className="font-display text-2xl font-extrabold">Class planner</h1>
         <p className="mb-5 mt-1 text-muted">How long is your class, and what will you teach today?</p>
-        <Planner subjects={subjects} />
+        <Planner subjects={subjects} defaults={plannerDefaults(session.id)} />
       </main>
     </EmbedShell>
   );

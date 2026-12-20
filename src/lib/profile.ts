@@ -1,0 +1,36 @@
+import { appDb } from "./app-db";
+import { TeacherProfile, profileDefaults, subjectsFor } from "./profile-schema";
+import { loadCatalog } from "./syllabus/catalog";
+
+/** The teacher's saved profile, or null if they have not been asked yet. */
+export function getProfile(teacherId: string): TeacherProfile | null {
+  const row = appDb().prepare("SELECT profile FROM teachers WHERE id = ?").get(teacherId) as { profile: string | null } | undefined;
+  if (!row?.profile) return null;
+  const parsed = TeacherProfile.safeParse(JSON.parse(row.profile));
+  return parsed.success ? parsed.data : null;
+}
+
+/** Subjects that are not in the books for that class (empty when all are valid). */
+export function unknownSubjects(profile: TeacherProfile): string[] {
+  let catalog: ReturnType<typeof loadCatalog>;
+  try {
+    catalog = loadCatalog();
+  } catch {
+    return []; // index not built: nothing to check against
+  }
+  return profile.subjects.filter((s) => {
+    const [cls, name] = [s.slice(0, 2) as "10" | "12", s.slice(3)];
+    return !catalog[cls]?.some((x) => x.name === name);
+  });
+}
+
+export function saveProfile(teacherId: string, profile: TeacherProfile): boolean {
+  const clean: TeacherProfile = { ...profile, classes: [...new Set(profile.classes)].sort(), subjects: [...new Set(profile.subjects)] };
+  return appDb().prepare("UPDATE teachers SET profile = ? WHERE id = ?").run(JSON.stringify(clean), teacherId).changes > 0;
+}
+
+/** Starting values for the class planner. */
+export function plannerDefaults(teacherId: string) {
+  const profile = getProfile(teacherId);
+  return { ...profileDefaults(profile), mySubjects: { "10": subjectsFor(profile, 10), "12": subjectsFor(profile, 12) } };
+}

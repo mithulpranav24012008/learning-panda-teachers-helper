@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, cookieOptions, encodeSession } from "@/lib/auth/session";
 import { consumeLpToken, safeNext, sessionForLpUser } from "@/lib/integration/learningpanda";
+import { getProfile } from "@/lib/profile";
 
 /**
  * GET /auth/learningpanda?token=<signed token>&next=/plan — sign-in bridge from LearningPanda.
@@ -17,7 +18,10 @@ export function GET(request: Request) {
     return NextResponse.redirect(to, { status: 303 });
   }
   const session = sessionForLpUser(result.claims.sub, result.claims.name);
-  const res = NextResponse.redirect(new URL(safeNext(url.searchParams.get("next")), url), { status: 303 });
+  const next = safeNext(url.searchParams.get("next"));
+  // First visit: ask what they teach once, then go on.
+  const to = getProfile(session.id) ? next : `/welcome?next=${encodeURIComponent(next)}`;
+  const res = NextResponse.redirect(new URL(to, url), { status: 303 });
   res.cookies.set(SESSION_COOKIE, encodeSession(session), cookieOptions);
   // The token was in the URL: do not let it travel on as a referrer.
   res.headers.set("Referrer-Policy", "no-referrer");

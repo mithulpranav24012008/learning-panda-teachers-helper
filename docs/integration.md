@@ -58,7 +58,7 @@ What we check: signature (constant-time), `alg` is HS256 (never `none`), issuer,
 302 → https://<teacher-app>/auth/learningpanda?token=<token>&next=/plan
 ```
 
-`next` is any path on this app (`/`, `/plan`, `/?class=10&subject=Science&chapter=jesc1:11`); anything else falls back to `/`. A bad, expired or reused token lands on our sign-in page with a message telling the teacher to open Teacher tools again from LearningPanda.
+On a teacher's first visit they are asked once what they teach (classes, subjects, language) and then sent on to `next`; it can be changed later in Settings. `next` is any path on this app (`/`, `/plan`, `/?class=10&subject=Science&chapter=jesc1:11`); anything else falls back to `/`. A bad, expired or reused token lands on our sign-in page with a message telling the teacher to open Teacher tools again from LearningPanda.
 
 ### 2. Embed
 
@@ -69,7 +69,7 @@ What we check: signature (constant-time), `alg` is HS256 (never `none`), issuer,
 
 - Only the origins in `LP_EMBED_ORIGINS` can frame `/embed/*` (CSP `frame-ancestors`); every other page refuses all framing.
 - Embedded pages have no header, footer or sign-in of their own. Browsers block our cookie inside a third-party iframe, so the page keeps the session in memory and sends it as `Authorization: Session …` to our API. Reloading needs a new token.
-- `/embed/kit` accepts the same pre-fill parameters as the workspace: `class`, `subject`, `chapter` (`jesc1:11`), `q`, `lang` (`en`, `hi`, `both`).
+- `/embed/kit` accepts the same pre-fill parameters as the workspace: `class`, `subject`, `chapter` (`jesc1:11`), `q`, `lang` (`en`, `hi`, `both`). Without them it starts from the teacher's saved profile (classes, subjects, language), if they have one.
 
 Events sent to the parent page with `postMessage`, only to an allowed origin:
 

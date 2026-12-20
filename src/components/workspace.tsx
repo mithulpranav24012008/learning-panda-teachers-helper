@@ -105,6 +105,8 @@ export interface WorkspaceInitial {
   chapterKey: string;
   query: string;
   language: OutputLanguage;
+  /** The teacher's own subjects per class (from their profile), listed first and picked when there is one. */
+  mySubjects?: Record<"10" | "12", string[]>;
 }
 
 export function Workspace({ teacher, initial, embedded = false }: { teacher: string; initial: WorkspaceInitial; embedded?: boolean }) {
@@ -128,7 +130,14 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
       .catch(() => setCatalogError(true));
   }, []);
 
-  const subjects = useMemo(() => catalog?.[String(cls) as "10" | "12"] ?? [], [catalog, cls]);
+  const mine = initial.mySubjects;
+  const mySubjectFor = (c: 10 | 12) => (mine?.[String(c) as "10" | "12"]?.length === 1 ? mine[String(c) as "10" | "12"][0] : "");
+  // The teacher's own subjects first, then the rest.
+  const subjects = useMemo(() => {
+    const all = catalog?.[String(cls) as "10" | "12"] ?? [];
+    const own = new Set(mine?.[String(cls) as "10" | "12"] ?? []);
+    return [...all.filter((x) => own.has(x.name)), ...all.filter((x) => !own.has(x.name))];
+  }, [catalog, cls, mine]);
   const chapters = useMemo(() => {
     const s = subjects.find((x) => x.name === subject);
     if (!s) return [];
@@ -251,7 +260,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
                     aria-checked={cls === c}
                     onClick={() => {
                       setCls(c);
-                      setSubject("");
+                      setSubject(mySubjectFor(c));
                       setChapterKey("");
                     }}
                     className={`rounded-xl border px-3 py-2 font-semibold ${cls === c ? "border-brand bg-brand-tint text-brand" : "border-line hover:border-brand"}`}
@@ -275,7 +284,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
               >
                 <option value="">{t("anySubject", ui)}</option>
                 {subjects.map((s) => (
-                  <option key={s.name} value={s.name}>{s.name}</option>
+                  <option key={s.name} value={s.name}>{s.name}{mine?.[String(cls) as "10" | "12"]?.includes(s.name) ? " ★" : ""}</option>
                 ))}
               </select>
             </label>
@@ -340,7 +349,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
                 onPick={(q, c) => {
                   setQuery(q);
                   setCls(c);
-                  setSubject("");
+                  setSubject(mySubjectFor(c));
                   setChapterKey("");
                   setPrevious(undefined);
                   ask(q, { filters: { classes: [c] } });
