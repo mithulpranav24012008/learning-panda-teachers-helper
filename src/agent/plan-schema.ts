@@ -23,6 +23,9 @@ export const Segment = z.object({
   students_do: z.string().describe("What EVERY student is doing during this part (never just 'listen')"),
   interaction: z.enum(INTERACTIONS).describe("The main way students take part"),
   check: z.string().describe("A quick question to check understanding before moving on"),
+  if_no_materials: z
+    .string()
+    .describe("If this part uses any object or equipment: how to do it with only the blackboard and the students themselves; empty if it needs nothing"),
   watch_for: z
     .object({
       risk: z.string().describe("Where attention may slip in this part, and why"),
@@ -37,7 +40,7 @@ export const SessionPlanSchema = z.object({
   title: z.string().describe("A title for the session, in the plan's language"),
   in_syllabus: z.boolean().describe("false if the SOURCES do not cover the topics"),
   learning_outcomes: z.array(z.string()).min(2).describe("2-5 outcomes: 'Students will be able to <observable verb> ...', covering every topic"),
-  materials: z.array(z.string()).describe("Everything to bring or prepare (cheap, easily available)"),
+  materials: z.array(z.string()).describe("Only things the teacher said they have (see CLASSROOM RESOURCES); empty if only the blackboard"),
   board_plan: z.string().describe("How to divide the blackboard for this session"),
   segments: z
     .array(Segment)

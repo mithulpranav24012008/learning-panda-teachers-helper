@@ -17,6 +17,7 @@ const seg = (start: number, end: number, extra: Partial<SessionPlan["segments"][
   students_do: "predict",
   interaction: "quick_poll" as const,
   check: "c",
+  if_no_materials: "",
   watch_for: { risk: "r", prevent: "p" },
   research_ids: [],
   ...extra,
@@ -105,5 +106,24 @@ describe("plan request and message", () => {
   it("checks every line the teacher will say", () => {
     const p = plan([seg(0, 20), seg(20, 30, { say_this: [] }), seg(30, 40, { say_this: [{ text: "What do you think happens?", source_ids: [] }, { text: " ", source_ids: [] }] })]);
     expect(planClaims(p).map((c) => c.text)).toEqual(["Current is the rate of flow of charge.", "What do you think happens?"]);
+  });
+});
+
+describe("classroom resources", () => {
+  it("default to the blackboard only, and accept a short note", () => {
+    const parsed = PlanRequestBody.parse({ topics: ["Ohm's law"], minutes: 40, cls: 10, language: "en" });
+    expect(parsed.resources).toBe("board");
+    expect(PlanRequestBody.safeParse({ topics: ["Ohm's law"], minutes: 40, cls: 10, language: "en", resources: "projector" }).success).toBe(false);
+    expect(PlanRequestBody.safeParse({ topics: ["Ohm's law"], minutes: 40, cls: 10, language: "en", resources_note: "x".repeat(121) }).success).toBe(false);
+  });
+
+  it("tell the model exactly what the teacher has", () => {
+    const base = { topics: ["Ohm's law"], minutes: 40, cls: 10 as const, language: "en" as const };
+    const board = buildPlanMessage({ ...base }, [], []);
+    expect(board).toContain("CLASSROOM RESOURCES: ONLY a blackboard and chalk");
+    expect(board).toContain("Do not plan any demonstration or activity that needs objects");
+    const lab = buildPlanMessage({ ...base, resources: "lab", resources_note: "one ammeter" }, [], []);
+    expect(lab).toContain("science lab equipment");
+    expect(lab).toContain("The teacher also has: one ammeter.");
   });
 });

@@ -4,6 +4,7 @@ import { errorStatus, gemini, models, withRetry } from "../lib/gemini/client";
 import { misconceptionsFor, researchBlock } from "../lib/pedagogy/misconceptions";
 import type { Finding } from "../lib/pedagogy/research-library";
 import { findingsBlock, findingsFor } from "../lib/pedagogy/research-search";
+import type { ResourceLevel } from "../lib/pedagogy/levels";
 import type { SearchHit } from "../lib/search/types";
 import { fixTimeline, planClaims, planJsonSchema, SessionPlanSchema, type SessionPlan } from "./plan-schema";
 import { addPairLanguage, retrieve, sourceBlocks, toSourceRef } from "./retrieve";
@@ -25,7 +26,19 @@ export interface PlanRequest {
   cls: 10 | 12;
   subject?: string;
   language: "en" | "hi";
+  /** What the teacher has in class; defaults to the blackboard only. */
+  resources?: ResourceLevel;
+  /** Extra things the teacher says they have, e.g. "a torch and two cells". */
+  resources_note?: string;
 }
+
+const RESOURCE_TEXT: Record<ResourceLevel, string> = {
+  board:
+    "ONLY a blackboard and chalk, and the students' notebooks. No equipment, chemicals, charts, projector or objects. Do not plan any demonstration or activity that needs objects. Make it interactive with the board and the students themselves: board drawings built up step by step, thought experiments ('imagine you…'), students acting it out (e.g. students as charges moving in a circuit), predictions answered with fingers or in notebooks, describing the NCERT activity and its result from the SOURCES so students predict before you reveal, stories, quick sketches in notebooks, and pair talk.",
+  everyday:
+    "A blackboard plus everyday things any classroom or home has: paper, a water bottle and water, coins, chalk, a ruler, a pencil, a steel tumbler, a comb, string, a mobile phone torch. No lab equipment or chemicals. Use only such things, and say how to manage if even these are missing.",
+  lab: "A blackboard plus the school's science lab equipment for this topic (as in the NCERT activities). Still give a blackboard-only way for every part that uses equipment, in case something is missing or broken.",
+};
 
 export interface PlanResponse {
   kind: "plan";
@@ -37,6 +50,7 @@ export interface PlanResponse {
     ms: number;
     minutes: number;
     topics: string[];
+    resources?: ResourceLevel;
     grounding: { claims: number; unsupported: number | null };
   };
 }
@@ -59,6 +73,7 @@ export function buildPlanMessage(req: PlanRequest, sources: SearchHit[], finding
     `TODAY'S TOPICS, in the teacher's order: ${req.topics.map((t, i) => `${i + 1}. ${t}`).join("  ")}`,
     `CLASS: ${req.cls}${req.subject ? ` · SUBJECT: ${req.subject}` : ""}`,
     `OUTPUT LANGUAGE: ${req.language === "hi" ? "hi (Hindi, Devanagari)" : "en (English)"}`,
+    `CLASSROOM RESOURCES: ${RESOURCE_TEXT[req.resources ?? "board"]}${req.resources_note ? ` The teacher also has: ${req.resources_note}.` : ""}`,
   ];
   const research = researchBlock(misconceptionsFor(sources));
   if (research) lines.push(research);
@@ -207,6 +222,7 @@ export async function runPlanner(req: PlanRequest): Promise<PlanResponse | Refus
       ms: Date.now() - t0,
       minutes: req.minutes,
       topics: req.topics,
+      resources: req.resources ?? "board",
       grounding: { claims: check.claims.length, unsupported: check.skipped ? null : check.unsupported.length },
     },
   };

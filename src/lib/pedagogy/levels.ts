@@ -21,3 +21,10 @@ export type Phase = (typeof PHASES)[number];
 /** How students take part in a session part. */
 export const INTERACTIONS = [...RESET_KINDS, "cold_call", "volunteer_demo", "group_task", "story_and_predict", "board_race", "individual_practice"] as const;
 export type Interaction = (typeof INTERACTIONS)[number];
+
+/**
+ * What the teacher has in class for a session plan. Many classrooms have only a blackboard, so that is the
+ * default, and every part that would use objects also says how to do it with the blackboard alone.
+ */
+export const RESOURCE_LEVELS = ["board", "everyday", "lab"] as const;
+export type ResourceLevel = (typeof RESOURCE_LEVELS)[number];

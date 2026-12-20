@@ -42,5 +42,7 @@ export const PlanRequestBody = z
     cls: z.union([z.literal(10), z.literal(12)]),
     subject: z.string().max(60).optional(),
     language: z.enum(["en", "hi"]),
+    resources: z.enum(["board", "everyday", "lab"]).default("board"),
+    resources_note: z.string().trim().max(120, "Keep the list of things you have under 120 characters.").optional(),
   })
   .strict();

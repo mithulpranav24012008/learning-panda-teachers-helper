@@ -2,6 +2,13 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 20 Dec 2026 — Planner works without materials
+
+- New planner choice **What do you have in class?**: only the blackboard (default), everyday things, or lab equipment, plus an optional note ("a torch and two cells").
+- Blackboard only: no demonstrations or activities that need objects and no materials list; the plan stays interactive with board drawings built up with the class, thought experiments, students acting it out, NCERT activities told as stories for students to predict, and finger or notebook polls. "Show me" interactions mean notebooks or fingers, never devices.
+- Every part that uses an object now has **No materials? Do this**: how to do it with only the blackboard and the students.
+- Live check (blackboard only, 40 min, Ohm's law + series resistors): no materials listed; equipment appears only as things to imagine, draw or hear about; 8/9 facts supported. Tests: +2 unit tests (161); planner e2e passes.
+
 ## 20 Dec 2026 — Class timer removed
 
 - Removed the live class timer from session plans at the teacher's request: the plan shows the timeline and every part, without a running clock. The planner e2e test no longer checks the timer.

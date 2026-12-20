@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { PlanResponse } from "@/agent/planner";
 import type { PlanSegment } from "@/agent/plan-schema";
-import type { Interaction, Phase } from "@/lib/pedagogy/levels";
+import type { Interaction, Phase, ResourceLevel } from "@/lib/pedagogy/levels";
 import { Cites, ResearchBehind, SourceList, WarningList } from "./kit-view";
 import type { UiLang } from "./i18n";
 
@@ -24,7 +24,7 @@ const INTERACTION: Record<Interaction, { en: string; hi: string }> = {
   think_pair_share: { en: "Think–pair–share", hi: "सोचो–जोड़ी–बताओ" },
   predict_then_check: { en: "Predict, then check", hi: "अनुमान, फिर जाँच" },
   quick_poll: { en: "Quick poll", hi: "त्वरित मतदान" },
-  show_me_board: { en: "Show-me board", hi: "स्लेट पर दिखाओ" },
+  show_me_board: { en: "Show me (notebook or fingers)", hi: "दिखाओ (कॉपी या उँगलियाँ)" },
   turn_and_explain: { en: "Turn and explain", hi: "साथी को समझाओ" },
   spot_the_mistake: { en: "Spot the mistake", hi: "गलती पकड़ो" },
   cold_call: { en: "Cold call", hi: "किसी से भी पूछें" },
@@ -33,6 +33,12 @@ const INTERACTION: Record<Interaction, { en: string; hi: string }> = {
   story_and_predict: { en: "Story and predict", hi: "कहानी और अनुमान" },
   board_race: { en: "Board race", hi: "बोर्ड दौड़" },
   individual_practice: { en: "Solo practice", hi: "व्यक्तिगत अभ्यास" },
+};
+
+const RESOURCES: Record<ResourceLevel, { en: string; hi: string }> = {
+  board: { en: "Blackboard only", hi: "केवल श्यामपट्ट" },
+  everyday: { en: "Everyday things", hi: "रोज़ की चीज़ें" },
+  lab: { en: "Lab equipment", hi: "प्रयोगशाला उपकरण" },
 };
 
 const L = (ui: UiLang, en: string, hi: string) => (ui === "hi" ? hi : en);
@@ -45,7 +51,7 @@ export function planText(res: PlanResponse): string {
     "",
     ...p.learning_outcomes.map((o) => `• ${o}`),
     "",
-    `Materials: ${p.materials.join(", ")}`,
+    `Materials: ${p.materials.length ? p.materials.join(", ") : "blackboard and chalk only"}`,
     `Board: ${p.board_plan}`,
     "",
     ...p.segments.flatMap((s) => [
@@ -53,6 +59,7 @@ export function planText(res: PlanResponse): string {
       `  Teacher: ${s.teacher_does}`,
       ...s.say_this.map((l) => `  Say: “${l.text}”`),
       `  Students: ${s.students_do}`,
+      ...(s.if_no_materials?.trim() ? [`  No materials: ${s.if_no_materials}`] : []),
       `  Check: ${s.check}`,
       `  Watch for: ${s.watch_for.risk} → ${s.watch_for.prevent}`,
     ]),
@@ -132,6 +139,12 @@ function SegmentCard({ s, n, index, ui }: { s: PlanSegment; n: number; index: Ma
             <h4 className="text-xs font-bold uppercase tracking-wide text-brand">{L(ui, "Every student", "हर विद्यार्थी")}</h4>
             <p className="mt-1">{s.students_do}</p>
           </div>
+          {s.if_no_materials?.trim() && (
+            <div className="rounded-2xl border border-dashed border-brand/50 p-3">
+              <h4 className="text-xs font-bold uppercase tracking-wide text-brand">{L(ui, "No materials? Do this", "सामग्री नहीं? ऐसे करें")}</h4>
+              <p className="mt-1">{s.if_no_materials}</p>
+            </div>
+          )}
           <div className="rounded-2xl border border-line p-3">
             <h4 className="text-xs font-bold uppercase tracking-wide text-muted">{L(ui, "Check before moving on", "आगे बढ़ने से पहले जाँचें")}</h4>
             <p className="mt-1">{s.check}</p>
@@ -177,6 +190,7 @@ export function PlanView({ res }: { res: PlanResponse }) {
           <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{p.title}</h2>
           <p className="mt-1 text-sm text-muted">
             {total} {L(ui, "minutes", "मिनट")} · {p.segments.length} {L(ui, "parts", "भाग")} · {res.meta.topics.join(" · ")}
+            {res.meta.resources && ` · ${RESOURCES[res.meta.resources][ui]}`}
           </p>
         </div>
         <div className="flex gap-2 print:hidden">
@@ -200,7 +214,11 @@ export function PlanView({ res }: { res: PlanResponse }) {
         </section>
         <section className="rounded-card border border-card-border bg-card p-5 shadow-card">
           <h3 className="text-sm font-bold uppercase tracking-wide text-muted">{L(ui, "Before class", "कक्षा से पहले")}</h3>
-          {p.materials.length > 0 && <ul className="mt-2 flex flex-wrap gap-2">{p.materials.map((m, i) => <li key={i} className="chip">{m}</li>)}</ul>}
+          {p.materials.length > 0 ? (
+            <ul className="mt-2 flex flex-wrap gap-2">{p.materials.map((m, i) => <li key={i} className="chip">{m}</li>)}</ul>
+          ) : (
+            <p className="mt-2">{L(ui, "Nothing to bring: this plan needs only the blackboard and chalk.", "कुछ लाने की ज़रूरत नहीं: इस योजना के लिए केवल श्यामपट्ट और चॉक चाहिए।")}</p>
+          )}
           <p className="mt-3 text-sm"><strong>{L(ui, "Board: ", "श्यामपट्ट: ")}</strong>{p.board_plan}</p>
         </section>
       </div>

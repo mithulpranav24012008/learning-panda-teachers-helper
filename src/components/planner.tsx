@@ -20,6 +20,8 @@ export function Planner({ subjects }: { subjects: Record<"10" | "12", string[]> 
   const [minutes, setMinutes] = useState(40);
   const [topics, setTopics] = useState<string[]>([""]);
   const [language, setLanguage] = useState<"en" | "hi">("en");
+  const [resources, setResources] = useState<"board" | "everyday" | "lab">("board");
+  const [resourcesNote, setResourcesNote] = useState("");
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const hi = language === "hi";
   const L = (en: string, h: string) => (hi ? h : en);
@@ -39,7 +41,7 @@ export function Planner({ subjects }: { subjects: Record<"10" | "12", string[]> 
       const r = await fetch("/api/plan", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ topics: filled, minutes, cls, language, ...(subject ? { subject } : {}) }),
+        body: JSON.stringify({ topics: filled, minutes, cls, language, resources, ...(subject ? { subject } : {}), ...(resourcesNote.trim() ? { resources_note: resourcesNote.trim() } : {}) }),
         signal: AbortSignal.timeout(150_000),
       });
       const data = await r.json().catch(() => null);
@@ -113,6 +115,41 @@ export function Planner({ subjects }: { subjects: Record<"10" | "12", string[]> 
             </div>
           </fieldset>
         </div>
+
+        <fieldset className="mt-5">
+          <legend className="text-sm font-semibold text-ink">{L("What do you have in class?", "कक्षा में आपके पास क्या है?")}</legend>
+          <div className="mt-2 grid gap-2 sm:grid-cols-3" role="radiogroup">
+            {(
+              [
+                ["board", L("Only the blackboard", "केवल श्यामपट्ट"), L("Chalk and board. The plan uses no objects: board drawings, acting it out, predictions.", "चॉक और श्यामपट्ट। योजना में कोई वस्तु नहीं: चित्र, अभिनय, अनुमान।")],
+                ["everyday", L("Everyday things", "रोज़ की चीज़ें"), L("Paper, water, coins, a torch… no lab equipment.", "कागज़, पानी, सिक्के, टॉर्च… प्रयोगशाला उपकरण नहीं।")],
+                ["lab", L("Lab equipment", "प्रयोगशाला उपकरण"), L("Apparatus for the NCERT activities.", "NCERT गतिविधियों के उपकरण।")],
+              ] as const
+            ).map(([value, label, hint]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={resources === value}
+                onClick={() => setResources(value)}
+                className={`rounded-2xl border p-3 text-left ${resources === value ? "border-brand bg-brand-tint" : "border-line bg-card hover:border-brand"}`}
+              >
+                <span className={`block text-sm font-bold ${resources === value ? "text-brand" : "text-ink"}`}>{label}</span>
+                <span className="mt-0.5 block text-xs text-muted">{hint}</span>
+              </button>
+            ))}
+          </div>
+          <label className="mt-2 flex flex-col gap-1 text-sm">
+            <span className="text-muted">{L("Anything else you have? (optional)", "और कुछ है? (वैकल्पिक)")}</span>
+            <input
+              value={resourcesNote}
+              onChange={(e) => setResourcesNote(e.target.value)}
+              maxLength={120}
+              placeholder={L("e.g. a torch and two cells", "जैसे: एक टॉर्च और दो सेल")}
+              className="rounded-pill border border-line bg-surface px-4 py-2.5"
+            />
+          </label>
+        </fieldset>
 
         <fieldset className="mt-5">
           <legend className="text-sm font-semibold text-ink">{L("Topics you will teach today, in order", "आज पढ़ाए जाने वाले विषय, क्रम से")}</legend>
