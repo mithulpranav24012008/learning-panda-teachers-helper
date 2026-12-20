@@ -19,7 +19,7 @@ const pill = (on: boolean) => `rounded-pill border px-4 py-2 text-sm font-semibo
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <fieldset>
+    <fieldset className="min-w-0">
       <legend className="text-sm font-semibold text-ink">{label}</legend>
       <div className="mt-2 flex flex-wrap items-center gap-2">{children}</div>
     </fieldset>
@@ -60,10 +60,10 @@ function NoSubjects() {
 }
 
 /** − n + control for small whole numbers. */
-function Stepper({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (n: number) => void; label: string }) {
-  const btn = "flex h-9 w-9 items-center justify-center rounded-full border border-line bg-card text-lg font-bold hover:border-brand disabled:opacity-40";
+function Stepper({ value, min, max, onChange, label, compact = false }: { value: number; min: number; max: number; onChange: (n: number) => void; label: string; compact?: boolean }) {
+  const btn = `flex shrink-0 items-center justify-center rounded-full border border-line bg-card font-bold leading-none hover:border-brand disabled:opacity-40 ${compact ? "h-7 w-7 text-base" : "h-9 w-9 text-lg"}`;
   return (
-    <span className="flex items-center gap-2" role="group" aria-label={label}>
+    <span className={`flex items-center ${compact ? "justify-center gap-1" : "gap-2"}`} role="group" aria-label={label}>
       <button type="button" className={btn} onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label={`${label}: −1`}>
         −
       </button>
@@ -73,7 +73,7 @@ function Stepper({ value, min, max, onChange, label }: { value: number; min: num
         max={max}
         value={value}
         onChange={(e) => onChange(Math.max(min, Math.min(max, Math.round(Number(e.target.value) || 0))))}
-        className="w-16 rounded-pill border border-line bg-surface px-2 py-1.5 text-center font-semibold"
+        className={`rounded-pill border border-line bg-surface text-center font-semibold tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${compact ? "w-10 px-1 py-1" : "w-16 px-2 py-1.5"}`}
         aria-label={label}
       />
       <button type="button" className={btn} onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={`${label}: +1`}>
@@ -231,7 +231,7 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
     setStatus(await post<TestResponse>("/api/test", { chapters, sections, minutes, topics: chosenTopics(topics, chapters), language }, hi, "test"));
   };
 
-  const th = "px-2 py-1.5 text-left text-xs font-bold uppercase tracking-wide text-muted";
+  const th = "px-1 py-2 text-center text-xs font-bold uppercase tracking-wide text-muted";
   return (
     <div className="flex flex-col gap-6">
       <form onSubmit={submit} aria-label={L("Make a test", "परीक्षा बनाइए")} className="flex flex-col gap-5 rounded-card border border-card-border bg-card p-5 shadow-card sm:p-6 print:hidden">
@@ -241,7 +241,8 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
           </div>
         </Field>
 
-        <fieldset>
+        {/* min-w-0: a fieldset is never narrower than its content by default, which stops the table scrolling on phones. */}
+        <fieldset className="min-w-0">
           <legend className="text-sm font-semibold text-ink">{L("Kinds of question (CBSE pattern)", "प्रश्नों के प्रकार (CBSE पैटर्न)")}</legend>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-muted">{L("Quick fill:", "जल्दी भरें:")}</span>
@@ -259,11 +260,21 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
               </button>
             ))}
           </div>
+          <p className="mt-2 text-xs text-muted sm:hidden">{L("Swipe the table sideways to see every column.", "सभी कॉलम देखने के लिए तालिका को बगल में खिसकाएँ।")}</p>
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-sm">
+            <table className="w-full min-w-[47rem] table-fixed border-collapse text-sm">
+              <colgroup>
+                <col className="w-[10.5rem]" />
+                <col />
+                <col />
+                <col />
+                <col className="w-[5rem]" />
+                <col />
+                <col className="w-[5.5rem]" />
+              </colgroup>
               <thead>
                 <tr className="border-b border-line">
-                  <th className={th}>{L("Kind", "प्रकार")}</th>
+                  <th className={`${th} text-left`}>{L("Kind", "प्रकार")}</th>
                   <th className={th}>{L("Questions", "प्रश्न")}</th>
                   <th className={th}>{L("Marks each", "प्रति प्रश्न अंक")}</th>
                   <th className={th}>{L("Easy", "आसान")}</th>
@@ -277,43 +288,47 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
                   const r = rows[f];
                   const name = hi ? h : en;
                   return (
-                    <tr key={f} className={`border-b border-line ${r.on ? "" : "text-muted"}`}>
-                      <td className="px-2 py-2">
-                        <label className="flex items-center gap-2 font-semibold">
-                          <input type="checkbox" checked={r.on} onChange={(e) => setRow(f, { on: e.target.checked })} className="accent-[var(--brand)]" />
+                    <tr key={f} className={`h-14 border-b border-line align-middle ${r.on ? "" : "text-muted"}`}>
+                      <td className="px-2">
+                        <label className="flex items-center gap-2 whitespace-nowrap font-semibold leading-tight">
+                          <input type="checkbox" checked={r.on} onChange={(e) => setRow(f, { on: e.target.checked })} className="shrink-0 accent-[var(--brand)]" />
                           {name}
                         </label>
                       </td>
                       {r.on ? (
                         <>
-                          <td className="px-2 py-2">
-                            <Stepper value={r.count} min={1} max={30} label={`${name}: ${L("questions", "प्रश्न")}`} onChange={(n) => setRow(f, { count: n })} />
+                          <td className="px-1">
+                            <Stepper compact value={r.count} min={1} max={30} label={`${name}: ${L("questions", "प्रश्न")}`} onChange={(n) => setRow(f, { count: n })} />
                           </td>
-                          <td className="px-2 py-2">
-                            <Stepper value={r.marks} min={1} max={10} label={`${name}: ${L("marks each", "प्रति प्रश्न अंक")}`} onChange={(n) => setRow(f, { marks: n })} />
+                          <td className="px-1">
+                            <Stepper compact value={r.marks} min={1} max={10} label={`${name}: ${L("marks each", "प्रति प्रश्न अंक")}`} onChange={(n) => setRow(f, { marks: n })} />
                           </td>
-                          <td className="px-2 py-2">
-                            <Stepper value={r.easy} min={0} max={r.count - r.challenging} label={`${name}: ${L("easy", "आसान")}`} onChange={(n) => setRow(f, { easy: n })} />
+                          <td className="px-1">
+                            <Stepper compact value={r.easy} min={0} max={r.count - r.challenging} label={`${name}: ${L("easy", "आसान")}`} onChange={(n) => setRow(f, { easy: n })} />
                           </td>
-                          <td className="px-2 py-2 text-center font-semibold" aria-label={`${name}: ${L("medium", "मध्यम")}`}>{r.count - r.easy - r.challenging}</td>
-                          <td className="px-2 py-2">
-                            <Stepper value={r.challenging} min={0} max={r.count - r.easy} label={`${name}: ${L("challenging", "कठिन")}`} onChange={(n) => setRow(f, { challenging: n })} />
+                          <td className="px-1 text-center" aria-label={`${name}: ${L("medium", "मध्यम")}`}>
+                            <span className="inline-block w-10 rounded-pill bg-brand-tint py-1 text-center font-semibold tabular-nums text-brand">{r.count - r.easy - r.challenging}</span>
                           </td>
-                          <td className="px-2 py-2 text-right font-semibold">{r.count * r.marks}</td>
+                          <td className="px-1">
+                            <Stepper compact value={r.challenging} min={0} max={r.count - r.easy} label={`${name}: ${L("challenging", "कठिन")}`} onChange={(n) => setRow(f, { challenging: n })} />
+                          </td>
+                          <td className="px-2 text-right font-semibold tabular-nums">{r.count * r.marks}</td>
                         </>
                       ) : (
-                        <td colSpan={6} className="px-2 py-2 text-xs">{L("Not in this paper", "इस प्रश्नपत्र में नहीं")}</td>
+                        <td colSpan={6} className="px-2 text-center text-xs">{L("Not in this paper", "इस प्रश्नपत्र में नहीं")}</td>
                       )}
                     </tr>
                   );
                 })}
               </tbody>
               <tfoot>
-                <tr>
-                  <td className="px-2 py-2 font-bold">{L("Total", "कुल")}</td>
-                  <td className="px-2 py-2 font-semibold">{chosen.reduce((a, [, r]) => a + r.count, 0)}</td>
+                <tr className="h-12 align-middle">
+                  <td className="px-2 font-bold">{L("Total", "कुल")}</td>
+                  <td className="px-1 text-center font-semibold tabular-nums">
+                    {chosen.reduce((a, [, r]) => a + r.count, 0)} {L("questions", "प्रश्न")}
+                  </td>
                   <td colSpan={4} />
-                  <td className={`px-2 py-2 text-right font-display text-lg font-bold ${total > 100 ? "text-danger" : "text-brand"}`} aria-live="polite" data-total-marks={total}>
+                  <td className={`whitespace-nowrap px-2 text-right font-display text-lg font-bold tabular-nums ${total > 100 ? "text-danger" : "text-brand"}`} aria-live="polite" data-total-marks={total}>
                     {total} {L("marks", "अंक")}
                   </td>
                 </tr>
