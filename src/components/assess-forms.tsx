@@ -9,6 +9,11 @@ import { HomeworkView, TestView } from "./assess-view";
 
 type Status<T> = { state: "idle" } | { state: "loading" } | { state: "done"; res: T } | { state: "message"; text: string; tone: "error" | "info" };
 
+/** Only chapters that are still chosen and have topics ticked. */
+function chosenTopics(topics: Record<string, string[]>, chapters: string[]) {
+  return Object.fromEntries(Object.entries(topics).filter(([k, t]) => chapters.includes(k) && t.length));
+}
+
 const pill = (on: boolean) => `rounded-pill border px-4 py-2 text-sm font-semibold ${on ? "border-brand bg-brand-tint text-brand" : "border-line bg-card hover:border-brand"}`;
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -56,6 +61,7 @@ function NoSubjects() {
 /** Homework generator: chapters, time at home, difficulty, review questions, language. */
 export function HomeworkGenerator({ groups, defaultLanguage }: { groups: ChapterGroup[]; defaultLanguage: "en" | "hi" }) {
   const [chapters, setChapters] = useState<string[]>([]);
+  const [topics, setTopics] = useState<Record<string, string[]>>({});
   const [minutes, setMinutes] = useState(30);
   const [difficulty, setDifficulty] = useState<"easy" | "mixed" | "challenging">("mixed");
   const [review, setReview] = useState(true);
@@ -69,7 +75,7 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
     e.preventDefault();
     if (!chapters.length || status.state === "loading") return;
     setStatus({ state: "loading" });
-    setStatus(await post<HomeworkResponse>("/api/homework", { chapters, minutes, difficulty, include_review: review, language }, hi, "homework"));
+    setStatus(await post<HomeworkResponse>("/api/homework", { chapters, minutes, difficulty, include_review: review, topics: chosenTopics(topics, chapters), language }, hi, "homework"));
   };
 
   return (
@@ -77,7 +83,7 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
       <form onSubmit={submit} aria-label={L("Make homework", "गृहकार्य बनाइए")} className="flex flex-col gap-5 rounded-card border border-card-border bg-card p-5 shadow-card sm:p-6 print:hidden">
         <Field label={L("Chapters", "अध्याय")}>
           <div className="w-full">
-            <ChapterPicker groups={groups} value={chapters} onChange={setChapters} max={4} hi={hi} />
+            <ChapterPicker groups={groups} value={chapters} onChange={setChapters} topics={topics} onTopicsChange={setTopics} max={4} hi={hi} />
           </div>
         </Field>
         <Field label={L("Time at home", "घर पर समय")}>
@@ -137,6 +143,7 @@ type Format = (typeof FORMATS)[number][0];
 /** Test generator: chapters, total marks, duration, question formats, difficulty, language. */
 export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGroup[]; defaultLanguage: "en" | "hi" }) {
   const [chapters, setChapters] = useState<string[]>([]);
+  const [topics, setTopics] = useState<Record<string, string[]>>({});
   const [marks, setMarks] = useState(20);
   const [minutes, setMinutes] = useState(40);
   const [formats, setFormats] = useState<Format[]>(FORMATS.map((f) => f[0]));
@@ -151,7 +158,7 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
     e.preventDefault();
     if (!chapters.length || !formats.length || status.state === "loading") return;
     setStatus({ state: "loading" });
-    setStatus(await post<TestResponse>("/api/test", { chapters, total_marks: marks, minutes, formats, difficulty, language }, hi, "test"));
+    setStatus(await post<TestResponse>("/api/test", { chapters, total_marks: marks, minutes, formats, difficulty, topics: chosenTopics(topics, chapters), language }, hi, "test"));
   };
 
   return (
@@ -159,7 +166,7 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
       <form onSubmit={submit} aria-label={L("Make a test", "परीक्षा बनाइए")} className="flex flex-col gap-5 rounded-card border border-card-border bg-card p-5 shadow-card sm:p-6 print:hidden">
         <Field label={L("Chapters", "अध्याय")}>
           <div className="w-full">
-            <ChapterPicker groups={groups} value={chapters} onChange={setChapters} max={6} hi={hi} />
+            <ChapterPicker groups={groups} value={chapters} onChange={setChapters} topics={topics} onTopicsChange={setTopics} max={6} hi={hi} />
           </div>
         </Field>
         <Field label={L("Total marks", "पूर्णांक")}>

@@ -5,6 +5,8 @@ import { errorStatus, gemini, models, withRetry } from "../lib/gemini/client";
 import type { SearchHit } from "../lib/search/types";
 import { HomeworkSchema, TestSchema, homeworkClaims, paperBlueprint, testClaims, totalMarks, type BlueprintRow, type Homework, type TestPaper } from "./assess-schema";
 import { sourceBlocks, spreadChunks, toSourceRef } from "./retrieve";
+import { chapterTopics } from "../lib/syllabus/topics";
+import { searchDb } from "../lib/search/db";
 import type { SourceRef, Warning } from "./types";
 import { checkGrounding, dropBadIds } from "./verify";
 
@@ -22,6 +24,8 @@ export interface HomeworkRequest {
   minutes: number;
   difficulty: "easy" | "mixed" | "challenging";
   include_review: boolean;
+  /** Chosen topics per chapter; a chapter left out (or with an empty list) means the whole chapter. */
+  topics?: Record<string, string[]>;
   language: "en" | "hi";
 }
 
@@ -31,13 +35,15 @@ export interface TestRequest {
   minutes: number;
   formats: ("mcq" | "assertion_reason" | "short_answer" | "long_answer" | "case_based")[];
   difficulty: "easy" | "mixed" | "challenging";
+  topics?: Record<string, string[]>;
   language: "en" | "hi";
 }
 
 interface Meta {
   model: string;
   ms: number;
-  chapters: { key: string; title: string; class: number; subject: string }[];
+  /** `topics` lists the chosen topics ("11.4 Ohm's Law; …"); empty means the whole chapter. */
+  chapters: { key: string; title: string; class: number; subject: string; topics?: string }[];
   grounding: { claims: number; unsupported: number | null };
 }
 
@@ -68,12 +74,41 @@ export interface AssessError {
   message: string;
 }
 
-/** Chunks spread through each chosen chapter, plus a few from the other-language edition for Hindi output. */
-export function chapterSources(keys: string[], language: "en" | "hi", perChapter: number): SearchHit[] {
+/** The passages of the chosen topics of a chapter, spread evenly if there are more than `limit`. */
+function topicChunks(key: string, topicIds: string[], limit: number): SearchHit[] {
+  const ids = chapterTopics(key).filter((t) => topicIds.includes(t.id)).flatMap((t) => t.chunkIds);
+  const unique = [...new Set(ids)];
+  if (!unique.length) return [];
+  const pick = unique.length <= limit ? unique : Array.from({ length: limit }, (_, i) => unique[Math.round((i * (unique.length - 1)) / (limit - 1))]);
+  const rows = searchDb()
+    .prepare(
+      `SELECT id, book_code, class, subject, medium, part, chapter, chapter_title, section, page_start, page_end,
+              quality, pair_book_code, text
+       FROM chunks WHERE id IN (${pick.map(() => "?").join(",")}) ORDER BY id`,
+    )
+    .all(...pick) as Omit<SearchHit, "score" | "ranks">[];
+  return rows.map((r) => ({ ...r, score: 0, ranks: {} }));
+}
+
+/** "11.4 Ohm's Law; 11.6.1 Resistors in Series" for the chosen topics of a chapter, or "" for the whole chapter. */
+export function topicNames(key: string, topicIds: string[] | undefined): string {
+  if (!topicIds?.length) return "";
+  return chapterTopics(key)
+    .filter((t) => topicIds.includes(t.id))
+    .map((t) => `${t.id} ${t.title}`)
+    .join("; ");
+}
+
+/**
+ * Chunks for each chosen chapter: only the chosen topics' pages when topics are picked, otherwise spread
+ * through the whole chapter; plus a few from the other-language edition for Hindi output.
+ */
+export function chapterSources(keys: string[], language: "en" | "hi", perChapter: number, topics: Record<string, string[]> = {}): SearchHit[] {
   const out: SearchHit[] = [];
   for (const key of keys) {
     const [book, ch] = key.split(":");
-    const hits = spreadChunks(book, Number(ch), perChapter);
+    const chosen = topics[key]?.length ? topicChunks(key, topics[key], perChapter + 2) : [];
+    const hits = chosen.length ? chosen : spreadChunks(book, Number(ch), perChapter);
     out.push(...hits);
     const pair = hits[0]?.pair_book_code;
     const wrongMedium = hits[0] && hits[0].medium !== language;
@@ -247,10 +282,11 @@ async function generateChecked<T>(
 
 export async function runHomework(req: HomeworkRequest): Promise<HomeworkResponse | AssessError> {
   const t0 = Date.now();
-  const sources = chapterSources(req.chapters, req.language, req.chapters.length > 2 ? 5 : 7);
+  const sources = chapterSources(req.chapters, req.language, req.chapters.length > 2 ? 5 : 7, req.topics);
   if (!sources.length) return { kind: "not_found", message: "Those chapters are not in the books." };
   const message = [
-    `CHAPTERS: ${chapterList(sources, req.chapters).map((c) => `${c.title} (Class ${c.class} ${c.subject})`).join("; ")}`,
+    `CHAPTERS: ${chapterList(sources, req.chapters).map((c) => `${c.title} (Class ${c.class} ${c.subject})${topicNames(c.key, req.topics?.[c.key]) ? ` — ONLY these topics: ${topicNames(c.key, req.topics?.[c.key])}` : ""}`).join("; ")}`,
+    ...(Object.values(req.topics ?? {}).some((t) => t.length) ? ["Set questions only on the topics listed for each chapter (the whole chapter where none are listed)."] : []),
     `TIME AT HOME: about ${req.minutes} minutes`,
     `DIFFICULTY: ${req.difficulty}`,
     `REVIEW QUESTIONS FROM EARLIER IDEAS: ${req.include_review ? "yes, 1-2" : "no"}`,
@@ -262,7 +298,7 @@ export async function runHomework(req: HomeworkRequest): Promise<HomeworkRespons
   if (Math.abs(doc.estimated_minutes - req.minutes) > Math.max(10, req.minutes * 0.4)) {
     warnings.push({ code: "partial", message: `This homework is estimated at ${doc.estimated_minutes} minutes, not the ${req.minutes} you asked for.` });
   }
-  return { kind: "homework", homework: doc, request: req, sources: citedFirst(sources, doc), warnings, answer_flags: keyProblems, meta: meta(model, t0, sources, req.chapters, check) };
+  return { kind: "homework", homework: doc, request: req, sources: citedFirst(sources, doc), warnings, answer_flags: keyProblems, meta: meta(model, t0, sources, req.chapters, check, req.topics) };
 }
 
 const FORMAT_NAMES: Record<BlueprintRow["format"], string> = {
@@ -291,10 +327,11 @@ export function applyBlueprint(t: TestPaper, plan: BlueprintRow[]): { test: Test
 export async function runTest(req: TestRequest): Promise<TestResponse | AssessError> {
   const t0 = Date.now();
   const plan = paperBlueprint(req.total_marks, req.formats);
-  const sources = chapterSources(req.chapters, req.language, req.chapters.length > 3 ? 5 : 8);
+  const sources = chapterSources(req.chapters, req.language, req.chapters.length > 3 ? 5 : 8, req.topics);
   if (!sources.length) return { kind: "not_found", message: "Those chapters are not in the books." };
   const message = [
-    `CHAPTERS: ${chapterList(sources, req.chapters).map((c) => `${c.title} (Class ${c.class} ${c.subject})`).join("; ")}`,
+    `CHAPTERS: ${chapterList(sources, req.chapters).map((c) => `${c.title} (Class ${c.class} ${c.subject})${topicNames(c.key, req.topics?.[c.key]) ? ` — ONLY these topics: ${topicNames(c.key, req.topics?.[c.key])}` : ""}`).join("; ")}`,
+    ...(Object.values(req.topics ?? {}).some((t) => t.length) ? ["Set questions only on the topics listed for each chapter (the whole chapter where none are listed)."] : []),
     `TOTAL MARKS: ${req.total_marks}`,
     `DURATION: ${req.minutes} minutes`,
     `PAPER STRUCTURE (follow exactly: one section per line, in this order, with exactly this many questions; the marks are set from this):`,
@@ -311,7 +348,7 @@ export async function runTest(req: TestRequest): Promise<TestResponse | AssessEr
   if (sum !== req.total_marks) {
     warnings.push({ code: "partial", message: `The questions add up to ${sum} marks, not ${req.total_marks}. Adjust a question's marks before printing.` });
   }
-  return { kind: "test", test: doc, request: req, sources: citedFirst(sources, doc), warnings, answer_flags: keyProblems, meta: meta(model, t0, sources, req.chapters, check) };
+  return { kind: "test", test: doc, request: req, sources: citedFirst(sources, doc), warnings, answer_flags: keyProblems, meta: meta(model, t0, sources, req.chapters, check, req.topics) };
 }
 
 function keyWarnings(problems: { id: number; problem: string }[], language: "en" | "hi"): Warning[] {
@@ -333,11 +370,11 @@ function citedFirst(sources: SearchHit[], doc: object): SourceRef[] {
   return [...sources.filter((s) => cited.has(s.id)), ...sources.filter((s) => !cited.has(s.id))].slice(0, 12).map(toSourceRef);
 }
 
-function meta(model: string, t0: number, sources: SearchHit[], keys: string[], check: Awaited<ReturnType<typeof checkGrounding>>): Meta {
+function meta(model: string, t0: number, sources: SearchHit[], keys: string[], check: Awaited<ReturnType<typeof checkGrounding>>, topics?: Record<string, string[]>): Meta {
   return {
     model,
     ms: Date.now() - t0,
-    chapters: chapterList(sources, keys),
+    chapters: chapterList(sources, keys).map((c) => ({ ...c, topics: topicNames(c.key, topics?.[c.key]) })),
     grounding: { claims: check.claims.length, unsupported: check.skipped ? null : check.unsupported.length },
   };
 }

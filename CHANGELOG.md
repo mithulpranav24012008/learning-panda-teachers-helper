@@ -2,6 +2,14 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Topics inside a chapter for homework and tests
+
+- Each chosen chapter in the homework and test generators now has a **Topics** drop-down (opens below the chapter, fits narrow screens). Untick all for the whole chapter, or pick sections such as "11.4 Ohm's Law" and "11.6.1 Resistors in Series".
+- Topics come from the chapter's own numbered headings (`src/lib/syllabus/topics.ts`): activities, figures, exercises, worked solutions and summaries are skipped; headings broken across PDF lines are rejoined; capitals are tidied. Chapters without numbers (e.g. Geography) use their headings printed in capitals; stories and poems have none. Scanned Hindi editions whose headings run into the text borrow the names and pages of the other edition (same numbering); clean Hindi editions keep their Hindi titles.
+- Every topic knows which passages it covers, so the generator reads only those pages and is told to set questions only on those topics; the sheet's header names them. `GET /api/chapter-topics?chapter=jesc1:11`.
+- Live check: homework on "4.3 Solution of a Quadratic Equation by Factorisation" only — every question on factorising, sources only from pages 4–8, no answer-key flags.
+- Tests: +4 unit tests (186); the e2e homework test now narrows Electricity to 11.4 Ohm's Law (14/14).
+
 ## 21 Dec 2026 — Homework generator and test generator
 
 - Two new tabs. Both pick chapters from the teacher's own subjects (Settings), read each chapter from start to end (`spreadChunks`), write in English or Hindi, check every answer against the NCERT pages (one retry if more than a quarter is unsupported), save to History, and print for students or with answers.

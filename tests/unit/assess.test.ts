@@ -75,3 +75,50 @@ describe("homework and test requests", () => {
     expect(TestRequestBody.safeParse({ ...t, formats: ["essay"] }).success).toBe(false);
   });
 });
+
+describe("chapter topics", async () => {
+  const { topicsFromChunks, tidyTitle } = await import("@/lib/syllabus/topics");
+
+  it("tidy titles printed in capitals", () => {
+    expect(tidyTitle("ELECTRIC CURRENT AND CIRCUIT")).toBe("Electric Current and Circuit");
+    expect(tidyTitle("What did Liberal Nationalism Stand for?")).toBe("What did Liberal Nationalism Stand for?");
+  });
+
+  it("find numbered sections with their passages, skipping activities, figures and exercises", () => {
+    const chunks = [
+      { id: "c1", text: "## CHAPTER\nIntro text\n### 11.1 ELECTRIC CURRENT AND CIRCUIT\nbody" },
+      { id: "c2", text: "more body\n### Activity 11.1\nsteps\n### Fig. 11.2" },
+      { id: "c3", text: "### 11.5 FA\n### CTORS ON WHICH THE RESISTANCE OF A\n### CONDUCTOR DEPENDS\nbody" },
+      { id: "c4", text: "### 11.6.1 Resistors in Series\nbody\n### EXERCISE 11.1\nq" },
+    ];
+    const t = topicsFromChunks(chunks, 11);
+    expect(t.map((x) => [x.id, x.title])).toEqual([
+      ["11.1", "Electric Current and Circuit"],
+      ["11.5", "Factors on Which the Resistance of a Conductor Depends"],
+      ["11.6.1", "Resistors in Series"],
+    ]);
+    expect(t[0].chunkIds).toEqual(["c1", "c2", "c3"]);
+    expect(t[2].chunkIds).toEqual(["c4"]);
+    // "Solution of …" is a real section in Chapter 4, not a worked solution.
+    expect(topicsFromChunks([{ id: "a", text: "### 4.2 Quadratic Equations" }, { id: "b", text: "### Solution :\n### 4.3 Solution of a Quadratic Equation by Factorisation" }], 4).map((x) => x.id)).toEqual(["4.2", "4.3"]);
+  });
+
+  it("fall back to headings printed in capitals, and find none in a story", () => {
+    const geo = topicsFromChunks(
+      [
+        { id: "g1", text: "### DEVELOPMENT OF RESOURCES\ntext\n### Sustainable development" },
+        { id: "g2", text: "### RESOURCE PLANNING\n### EXERCISES\n### LAND DEGRADATION AND CONSERVATION\n### MEASURES" },
+      ],
+      1,
+    );
+    expect(geo.map((x) => x.title)).toEqual(["Development of Resources", "Resource Planning", "Land Degradation and Conservation Measures"]);
+    expect(topicsFromChunks([{ id: "s", text: "### The Last Lesson\n### Alphonse Daudet\nIt was a story." }], 1)).toEqual([]);
+  });
+
+  it("are accepted per chapter in homework and test requests", () => {
+    const base = { chapters: ["jesc1:11"], minutes: 30, language: "en" };
+    expect(HomeworkRequestBody.safeParse({ ...base, topics: { "jesc1:11": ["11.4", "11.6.1"] } }).success).toBe(true);
+    expect(HomeworkRequestBody.safeParse({ ...base, topics: { "jesc1:11": ["Ohm's law"] } }).success).toBe(false);
+    expect(HomeworkRequestBody.safeParse({ ...base, topics: { "not a chapter": ["11.4"] } }).success).toBe(false);
+  });
+});

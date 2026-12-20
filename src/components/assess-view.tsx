@@ -115,7 +115,7 @@ export function HomeworkView({ res }: { res: HomeworkResponse }) {
         <div>
           <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{h.title}</h2>
           <p className="mt-1 text-sm text-muted">
-            {res.meta.chapters.map((c) => c.title).join(" · ")} · ~{h.estimated_minutes} {L(ui, "min", "मिनट")}
+            {res.meta.chapters.map((c) => (c.topics ? `${c.title} (${c.topics})` : c.title)).join(" · ")} · ~{h.estimated_minutes} {L(ui, "min", "मिनट")}
           </p>
         </div>
         <Toolbar ui={ui} showAnswers={showAnswers} setShowAnswers={setShowAnswers} copyText={text} />
@@ -191,7 +191,7 @@ export function TestView({ res }: { res: TestResponse }) {
     <article lang={ui} className="flex flex-col gap-4" aria-label={t.title}>
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <p className="text-sm text-muted">
-          {res.meta.chapters.map((c) => c.title).join(" · ")}
+          {res.meta.chapters.map((c) => (c.topics ? `${c.title} (${c.topics})` : c.title)).join(" · ")}
         </p>
         <Toolbar ui={ui} showAnswers={showAnswers} setShowAnswers={setShowAnswers} copyText={text} />
       </div>

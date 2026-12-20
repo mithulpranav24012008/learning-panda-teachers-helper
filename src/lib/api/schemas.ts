@@ -50,6 +50,11 @@ export const PlanRequestBody = z
 const ChapterKey = z.string().regex(/^[a-z]{4,5}\d:\d{1,2}$/, "Pick chapters from the list.");
 const Difficulty = z.enum(["easy", "mixed", "challenging"]).default("mixed");
 
+/** Optional topics per chosen chapter ({ "jesc1:11": ["11.4", "11.6.1"] }); a chapter left out means all of it. */
+const TopicChoice = z
+  .record(z.string().regex(/^[a-z]{4,5}\d:\d{1,2}$/), z.array(z.string().regex(/^\d{1,2}(\.\d{1,2}){0,2}$/)).max(30))
+  .optional();
+
 /** Body of POST /api/homework. */
 export const HomeworkRequestBody = z
   .object({
@@ -57,6 +62,7 @@ export const HomeworkRequestBody = z
     minutes: z.number().int().min(10, "Homework needs at least 10 minutes.").max(120, "Keep homework under 2 hours."),
     difficulty: Difficulty,
     include_review: z.boolean().default(true),
+    topics: TopicChoice,
     language: z.enum(["en", "hi"]),
   })
   .strict();
@@ -69,6 +75,7 @@ export const TestRequestBody = z
     minutes: z.number().int().min(10).max(180),
     formats: z.array(z.enum(["mcq", "assertion_reason", "short_answer", "long_answer", "case_based"])).min(1, "Pick at least one kind of question."),
     difficulty: Difficulty,
+    topics: TopicChoice,
     language: z.enum(["en", "hi"]),
   })
   .strict();

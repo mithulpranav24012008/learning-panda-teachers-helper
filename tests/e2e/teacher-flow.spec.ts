@@ -163,11 +163,16 @@ test("the homework generator makes a sheet with an answer key for the teacher's 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Homework generator" }).click();
   await expect(page).toHaveURL(/\/homework$/);
   await page.getByRole("checkbox", { name: "11. Electricity", exact: true }).check();
+  // Narrow it to one topic of the chapter.
+  await page.getByRole("button", { name: "Choose topics: 11. Electricity" }).click();
+  await page.getByRole("checkbox", { name: /^11\.4 Ohm/ }).check();
+  await expect(page.getByRole("button", { name: "Choose topics: 11. Electricity" })).toHaveText(/1 topic/);
   await page.getByRole("button", { name: "20 min" }).click();
   await page.getByRole("button", { name: "Make homework" }).click();
   const sheet = page.getByRole("article");
   await expect(page.getByRole("button", { name: "Show answer key" })).toBeVisible({ timeout: 150_000 });
   expect(await sheet.locator("section > ol > li").count()).toBeGreaterThanOrEqual(3);
+  await expect(sheet.locator("header")).toContainText("11.4 Ohm");
   await expect(sheet.getByText("Answer:")).toHaveCount(0);
   await page.getByRole("button", { name: "Show answer key" }).click();
   await expect(sheet.getByText("Answer:").first()).toBeVisible();
