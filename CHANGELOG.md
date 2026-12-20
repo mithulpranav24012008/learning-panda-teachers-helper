@@ -2,6 +2,12 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Homework by number of questions and difficulty split
+
+- The homework generator asks for the **number of questions** (2–20) and **how many easy** and **how many challenging** (the rest are medium, shown live) instead of the time at home and one difficulty setting.
+- Gemini writes exactly that split, labels each question's difficulty and orders them easy to challenging; if the sheet does not match the request the teacher is told. Each question shows its Easy / Medium / Challenging label and the header shows the split (e.g. "6 questions (3 easy, 2 medium, 1 challenging)"). Older saved sheets still show their "challenge" label.
+- Live check: 6 questions asked as 3 / 2 / 1 came back exactly 3 easy, 2 medium, 1 challenging. Tests: +1 unit test (187); the e2e homework test sets 5 questions (2 easy, 1 challenging) and checks the split (14/14).
+
 ## 21 Dec 2026 — Topics inside a chapter for homework and tests
 
 - Each chosen chapter in the homework and test generators now has a **Topics** drop-down (opens below the chapter, fits narrow screens). Untick all for the whole chapter, or pick sections such as "11.4 Ohm's Law" and "11.6.1 Resistors in Series".

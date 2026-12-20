@@ -17,7 +17,7 @@ export const HomeworkSchema = z.object({
   title: z.string(),
   in_syllabus: z.boolean(),
   instructions: z.string().describe("1-2 sentences for students: how to do it and how long it should take"),
-  estimated_minutes: z.number().describe("How long an average student needs"),
+  estimated_minutes: z.number().describe("How long an average student needs for the whole sheet"),
   questions: z
     .array(
       z.object({
@@ -27,7 +27,7 @@ export const HomeworkSchema = z.object({
         level: z.enum(BLOOM_LEVELS),
         chapter: z.string().describe("Which chosen chapter it is from"),
         is_review: z.boolean().describe("true for a question that brings back an earlier idea (spaced practice)"),
-        is_challenge: z.boolean().describe("true for the optional stretch question"),
+        difficulty: z.enum(["easy", "medium", "challenging"]).describe("As set by the NUMBER OF QUESTIONS split"),
         answer: Answer,
       }),
     )

@@ -33,6 +33,12 @@ const BLOOM: Record<BloomLevel, { en: string; hi: string }> = {
   create: { en: "Create", hi: "सृजन" },
 };
 
+const DIFFICULTY: Record<"easy" | "medium" | "challenging", { en: string; hi: string }> = {
+  easy: { en: "Easy", hi: "आसान" },
+  medium: { en: "Medium", hi: "मध्यम" },
+  challenging: { en: "Challenging", hi: "कठिन" },
+};
+
 const HW_TYPE: Record<string, { en: string; hi: string }> = {
   short_answer: { en: "Short answer", hi: "लघु उत्तर" },
   long_answer: { en: "Long answer", hi: "दीर्घ उत्तर" },
@@ -115,7 +121,10 @@ export function HomeworkView({ res }: { res: HomeworkResponse }) {
         <div>
           <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{h.title}</h2>
           <p className="mt-1 text-sm text-muted">
-            {res.meta.chapters.map((c) => (c.topics ? `${c.title} (${c.topics})` : c.title)).join(" · ")} · ~{h.estimated_minutes} {L(ui, "min", "मिनट")}
+            {res.meta.chapters.map((c) => (c.topics ? `${c.title} (${c.topics})` : c.title)).join(" · ")} · {h.questions.length} {L(ui, "questions", "प्रश्न")}
+            {h.questions.some((q) => q.difficulty) &&
+              ` (${(["easy", "medium", "challenging"] as const).map((d) => `${h.questions.filter((q) => q.difficulty === d).length} ${DIFFICULTY[d][ui].toLowerCase()}`).join(", ")})`}
+            {" · "}~{h.estimated_minutes} {L(ui, "min", "मिनट")}
           </p>
         </div>
         <Toolbar ui={ui} showAnswers={showAnswers} setShowAnswers={setShowAnswers} copyText={text} />
@@ -132,7 +141,9 @@ export function HomeworkView({ res }: { res: HomeworkResponse }) {
                   <span className="chip py-0.5">{HW_TYPE[q.type]?.[ui] ?? q.type}</span>
                   <span className="chip chip-green py-0.5">{BLOOM[q.level][ui]}</span>
                   {q.is_review && <span className="chip chip-gold py-0.5">{L(ui, "Review", "दोहराव")}</span>}
-                  {q.is_challenge && <span className="chip chip-gold py-0.5">{L(ui, "Challenge (optional)", "चुनौती (वैकल्पिक)")}</span>}
+                  {q.difficulty && <span className={`chip py-0.5 ${q.difficulty === "challenging" ? "chip-gold" : ""}`}>{DIFFICULTY[q.difficulty][ui]}</span>}
+                  {/* Sheets saved before the difficulty split marked one optional challenge question. */}
+                  {(q as { is_challenge?: boolean }).is_challenge && <span className="chip chip-gold py-0.5">{L(ui, "Challenge (optional)", "चुनौती (वैकल्पिक)")}</span>}
                 </div>
                 <p className="mt-1.5"><MathText text={q.question} /></p>
                 <Options options={q.options} />

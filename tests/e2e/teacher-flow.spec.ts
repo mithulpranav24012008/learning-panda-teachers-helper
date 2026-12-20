@@ -167,12 +167,17 @@ test("the homework generator makes a sheet with an answer key for the teacher's 
   await page.getByRole("button", { name: "Choose topics: 11. Electricity" }).click();
   await page.getByRole("checkbox", { name: /^11\.4 Ohm/ }).check();
   await expect(page.getByRole("button", { name: "Choose topics: 11. Electricity" })).toHaveText(/1 topic/);
-  await page.getByRole("button", { name: "20 min" }).click();
+  // 5 questions: 2 easy, 1 challenging, so 2 medium.
+  await page.getByRole("spinbutton", { name: "Number of questions" }).fill("5");
+  await page.getByRole("spinbutton", { name: "Easy questions" }).fill("2");
+  await page.getByRole("spinbutton", { name: "Challenging questions" }).fill("1");
+  await expect(page.getByText("Medium (the rest)").locator("..")).toContainText("2");
   await page.getByRole("button", { name: "Make homework" }).click();
   const sheet = page.getByRole("article");
   await expect(page.getByRole("button", { name: "Show answer key" })).toBeVisible({ timeout: 150_000 });
   expect(await sheet.locator("section > ol > li").count()).toBeGreaterThanOrEqual(3);
   await expect(sheet.locator("header")).toContainText("11.4 Ohm");
+  await expect(sheet.locator("header")).toContainText(/\d+ questions \(\d+ easy, \d+ medium, \d+ challenging\)/);
   await expect(sheet.getByText("Answer:")).toHaveCount(0);
   await page.getByRole("button", { name: "Show answer key" }).click();
   await expect(sheet.getByText("Answer:").first()).toBeVisible();

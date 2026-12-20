@@ -59,13 +59,15 @@ const TopicChoice = z
 export const HomeworkRequestBody = z
   .object({
     chapters: z.array(ChapterKey).min(1, "Pick at least one chapter.").max(4, "Pick at most 4 chapters for one homework."),
-    minutes: z.number().int().min(10, "Homework needs at least 10 minutes.").max(120, "Keep homework under 2 hours."),
-    difficulty: Difficulty,
+    questions: z.number().int().min(2, "Ask for at least 2 questions.").max(20, "Ask for at most 20 questions."),
+    easy: z.number().int().min(0),
+    challenging: z.number().int().min(0),
     include_review: z.boolean().default(true),
     topics: TopicChoice,
     language: z.enum(["en", "hi"]),
   })
-  .strict();
+  .strict()
+  .refine((h) => h.easy + h.challenging <= h.questions, { message: "Easy and challenging questions cannot be more than the total." });
 
 /** Body of POST /api/test. */
 export const TestRequestBody = z

@@ -58,12 +58,38 @@ function NoSubjects() {
   );
 }
 
-/** Homework generator: chapters, time at home, difficulty, review questions, language. */
+/** − n + control for small whole numbers. */
+function Stepper({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (n: number) => void; label: string }) {
+  const btn = "flex h-9 w-9 items-center justify-center rounded-full border border-line bg-card text-lg font-bold hover:border-brand disabled:opacity-40";
+  return (
+    <span className="flex items-center gap-2" role="group" aria-label={label}>
+      <button type="button" className={btn} onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label={`${label}: −1`}>
+        −
+      </button>
+      <input
+        type="number"
+        min={min}
+        max={max}
+        value={value}
+        onChange={(e) => onChange(Math.max(min, Math.min(max, Math.round(Number(e.target.value) || 0))))}
+        className="w-16 rounded-pill border border-line bg-surface px-2 py-1.5 text-center font-semibold"
+        aria-label={label}
+      />
+      <button type="button" className={btn} onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={`${label}: +1`}>
+        +
+      </button>
+    </span>
+  );
+}
+
+/** Homework generator: chapters (and topics), number of questions, how many easy and challenging, review questions, language. */
 export function HomeworkGenerator({ groups, defaultLanguage }: { groups: ChapterGroup[]; defaultLanguage: "en" | "hi" }) {
   const [chapters, setChapters] = useState<string[]>([]);
   const [topics, setTopics] = useState<Record<string, string[]>>({});
-  const [minutes, setMinutes] = useState(30);
-  const [difficulty, setDifficulty] = useState<"easy" | "mixed" | "challenging">("mixed");
+  const [count, setCount] = useState(6);
+  const [easy, setEasy] = useState(3);
+  const [challenging, setChallenging] = useState(1);
+  const medium = count - easy - challenging;
   const [review, setReview] = useState(true);
   const [language, setLanguage] = useState<"en" | "hi">(defaultLanguage);
   const [status, setStatus] = useState<Status<HomeworkResponse>>({ state: "idle" });
@@ -75,7 +101,7 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
     e.preventDefault();
     if (!chapters.length || status.state === "loading") return;
     setStatus({ state: "loading" });
-    setStatus(await post<HomeworkResponse>("/api/homework", { chapters, minutes, difficulty, include_review: review, topics: chosenTopics(topics, chapters), language }, hi, "homework"));
+    setStatus(await post<HomeworkResponse>("/api/homework", { chapters, questions: count, easy, challenging, include_review: review, topics: chosenTopics(topics, chapters), language }, hi, "homework"));
   };
 
   return (
@@ -86,26 +112,34 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
             <ChapterPicker groups={groups} value={chapters} onChange={setChapters} topics={topics} onTopicsChange={setTopics} max={4} hi={hi} />
           </div>
         </Field>
-        <Field label={L("Time at home", "घर पर समय")}>
-          {[15, 20, 30, 45, 60].map((m) => (
-            <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)} className={pill(minutes === m)}>
-              {m} {L("min", "मिनट")}
-            </button>
-          ))}
+        <Field label={L("Number of questions", "प्रश्नों की संख्या")}>
+          <Stepper
+            value={count}
+            min={2}
+            max={20}
+            label={L("Number of questions", "प्रश्नों की संख्या")}
+            onChange={(n) => {
+              setCount(n);
+              // Keep the split inside the new total: trim challenging first, then easy.
+              const c = Math.min(challenging, n);
+              setChallenging(c);
+              setEasy(Math.min(easy, n - c));
+            }}
+          />
         </Field>
-        <Field label={L("Difficulty", "कठिनाई")}>
-          {(
-            [
-              ["easy", L("Easy", "आसान")],
-              ["mixed", L("Mixed", "मिश्रित")],
-              ["challenging", L("Challenging", "कठिन")],
-            ] as const
-          ).map(([v, label]) => (
-            <button key={v} type="button" aria-pressed={difficulty === v} onClick={() => setDifficulty(v)} className={pill(difficulty === v)}>
-              {label}
-            </button>
-          ))}
-        </Field>
+        <div className="flex flex-wrap gap-6">
+          <Field label={L("Easy", "आसान")}>
+            <Stepper value={easy} min={0} max={count - challenging} label={L("Easy questions", "आसान प्रश्न")} onChange={setEasy} />
+          </Field>
+          <Field label={L("Challenging", "कठिन")}>
+            <Stepper value={challenging} min={0} max={count - easy} label={L("Challenging questions", "कठिन प्रश्न")} onChange={setChallenging} />
+          </Field>
+          <Field label={L("Medium (the rest)", "मध्यम (बाकी)")}>
+            <span className="rounded-pill border border-line bg-surface px-4 py-2 text-sm font-semibold" aria-live="polite">
+              {medium}
+            </span>
+          </Field>
+        </div>
         <div className="flex flex-wrap gap-6">
           <Field label={L("Language", "भाषा")}>
             {(["en", "hi"] as const).map((l) => (
@@ -123,7 +157,7 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
           <button type="submit" disabled={!chapters.length || status.state === "loading"} className="btn-primary rounded-pill px-7 py-3 font-bold disabled:opacity-50">
             {status.state === "loading" ? L("Making homework…", "गृहकार्य बन रहा है…") : L("Make homework", "गृहकार्य बनाइए")}
           </button>
-          <p className="text-sm text-muted">{L("Recall questions, one real-life question, an optional challenge and an answer key checked against the book.", "याद से उत्तर वाले प्रश्न, दैनिक जीवन का एक प्रश्न, एक वैकल्पिक चुनौती और पुस्तक से जाँची गई उत्तर कुंजी।")}</p>
+          <p className="text-sm text-muted">{L("Recall questions from easy to challenging, one real-life question and an answer key checked against the book.", "आसान से कठिन तक याद से उत्तर वाले प्रश्न, दैनिक जीवन का एक प्रश्न और पुस्तक से जाँची गई उत्तर कुंजी।")}</p>
         </div>
       </form>
       <Result status={status} hi={hi} wait={L("Reading the chapters and writing the homework, then checking every answer against the book… about 10–30 seconds.", "अध्याय पढ़कर गृहकार्य लिखा जा रहा है, फिर हर उत्तर पुस्तक से जाँचा जा रहा है… लगभग 10–30 सेकंड।")} render={(res) => <HomeworkView key={res.meta.ms} res={res} />} />

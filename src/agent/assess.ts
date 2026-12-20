@@ -21,8 +21,10 @@ const TIMEOUT_MS = Number(process.env.ASSESS_TIMEOUT_MS ?? 60_000);
 
 export interface HomeworkRequest {
   chapters: string[];
-  minutes: number;
-  difficulty: "easy" | "mixed" | "challenging";
+  /** Total number of questions; `easy` and `challenging` of them at those levels, the rest medium. */
+  questions: number;
+  easy: number;
+  challenging: number;
   include_review: boolean;
   /** Chosen topics per chapter; a chapter left out (or with an empty list) means the whole chapter. */
   topics?: Record<string, string[]>;
@@ -280,6 +282,13 @@ async function generateChecked<T>(
   return { doc, check, keyProblems, model: gen.model };
 }
 
+/** How many questions of each difficulty a sheet has. */
+export function difficultyCounts(h: Homework) {
+  const c = { easy: 0, medium: 0, challenging: 0 };
+  for (const q of h.questions) c[q.difficulty] = (c[q.difficulty] ?? 0) + 1;
+  return c;
+}
+
 export async function runHomework(req: HomeworkRequest): Promise<HomeworkResponse | AssessError> {
   const t0 = Date.now();
   const sources = chapterSources(req.chapters, req.language, req.chapters.length > 2 ? 5 : 7, req.topics);
@@ -287,16 +296,23 @@ export async function runHomework(req: HomeworkRequest): Promise<HomeworkRespons
   const message = [
     `CHAPTERS: ${chapterList(sources, req.chapters).map((c) => `${c.title} (Class ${c.class} ${c.subject})${topicNames(c.key, req.topics?.[c.key]) ? ` — ONLY these topics: ${topicNames(c.key, req.topics?.[c.key])}` : ""}`).join("; ")}`,
     ...(Object.values(req.topics ?? {}).some((t) => t.length) ? ["Set questions only on the topics listed for each chapter (the whole chapter where none are listed)."] : []),
-    `TIME AT HOME: about ${req.minutes} minutes`,
-    `DIFFICULTY: ${req.difficulty}`,
+    `NUMBER OF QUESTIONS: exactly ${req.questions} — ${req.easy} easy, ${req.questions - req.easy - req.challenging} medium, ${req.challenging} challenging (label each question's difficulty)`,
     `REVIEW QUESTIONS FROM EARLIER IDEAS: ${req.include_review ? "yes, 1-2" : "no"}`,
     `OUTPUT LANGUAGE: ${req.language === "hi" ? "hi (Hindi, Devanagari)" : "en (English)"}`,
   ].join("\n");
   const { doc, check, keyProblems, model } = await generateChecked("homework", HomeworkSchema, homeworkClaims, message, sources, req.language, homeworkKeyItems);
   if (!doc.in_syllabus) return { kind: "not_found", message: "The books do not cover these chapters well enough for homework." };
   const warnings = [...groundingWarnings(check, req.language), ...keyWarnings(keyProblems, req.language)];
-  if (Math.abs(doc.estimated_minutes - req.minutes) > Math.max(10, req.minutes * 0.4)) {
-    warnings.push({ code: "partial", message: `This homework is estimated at ${doc.estimated_minutes} minutes, not the ${req.minutes} you asked for.` });
+  const counts = difficultyCounts(doc);
+  const wanted = { easy: req.easy, medium: req.questions - req.easy - req.challenging, challenging: req.challenging };
+  if (doc.questions.length !== req.questions || counts.easy !== wanted.easy || counts.challenging !== wanted.challenging) {
+    warnings.push({
+      code: "partial",
+      message:
+        req.language === "hi"
+          ? `गृहकार्य में ${doc.questions.length} प्रश्न हैं (${counts.easy} आसान, ${counts.medium} मध्यम, ${counts.challenging} कठिन); आपने ${req.questions} माँगे थे (${wanted.easy}, ${wanted.medium}, ${wanted.challenging})।`
+          : `This homework has ${doc.questions.length} questions (${counts.easy} easy, ${counts.medium} medium, ${counts.challenging} challenging); you asked for ${req.questions} (${wanted.easy}, ${wanted.medium}, ${wanted.challenging}).`,
+    });
   }
   return { kind: "homework", homework: doc, request: req, sources: citedFirst(sources, doc), warnings, answer_flags: keyProblems, meta: meta(model, t0, sources, req.chapters, check, req.topics) };
 }

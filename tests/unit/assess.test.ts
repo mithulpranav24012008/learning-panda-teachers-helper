@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyBlueprint, testKeyItems, homeworkKeyItems } from "@/agent/assess";
+import { applyBlueprint, difficultyCounts, testKeyItems, homeworkKeyItems } from "@/agent/assess";
 import { blueprint, paperBlueprint, totalMarks, type PaperFormat, type TestPaper, type Homework } from "@/agent/assess-schema";
 import { HomeworkRequestBody, TestRequestBody } from "@/lib/api/schemas";
 
@@ -62,12 +62,16 @@ describe("applying the blueprint", () => {
 
 describe("homework and test requests", () => {
   it("validate chapters, time, marks and kinds of question", () => {
-    const hw = { chapters: ["jesc1:11"], minutes: 30, language: "en" };
-    expect(HomeworkRequestBody.parse(hw)).toMatchObject({ difficulty: "mixed", include_review: true });
+    const hw = { chapters: ["jesc1:11"], questions: 6, easy: 3, challenging: 1, language: "en" };
+    expect(HomeworkRequestBody.parse(hw)).toMatchObject({ include_review: true });
     expect(HomeworkRequestBody.safeParse({ ...hw, chapters: [] }).success).toBe(false);
     expect(HomeworkRequestBody.safeParse({ ...hw, chapters: ["jesc1:1", "jesc1:2", "jesc1:3", "jesc1:4", "jesc1:5"] }).success).toBe(false);
     expect(HomeworkRequestBody.safeParse({ ...hw, chapters: ["Electricity"] }).success).toBe(false);
-    expect(HomeworkRequestBody.safeParse({ ...hw, minutes: 5 }).success).toBe(false);
+    expect(HomeworkRequestBody.safeParse({ ...hw, questions: 1 }).success).toBe(false);
+    expect(HomeworkRequestBody.safeParse({ ...hw, questions: 21 }).success).toBe(false);
+    expect(HomeworkRequestBody.safeParse({ ...hw, easy: 4, challenging: 3 }).success).toBe(false);
+    expect(HomeworkRequestBody.safeParse({ ...hw, easy: 3, challenging: 3 }).success).toBe(true);
+    expect(HomeworkRequestBody.safeParse({ ...hw, easy: -1 }).success).toBe(false);
     const t = { chapters: ["jesc1:11"], total_marks: 20, minutes: 40, formats: ["mcq"], language: "hi" };
     expect(TestRequestBody.safeParse(t).success).toBe(true);
     expect(TestRequestBody.safeParse({ ...t, formats: [] }).success).toBe(false);
@@ -116,9 +120,16 @@ describe("chapter topics", async () => {
   });
 
   it("are accepted per chapter in homework and test requests", () => {
-    const base = { chapters: ["jesc1:11"], minutes: 30, language: "en" };
+    const base = { chapters: ["jesc1:11"], questions: 5, easy: 2, challenging: 1, language: "en" };
     expect(HomeworkRequestBody.safeParse({ ...base, topics: { "jesc1:11": ["11.4", "11.6.1"] } }).success).toBe(true);
     expect(HomeworkRequestBody.safeParse({ ...base, topics: { "jesc1:11": ["Ohm's law"] } }).success).toBe(false);
     expect(HomeworkRequestBody.safeParse({ ...base, topics: { "not a chapter": ["11.4"] } }).success).toBe(false);
+  });
+});
+
+describe("homework difficulty split", () => {
+  it("counts questions by difficulty", () => {
+    const h = { questions: ["easy", "easy", "medium", "challenging"].map((d) => ({ difficulty: d })) } as unknown as Homework;
+    expect(difficultyCounts(h)).toEqual({ easy: 2, medium: 1, challenging: 1 });
   });
 });
