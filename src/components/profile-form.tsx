@@ -15,7 +15,10 @@ export function ProfileForm({ initial, defaultLanguage, subjects, mode, next = "
   const router = useRouter();
   const [classes, setClasses] = useState<(10 | 12)[]>(initial?.classes ?? []);
   const [picked, setPicked] = useState<Set<string>>(new Set(initial?.subjects ?? []));
-  const [language, setLanguage] = useState<"en" | "hi" | "ta" | "both">(initial?.language ?? defaultLanguage ?? "en");
+  // "Both" is no longer offered; a profile saved with it shows (and saves) English.
+  const [language, setLanguage] = useState<"en" | "hi" | "ta" | "both">(
+    (initial?.language === "both" ? undefined : initial?.language) ?? (defaultLanguage === "both" ? undefined : defaultLanguage) ?? "en",
+  );
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -98,14 +101,13 @@ export function ProfileForm({ initial, defaultLanguage, subjects, mode, next = "
       ))}
 
       <fieldset>
-        <legend className="font-semibold text-ink">Kits in</legend>
+        <legend className="font-semibold text-ink">Languages</legend>
         <div className="mt-3 flex flex-wrap gap-2" role="radiogroup">
           {(
             [
               ["en", "English"],
               ["hi", "हिन्दी"],
               ["ta", "தமிழ்"],
-              ["both", "Both"],
             ] as const
           ).map(([v, label]) => (
             <button key={v} type="button" role="radio" aria-checked={language === v} onClick={() => setLanguage(v)} className={chip(language === v)}>

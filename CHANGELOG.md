@@ -4,6 +4,7 @@ Each entry notes the evaluation metric it moved, once the eval harness exists (D
 
 ## 21 Dec 2026 — Hindi only in Hindi mode
 
+- The language choice in Settings and the welcome question is labelled **Languages** (was "Kits in"), and the **Both** option is gone there and on the sign-in card. A profile saved with "Both" now works in English; the partner API still accepts `both`.
 - Removed the "English medium" / "हिन्दी माध्यम" labels from the syllabus.
 - In English (or Tamil) mode no Hindi is shown: the sign-in page, the welcome and Settings forms, the Workspace hint under the question box ("Ask in English, Hindi, Hinglish or Tamil") and the expired-link page lost their Hindi subtitles; "Both · दोनों" is now "Both". Language names in the pickers stay in their own script (हिन्दी, தமிழ்).
 - The chapter reader follows the teacher's language, not the book's edition: its buttons, page labels and the link to the other edition ("Read in Hindi") are in the teacher's language, and its kit link no longer forces Hindi.

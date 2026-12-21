@@ -28,5 +28,6 @@ export function subjectsFor(profile: TeacherProfile | null, cls: 10 | 12): strin
 export function profileDefaults(profile: TeacherProfile | null): { cls: 10 | 12; subject: string; language: "en" | "hi" | "ta" | "both" } {
   const cls = profile?.classes[0] ?? 10;
   const subs = subjectsFor(profile, cls);
-  return { cls, subject: subs.length === 1 ? subs[0] : "", language: profile?.language ?? "en" };
+  // "Both" is no longer offered: a profile saved with it works in English.
+  return { cls, subject: subs.length === 1 ? subs[0] : "", language: profile?.language === "both" ? "en" : (profile?.language ?? "en") };
 }

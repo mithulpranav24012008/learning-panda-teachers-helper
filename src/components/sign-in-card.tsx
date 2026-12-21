@@ -8,7 +8,6 @@ const LANGS = [
   { value: "en", label: "English" },
   { value: "hi", label: "हिन्दी" },
   { value: "ta", label: "தமிழ்" },
-  { value: "both", label: "Both" },
 ] as const;
 type Lang = (typeof LANGS)[number]["value"];
 
@@ -17,7 +16,7 @@ export function SignInCard() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // The kit language; the card's own text follows it ("both" shows English).
+  // The kit language; the card's own text follows it.
   const [language, setLanguage] = useState<Lang>("en");
   const L = (en: string, hi: string) => pick(language, en, hi);
 
