@@ -127,6 +127,7 @@ export const TA: Record<string, string> = {
   "Start from what they know": "அவர்களுக்குத் தெரிந்ததிலிருந்து தொடங்குங்கள்",
   "Exit ticket: ": "வெளியேறும் சீட்டு: ",
   "Open NCERT PDF at page # ↗": "NCERT PDF-ஐ பக்கம் #-இல் திற ↗",
+  "Open CBSE PDF at page # ↗": "CBSE PDF-ஐ பக்கம் #-இல் திற ↗",
   "Read it here": "இங்கே படியுங்கள்",
   mark: "மதிப்பெண்",
   marks: "மதிப்பெண்கள்",

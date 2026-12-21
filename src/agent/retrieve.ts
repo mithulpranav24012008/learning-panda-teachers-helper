@@ -6,6 +6,7 @@ import { search } from "../lib/search/hybrid";
 import type { SearchFilters, SearchHit } from "../lib/search/types";
 import { CRAFT_WORDS, type Understanding } from "./understand";
 import type { SourceRef } from "./types";
+import { chapterPdfUrl } from "../lib/syllabus/pdf";
 
 export interface Retrieved {
   hits: SearchHit[];
@@ -96,10 +97,7 @@ export function toSourceRef(h: SearchHit): SourceRef {
     section: h.section,
     pages,
     // #page=N opens the chapter PDF at the cited page (page numbers are positions in the chapter PDF).
-    source_url:
-      h.chapter == null
-        ? "https://ncert.nic.in/textbooks.php"
-        : `https://ncert.nic.in/textbook/pdf/${h.book_code}${String(h.chapter).padStart(2, "0")}.pdf${h.page_start != null ? `#page=${h.page_start}` : ""}`,
+    source_url: chapterPdfUrl(h.book_code, h.chapter, h.page_start),
     quality: h.quality,
   };
 }

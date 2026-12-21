@@ -2,6 +2,14 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — French (Class 10)
+
+- **CBSE's French textbook *Entre Jeunes* (Class X)** is in the library: 12 lessons plus the reviews and self-evaluations, the grammar summary and conjugation tables, and the glossary (102 passages). NCERT publishes no French book; CBSE prescribes its own and hosts it free on cbseacademic.nic.in. Book code `jcfr1` (j = Class 10, c = CBSE).
+- `npm run ingest:extra` (`scripts/ingest/cbse_french.py`) downloads the PDF from CBSE and converts it into the same layout as the NCERT books (lessons from the running headers, page numbers as PDF positions); the loader reads `data/extra-books/` next to the NCERT data.
+- French shows up as a Class 10 subject in the welcome question, Settings, the chapter pickers and the syllabus ("Français · CBSE book"). Source links and the reader's button open CBSE's PDF at the cited page ("Open CBSE PDF"). Kits are written in English, Hindi or Tamil from the French text.
+- Live check: "Explain le subjonctif présent" found Lesson 8 and the grammar appendix; 9 of 9 statements supported by the book. Index: 18,976 passages from 94 books. Tests: +3 unit tests (202); e2e 14/14.
+- **Other Class 10 languages:** CBSE offers about 40, but prescribes other publishers' books for them (e.g. German: *Beste Freunde*, Hueber/Goyal; Tamil: the Tamil Nadu state textbook; Bengali: West Bengal board books). Those are not free to copy, so they are not added. CBSE also hosts a Punjabi reader (*Sahitik Kiran*), but its text uses an old non-Unicode font and the current syllabus points to Punjab board books.
+
 ## 21 Dec 2026 — Library check: missing books
 
 - **Compared the library with NCERT's Class 10 and 12 list.** Every English- and Hindi-medium book NCERT serves is in it (93 books with Sanskrit).

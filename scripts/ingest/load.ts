@@ -13,7 +13,7 @@ import type { BookEntry, Chunk, Medium, PartKind, RawChunk, TextQuality } from "
 import { rechunkPart } from "../../src/lib/syllabus/rechunk";
 import { cleanTitle, isBogusTitle, pairBookCode, resolveTitle } from "../../src/lib/syllabus/titles";
 import { devanagariShare } from "../../src/lib/text/tokens";
-import { BOOKS_FILE, CHUNKS_FILE, DATA_REPO, MEDIUM_MAP, OVERRIDES_FILE, PROCESSED_DIR, URDU_TEXT_DIR } from "./paths";
+import { BOOKS_FILE, CHUNKS_FILE, DATA_REPO, MEDIUM_MAP, OVERRIDES_FILE, PROCESSED_DIR, URDU_TEXT_DIR, EXTRA_BOOKS_DIR } from "./paths";
 import type { UrduPart } from "./urdu-transcribe";
 
 interface SourceBook {
@@ -87,12 +87,13 @@ async function main() {
 
   // Discover books.
   const books: { meta: SourceBook; dir: string }[] = [];
-  for await (const f of glob("cbse/class-*/*/*/book.json", { cwd: DATA_REPO })) {
-    const meta = JSON.parse(fs.readFileSync(path.join(DATA_REPO, f), "utf8")) as SourceBook;
+  const roots = [DATA_REPO, EXTRA_BOOKS_DIR].filter((r) => fs.existsSync(r));
+  for (const root of roots) for await (const f of glob("cbse/class-*/*/*/book.json", { cwd: root })) {
+    const meta = JSON.parse(fs.readFileSync(path.join(root, f), "utf8")) as SourceBook;
     if (!(meta.medium in MEDIUM_MAP)) continue;
     // Urdu books are only added once they have a clean transcription (their scan text is too garbled).
     if (meta.medium === "urdu" && !fs.existsSync(path.join(URDU_TEXT_DIR, meta.book_code))) continue;
-    books.push({ meta, dir: path.dirname(path.join(DATA_REPO, f)) });
+    books.push({ meta, dir: path.dirname(path.join(root, f)) });
   }
   books.sort((a, b) => a.meta.book_code.localeCompare(b.meta.book_code));
   const known = new Set(books.map((b) => b.meta.book_code));
@@ -170,8 +171,8 @@ async function main() {
         kind === "chapter"
           ? resolveTitle({ book_code: meta.book_code, chapter, medium, raw: first.chapter_title, pair_title: pairTitle }, overrides)
           : kind === "answers"
-            ? medium === "en" ? "Answers" : "उत्तरमाला"
-            : medium === "en" ? `Appendix ${key.split("-").pop()}` : `परिशिष्ट ${key.split("-").pop()}`;
+            ? medium === "en" || medium === "fr" ? "Answers" : "उत्तरमाला"
+            : medium === "en" || medium === "fr" ? `Appendix ${key.split("-").pop()}` : `परिशिष्ट ${key.split("-").pop()}`;
       const quality = first.text_quality as TextQuality;
 
       const pieces = rechunkPart(

@@ -10,6 +10,7 @@ import { isEmbedded } from "@/lib/client/api";
 import { LANG_NAMES, uiFor } from "@/lib/lang";
 import { REFERENCES, misconceptionById } from "@/lib/pedagogy/misconceptions";
 import { findingById, type Finding } from "@/lib/pedagogy/research-library";
+import { publisherOf } from "@/lib/syllabus/pdf";
 
 const ORDER = [
   "simple_explanation",
@@ -643,7 +644,7 @@ function SourceLinks({ source, ui }: { source: SourceRef; ui: UiLang }) {
     <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
       {pdf && (
         <a href={pdf} target="_blank" rel="noreferrer" className="text-brand underline underline-offset-2 hover:decoration-2">
-          {page ? (pick(ui, `Open NCERT PDF at page ${page} ↗`, `NCERT PDF, पृष्ठ ${page} खोलें ↗`)) : "ncert.nic.in ↗"}
+          {page ? (publisherOf(source.book_code) === "CBSE" ? pick(ui, `Open CBSE PDF at page ${page} ↗`, `CBSE PDF, पृष्ठ ${page} खोलें ↗`) : pick(ui, `Open NCERT PDF at page ${page} ↗`, `NCERT PDF, पृष्ठ ${page} खोलें ↗`)) : "ncert.nic.in ↗"}
         </a>
       )}
       {reader && !isEmbedded() && (

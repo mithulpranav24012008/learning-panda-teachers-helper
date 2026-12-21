@@ -56,7 +56,7 @@ export default async function SyllabusPage({ searchParams }: { searchParams: Sea
               {s.books.map((b) => (
                 <section key={b.book_code} className="min-w-0" lang={b.medium} dir={b.medium === "ur" ? "rtl" : undefined}>
                   <h3 className="font-semibold text-ink">
-                    {b.title} <span className="text-sm font-normal text-muted">· {b.medium === "hi" ? "हिन्दी माध्यम" : b.medium === "sa" ? "संस्कृत" : b.medium === "ur" ? "اردو میڈیم · Urdu medium" : "English medium"}</span>
+                    {b.title} <span className="text-sm font-normal text-muted">· {b.medium === "hi" ? "हिन्दी माध्यम" : b.medium === "sa" ? "संस्कृत" : b.medium === "ur" ? "اردو میڈیم · Urdu medium" : b.medium === "fr" ? "Français · CBSE book" : "English medium"}</span>
                   </h3>
                   <ol className="mt-2 flex flex-col gap-1">
                     {b.chapters.map((c) => (

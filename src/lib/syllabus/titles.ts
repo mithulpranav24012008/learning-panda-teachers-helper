@@ -75,6 +75,7 @@ export function isBogusTitle(title: string, medium: Medium): boolean {
   if (title.length > 70) return true; // a sentence of body text, not a title
   if (/^[a-z]/.test(title)) return true; // starts mid-sentence
   if (BOGUS_TITLES.some((re) => re.test(title))) return true;
+  if (medium === "fr") return false; // CBSE's French book: titles come from its running headers
   if (medium === "ur") return arabicShare(title) < 0.5; // Urdu titles come from the Gemini transcription
   if (medium !== "en" && devanagariShare(title) < 0.5) return true; // OCR junk or English in a Hindi book
   return false;
@@ -99,7 +100,7 @@ export function resolveTitle(input: TitleInput, overrides: Record<string, string
   if (overrides[key]) return overrides[key];
   const cleaned = cleanTitle(input.raw);
   if (cleaned && !isBogusTitle(cleaned, input.medium)) return cleaned;
-  const label = input.medium === "en" ? "Chapter" : input.medium === "ur" ? "باب" : "अध्याय";
+  const label = input.medium === "en" ? "Chapter" : input.medium === "fr" ? "Leçon" : input.medium === "ur" ? "باب" : "अध्याय";
   const num = input.chapter ?? "";
   return input.pair_title ? `${label} ${num} (${input.pair_title})` : `${label} ${num}`.trim();
 }

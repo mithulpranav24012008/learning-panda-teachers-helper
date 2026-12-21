@@ -20,7 +20,7 @@ export function flagChunk(c: Pick<Chunk, "text" | "tokens" | "medium" | "overlap
   if (c.tokens < 40) flags.push("short");
   if (letterShare(own) < 0.6) flags.push("garbled");
   const dev = devanagariShare(own);
-  if (c.medium !== "en" && dev < 0.5) flags.push("wrong_script");
+  if (c.medium !== "en" && c.medium !== "fr" && dev < 0.5) flags.push("wrong_script"); // fr: CBSE French book, Latin script
   return flags;
 }
 

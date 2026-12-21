@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "About · Panda Teacher Companion" };
 
 const STEPS = [
   { title: "Check the request", body: "Unsafe requests, prompt-injection attempts and questions outside the Class 10 and 12 books are stopped by rules before any AI call." },
-  { title: "Find the chapter", body: "Keyword search and multilingual vector search run together over 18,874 passages from 93 NCERT books, in English and Hindi. Class, subject and chapter in the question become filters; a question that fits several chapters gets a clarifying question instead of a guess." },
+  { title: "Find the chapter", body: "Keyword search and multilingual vector search run together over 18,976 passages from 93 NCERT books and CBSE's French book, in English and Hindi. Class, subject and chapter in the question become filters; a question that fits several chapters gets a clarifying question instead of a guess." },
   { title: "Write the kit", body: "Gemini writes the kit as structured data. Every factual item must cite the textbook passages it came from." },
   { title: "Check every fact", body: "A second AI call checks each factual statement against the cited passages. If too many are unsupported the kit is rewritten once; anything still unsupported is shown to you as a warning." },
 ];

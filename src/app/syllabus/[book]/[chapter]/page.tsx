@@ -60,7 +60,7 @@ export default async function ChapterReader({ params }: { params: Promise<{ book
           {lang === "hi" ? "इस अध्याय की टीचिंग किट बनाइए" : "Make a teaching kit for this chapter"}
         </Link>
         <a href={view.pdfUrl} target="_blank" rel="noreferrer" className="rounded-pill border border-line bg-card px-5 py-2.5 font-semibold hover:border-brand">
-          {lang === "hi" ? "NCERT PDF खोलें ↗" : "Open the NCERT PDF ↗"}
+          {lang === "hi" ? `${view.publisher} PDF खोलें ↗` : `Open the ${view.publisher} PDF ↗`}
         </a>
         {view.pair && (
           <Link href={`/syllabus/${view.pair.book_code}/${view.chapter}`} className="rounded-pill border border-line bg-card px-5 py-2.5 font-semibold hover:border-brand">
@@ -71,12 +71,12 @@ export default async function ChapterReader({ params }: { params: Promise<{ book
 
       {view.quality !== "ok" && (
         <p className="rounded-xl border border-warning/40 bg-warning/5 px-4 py-3 text-sm">
-          This chapter was read from scanned pages (OCR), so the text below may contain recognition errors. The NCERT PDF has the original.
+          This chapter was read from scanned pages (OCR), so the text below may contain recognition errors. The {view.publisher} PDF has the original.
         </p>
       )}
 
       <article lang={view.book.medium} dir={view.book.medium === "ur" ? "rtl" : undefined} className="rounded-card border border-card-border bg-card px-5 py-4 shadow-card sm:px-8">
-        {view.passages.length === 0 && <p className="py-6 text-muted">No text is available for this chapter. Open the NCERT PDF instead.</p>}
+        {view.passages.length === 0 && <p className="py-6 text-muted">No text is available for this chapter. Open the {view.publisher} PDF instead.</p>}
         {view.passages.map((p, i) => {
           const label = labels[i];
           const show = Boolean(label) && label !== labels.slice(0, i).findLast(Boolean);

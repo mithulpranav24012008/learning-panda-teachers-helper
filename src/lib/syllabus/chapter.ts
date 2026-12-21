@@ -1,5 +1,6 @@
 import { searchDb } from "../search/db";
 import { loadCatalog, type CatalogBook } from "./catalog";
+import { chapterPdfUrl, publisherOf } from "./pdf";
 
 export interface ChapterPage {
   /** First page of this run of text, as printed in the book (null if unknown). */
@@ -22,6 +23,7 @@ export interface ChapterView {
   /** The same chapter in the other-language edition, if there is one. */
   pair: { book_code: string; title: string; medium: string } | null;
   pdfUrl: string;
+  publisher: "NCERT" | "CBSE";
 }
 
 /** A chapter's text in reading order, from the search index. Returns null for an unknown book or chapter. */
@@ -51,7 +53,8 @@ export function loadChapter(bookCode: string, chapter: number): ChapterView | nu
         prev: idx > 0 ? book.chapters[idx - 1].chapter : null,
         next: idx < book.chapters.length - 1 ? book.chapters[idx + 1].chapter : null,
         pair: pairBook && pairChapter ? { book_code: pairBook.book_code, title: pairChapter.title, medium: pairBook.medium } : null,
-        pdfUrl: `https://ncert.nic.in/textbook/pdf/${bookCode}${String(chapter).padStart(2, "0")}.pdf`,
+        pdfUrl: chapterPdfUrl(bookCode, chapter, publisherOf(bookCode) === "CBSE" ? rows[0]?.page_start : null),
+        publisher: publisherOf(bookCode),
       };
     }
   }

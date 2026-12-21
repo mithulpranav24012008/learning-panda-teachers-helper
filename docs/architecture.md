@@ -15,7 +15,7 @@ flowchart LR
     SEARCH[Hybrid search]
   end
   subgraph "Local data (data/, git-ignored)"
-    FTS[(SQLite FTS5 index<br/>18,874 chunks + vocabulary)]
+    FTS[(SQLite FTS5 index<br/>18,976 chunks + vocabulary)]
     VEC[(Vectors<br/>multilingual-e5-small, 384 dims)]
     APP[(app.db<br/>teachers, saved kits)]
   end
