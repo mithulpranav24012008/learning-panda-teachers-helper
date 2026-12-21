@@ -36,12 +36,12 @@ export function ShellFooter() {
 }
 
 /** The page heading; plain-text titles and intros are shown in the page's language. */
-export function PageHeading({ title, intro }: { title: string; intro?: ReactNode }) {
+export function PageHeading({ title, titleHi, intro, introHi }: { title: string; titleHi?: string; intro?: ReactNode; introHi?: string }) {
   const lang = usePageLang()?.lang ?? "en";
   return (
     <div>
-      <h1 className="font-display text-3xl font-extrabold sm:text-4xl">{pick(lang, title, title)}</h1>
-      {intro && <div className="mt-3 max-w-prose text-lg leading-relaxed text-muted">{typeof intro === "string" ? pick(lang, intro, intro) : intro}</div>}
+      <h1 className="font-display text-3xl font-extrabold sm:text-4xl">{pick(lang, title, titleHi ?? title)}</h1>
+      {intro && <div className="mt-3 max-w-prose text-lg leading-relaxed text-muted">{typeof intro === "string" ? pick(lang, intro, introHi ?? intro) : intro}</div>}
     </div>
   );
 }

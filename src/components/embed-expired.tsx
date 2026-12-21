@@ -10,7 +10,6 @@ export function EmbedExpired({ reason }: { reason: string }) {
     <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center gap-3 px-6 text-center">
       <p className="font-display text-xl font-bold text-ink">Panda Teacher Companion</p>
       <p className="text-muted">{text}</p>
-      <p className="text-xs text-muted">इस लिंक की समय-सीमा समाप्त हो गई है। LearningPanda से फिर से खोलें।</p>
     </main>
   );
 }

@@ -8,7 +8,7 @@ const LANGS = [
   { value: "en", label: "English" },
   { value: "hi", label: "हिन्दी" },
   { value: "ta", label: "தமிழ்" },
-  { value: "both", label: "Both · दोनों" },
+  { value: "both", label: "Both" },
 ] as const;
 type Lang = (typeof LANGS)[number]["value"];
 

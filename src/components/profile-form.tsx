@@ -68,7 +68,7 @@ export function ProfileForm({ initial, defaultLanguage, subjects, mode, next = "
   return (
     <form onSubmit={submit} className="flex flex-col gap-6 rounded-card border border-card-border bg-card p-6 shadow-card sm:p-8" aria-label={mode === "welcome" ? "Tell us what you teach" : "What you teach"}>
       <fieldset>
-        <legend className="font-semibold text-ink">Which classes do you teach? <span className="font-normal text-muted">आप कौन-सी कक्षाएँ पढ़ाते हैं?</span></legend>
+        <legend className="font-semibold text-ink">Which classes do you teach?</legend>
         <div className="mt-3 flex gap-2">
           {([10, 12] as const).map((c) => (
             <button key={c} type="button" aria-pressed={classes.includes(c)} onClick={() => toggleClass(c)} className={chip(classes.includes(c))}>
@@ -81,7 +81,7 @@ export function ProfileForm({ initial, defaultLanguage, subjects, mode, next = "
       {classes.map((c) => (
         <fieldset key={c}>
           <legend className="font-semibold text-ink">
-            Your Class {c} subjects <span className="font-normal text-muted">कक्षा {c} के विषय</span>
+            Your Class {c} subjects
           </legend>
           <div className="mt-3 flex flex-wrap gap-2">
             {subjects[String(c) as "10" | "12"].map((s) => {
@@ -98,14 +98,14 @@ export function ProfileForm({ initial, defaultLanguage, subjects, mode, next = "
       ))}
 
       <fieldset>
-        <legend className="font-semibold text-ink">Kits in <span className="font-normal text-muted">किट की भाषा</span></legend>
+        <legend className="font-semibold text-ink">Kits in</legend>
         <div className="mt-3 flex flex-wrap gap-2" role="radiogroup">
           {(
             [
               ["en", "English"],
               ["hi", "हिन्दी"],
               ["ta", "தமிழ்"],
-              ["both", "Both · दोनों"],
+              ["both", "Both"],
             ] as const
           ).map(([v, label]) => (
             <button key={v} type="button" role="radio" aria-checked={language === v} onClick={() => setLanguage(v)} className={chip(language === v)}>

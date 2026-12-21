@@ -26,6 +26,7 @@ export default async function SavedKitPage({ params }: { params: Promise<{ id: s
       lang={teacherLang(teacher.id)}
       teacher={teacher.name}
       title={{ plan: "Saved class plan", homework: "Saved homework", test: "Saved test" }[kit.response.kind as string] ?? "Saved kit"}
+      titleHi={{ plan: "सहेजी गई कक्षा योजना", homework: "सहेजा गया गृहकार्य", test: "सहेजी गई परीक्षा" }[kit.response.kind as string] ?? "सहेजी गई किट"}
       intro={
         <>
           You asked “{kit.query}” on {when}. <Link href="/history" className="text-brand underline underline-offset-2 hover:decoration-2">Back to history</Link>

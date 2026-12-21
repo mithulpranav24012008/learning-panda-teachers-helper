@@ -32,7 +32,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       </header>
       <main className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_28rem] lg:py-16">
         <section>
-          <span className="chip text-sm text-ink">For teachers · शिक्षकों के लिए</span>
+          <span className="chip text-sm text-ink">For teachers</span>
           <h1 className="mt-6 font-display text-4xl font-bold leading-[1.12] sm:text-5xl lg:text-6xl">
             Teaching kits,
             <br />
@@ -42,11 +42,11 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
             Ask for any CBSE Class 10 or 12 topic and get an explanation, examples, an activity, questions with answers and a lesson
-            plan. Every fact links to its NCERT page, in English or हिन्दी.
+            plan. Every fact links to its NCERT page, in English, Hindi or Tamil.
           </p>
           <ul className="mt-6 flex flex-wrap gap-2" aria-label="What it covers">
             <li className="chip">CBSE Class 10 &amp; 12</li>
-            <li className="chip chip-green">English · हिन्दी · Hinglish</li>
+            <li className="chip chip-green">English · Hindi · Tamil</li>
             <li className="chip chip-gold">Every NCERT textbook</li>
           </ul>
         </section>

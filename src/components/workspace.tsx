@@ -284,7 +284,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
                 <span className="mt-1 text-xs font-normal text-muted">
                   {myPairs.map((p) => `${t("class", ui)} ${p.cls} ${p.subject}`).join(" · ")}
                   {" · "}
-                  <span data-kit-language={language}>{language === "both" ? "English + हिन्दी" : LANG_NAMES[language]}</span>
+                  <span data-kit-language={language}>{language === "both" ? pick(ui, "English + Hindi", "अंग्रेज़ी + हिन्दी") : LANG_NAMES[language]}</span>
                 </span>
               </label>
             ) : (
@@ -373,7 +373,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
               className="mt-2 w-full resize-y rounded-xl border border-line bg-surface px-4 py-3 text-base"
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-muted">English · हिन्दी · Hinglish · தமிழ்</p>
+              <p className="text-xs text-muted">{pick(ui, "Ask in English, Hindi, Hinglish or Tamil", "अंग्रेज़ी, हिन्दी, हिंग्लिश या तमिल में पूछें")}</p>
               <button
                 type="submit"
                 disabled={loading || !query.trim()}

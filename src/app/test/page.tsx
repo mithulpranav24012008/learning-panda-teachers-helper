@@ -16,7 +16,7 @@ export default async function Page() {
   await connection();
   const profile = getProfile(teacher.id);
   return (
-    <PageShell lang={teacherLang(teacher.id)} teacher={teacher.name} title="Test generator" intro="Pick chapters, total marks and the kinds of question. You get a question paper in the CBSE pattern whose marks always add up, with an answer key and marking scheme checked against the NCERT pages, and a blueprint.">
+    <PageShell lang={teacherLang(teacher.id)} teacher={teacher.name} title="Test generator" titleHi="परीक्षा निर्माता" introHi="अध्याय, कुल अंक और प्रश्नों के प्रकार चुनें। आपको CBSE पैटर्न का प्रश्नपत्र मिलेगा जिसके अंक हमेशा सही जुड़ते हैं, NCERT पृष्ठों से जाँची गई उत्तर कुंजी और अंक योजना, और ब्लूप्रिंट।" intro="Pick chapters, total marks and the kinds of question. You get a question paper in the CBSE pattern whose marks always add up, with an answer key and marking scheme checked against the NCERT pages, and a blueprint.">
       <TestGenerator groups={teacherChapterGroups(teacher.id)} defaultLanguage={profile?.language === "hi" || profile?.language === "ta" ? profile.language : "en"} />
     </PageShell>
   );

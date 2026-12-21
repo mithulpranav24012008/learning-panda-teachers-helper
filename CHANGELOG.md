@@ -2,6 +2,14 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Hindi only in Hindi mode
+
+- Removed the "English medium" / "हिन्दी माध्यम" labels from the syllabus.
+- In English (or Tamil) mode no Hindi is shown: the sign-in page, the welcome and Settings forms, the Workspace hint under the question box ("Ask in English, Hindi, Hinglish or Tamil") and the expired-link page lost their Hindi subtitles; "Both · दोनों" is now "Both". Language names in the pickers stay in their own script (हिन्दी, தமிழ்).
+- The chapter reader follows the teacher's language, not the book's edition: its buttons, page labels and the link to the other edition ("Read in Hindi") are in the teacher's language, and its kit link no longer forces Hindi.
+- In Hindi mode the page headings, intros and menu are now in Hindi too (they stayed English before): `PageShell` takes `titleHi` / `introHi`.
+- E2E: the Notes edit waits for the save request before reloading (it could reload first and lose the edit); the reader test follows "Read in Hindi".
+
 ## 21 Dec 2026 — No "Change in Settings" links
 
 - **Syllabus** shows only the teacher's subjects (from sign-in / Settings), in the edition of their language; the Class 10/12 tabs appear only for a teacher with both classes. Chapters linked from elsewhere (e.g. a kit's sources) still open in the reader.

@@ -36,7 +36,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
           <span className="chip text-sm text-ink">Welcome, {teacher.name}</span>
           <h1 className="mt-4 font-display text-3xl font-bold sm:text-4xl">What do you teach?</h1>
           <p className="mt-2 max-w-prose text-lg text-muted">
-            One quick question so kits and class plans start with your class and subject. <span lang="hi">आप क्या पढ़ाते हैं?</span>
+            One quick question so kits and class plans start with your class and subject.
           </p>
         </div>
         <ProfileForm initial={null} defaultLanguage={language} subjects={subjects} mode="welcome" next={next} />

@@ -7,13 +7,15 @@ import { loadChapter } from "@/lib/syllabus/chapter";
 import { PageShell } from "@/components/page-shell";
 import { BookText } from "@/components/book-text";
 import { teacherLang } from "@/lib/profile";
+import { pick } from "@/lib/ui-text";
 
 export const metadata: Metadata = { title: "Chapter · Panda Teacher Companion" };
 
 /** Reads the session cookie before rendering (to redirect signed-out visitors), so this route renders per request. */
 export const instant = false;
 
-const pageLabel = (a: number | null, b: number | null) => (a == null ? null : b && b !== a ? `Pages ${a}–${b}` : `Page ${a}`);
+const pageLabel = (a: number | null, b: number | null, ui: string) =>
+  a == null ? null : b && b !== a ? pick(ui, `Pages ${a}–${b}`, `पृष्ठ ${a}–${b}`) : pick(ui, `Page ${a}`, `पृष्ठ ${a}`);
 
 /** A chapter of an NCERT book, page by page, with a shortcut to make a teaching kit for it. */
 export default async function ChapterReader({ params }: { params: Promise<{ book: string; chapter: string }> }) {
@@ -24,12 +26,12 @@ export default async function ChapterReader({ params }: { params: Promise<{ book
   const view = loadChapter(book, Number(chapter));
   if (!view) notFound();
 
-  // Kits are written in English or Hindi from here; Urdu and Sanskrit chapters open an English kit
-  // unless the book is Hindi or Sanskrit (Devanagari).
-  const lang = view.book.medium === "hi" || view.book.medium === "sa" ? "hi" : "en";
-  const kitHref = `/?class=${view.cls}&subject=${encodeURIComponent(view.subject)}&chapter=${view.book.book_code}:${view.chapter}${lang === "hi" ? "&lang=hi" : ""}`;
+  // The page's text and the kit follow the teacher's language from Settings (not the book's edition).
+  const ui = teacherLang(teacher.id);
+  const T = (en: string, hi: string) => pick(ui, en, hi);
+  const kitHref = `/?class=${view.cls}&subject=${encodeURIComponent(view.subject)}&chapter=${view.book.book_code}:${view.chapter}`;
   // Show a page label only where the page changes.
-  const labels = view.passages.map((p) => pageLabel(p.page_start, p.page_end));
+  const labels = view.passages.map((p) => pageLabel(p.page_start, p.page_end, ui));
   // An anchor (#page-N) at the first passage that contains each page, so a source can link to its exact page.
   const seen = new Set<number>();
   const anchors = view.passages.map((p) => {
@@ -45,38 +47,38 @@ export default async function ChapterReader({ params }: { params: Promise<{ book
 
   return (
     <PageShell
-      lang={teacherLang(teacher.id)}
+      lang={ui}
       teacher={teacher.name}
       title={`${view.chapter}. ${view.title}`}
       intro={
         <>
-          Class {view.cls} · {view.subject}{view.book.title !== view.subject ? ` · ${view.book.title}` : ""} ·{" "}
-          <Link href={`/syllabus?class=${view.cls}`} className="text-brand underline underline-offset-2 hover:decoration-2">All chapters</Link>
+          {T("Class", "कक्षा")} {view.cls} · {view.subject}{view.book.title !== view.subject ? ` · ${view.book.title}` : ""} ·{" "}
+          <Link href={`/syllabus?class=${view.cls}`} className="text-brand underline underline-offset-2 hover:decoration-2">{T("All chapters", "सभी अध्याय")}</Link>
         </>
       }
     >
       <div className="flex flex-wrap gap-2">
         <Link href={kitHref} className="btn-primary rounded-pill px-5 py-2.5 font-bold text-on-brand shadow-card">
-          {lang === "hi" ? "इस अध्याय की टीचिंग किट बनाइए" : "Make a teaching kit for this chapter"}
+          {T("Make a teaching kit for this chapter", "इस अध्याय की टीचिंग किट बनाइए")}
         </Link>
         <a href={view.pdfUrl} target="_blank" rel="noreferrer" className="rounded-pill border border-line bg-card px-5 py-2.5 font-semibold hover:border-brand">
-          {lang === "hi" ? `${view.publisher} PDF खोलें ↗` : `Open the ${view.publisher} PDF ↗`}
+          {pick(ui, `Open the ${view.publisher} PDF ↗`, `${view.publisher} PDF खोलें ↗`)}
         </a>
         {view.pair && (
           <Link href={`/syllabus/${view.pair.book_code}/${view.chapter}`} className="rounded-pill border border-line bg-card px-5 py-2.5 font-semibold hover:border-brand">
-            {view.pair.medium === "hi" ? "हिन्दी में पढ़ें" : view.pair.medium === "ur" ? "اردو میں پڑھیں" : "Read in English"}
+            {view.pair.medium === "hi" ? T("Read in Hindi", "हिन्दी में पढ़ें") : view.pair.medium === "ur" ? T("Read in Urdu", "उर्दू में पढ़ें") : T("Read in English", "अंग्रेज़ी में पढ़ें")}
           </Link>
         )}
       </div>
 
       {view.quality !== "ok" && (
         <p className="rounded-xl border border-warning/40 bg-warning/5 px-4 py-3 text-sm">
-          This chapter was read from scanned pages (OCR), so the text below may contain recognition errors. The {view.publisher} PDF has the original.
+          {pick(ui, `This chapter was read from scanned pages (OCR), so the text below may contain recognition errors. The ${view.publisher} PDF has the original.`, `यह अध्याय स्कैन किए गए पृष्ठों (OCR) से पढ़ा गया है, इसलिए नीचे के पाठ में त्रुटियाँ हो सकती हैं। मूल पाठ ${view.publisher} PDF में है।`)}
         </p>
       )}
 
       <article lang={view.book.medium} dir={view.book.medium === "ur" ? "rtl" : undefined} className="rounded-card border border-card-border bg-card px-5 py-4 shadow-card sm:px-8">
-        {view.passages.length === 0 && <p className="py-6 text-muted">No text is available for this chapter. Open the {view.publisher} PDF instead.</p>}
+        {view.passages.length === 0 && <p className="py-6 text-muted">{pick(ui, `No text is available for this chapter. Open the ${view.publisher} PDF instead.`, `इस अध्याय का पाठ उपलब्ध नहीं है। ${view.publisher} PDF खोलें।`)}</p>}
         {view.passages.map((p, i) => {
           const label = labels[i];
           const show = Boolean(label) && label !== labels.slice(0, i).findLast(Boolean);

@@ -40,6 +40,8 @@ export default async function SyllabusPage({ searchParams }: { searchParams: Sea
       lang={teacherLang(teacher.id)}
       teacher={teacher.name}
       title="Syllabus"
+      titleHi="पाठ्यक्रम"
+      introHi={`कक्षा ${cls} में आपके विषयों की पुस्तकें: ${subjects.length} विषय, ${chapterCount} अध्याय। कोई अध्याय चुनें, उसे पढ़ें और उसकी टीचिंग किट बनाएँ।`}
       intro={`The books for your subjects in Class ${cls}: ${subjects.length} ${subjects.length === 1 ? "subject" : "subjects"}, ${chapterCount} chapters. Pick a chapter to read it and make a teaching kit for it.`}
     >
       {classes.length > 1 && (
@@ -70,7 +72,7 @@ export default async function SyllabusPage({ searchParams }: { searchParams: Sea
               {s.books.map((b) => (
                 <section key={b.book_code} className="min-w-0" lang={b.medium} dir={b.medium === "ur" ? "rtl" : undefined}>
                   <h3 className="font-semibold text-ink">
-                    {b.title} <span className="text-sm font-normal text-muted">· {b.medium === "hi" ? "हिन्दी माध्यम" : b.medium === "sa" ? "संस्कृत" : b.medium === "ur" ? "اردو میڈیم · Urdu medium" : b.medium === "fr" ? "Français · CBSE book" : "English medium"}</span>
+                    {b.title}
                   </h3>
                   <ol className="mt-2 flex flex-col gap-1">
                     {b.chapters.map((c) => (

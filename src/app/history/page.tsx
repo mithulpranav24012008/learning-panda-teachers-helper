@@ -24,7 +24,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Sear
   const items = listKits(teacher.id, q);
 
   return (
-    <PageShell lang={teacherLang(teacher.id)} teacher={teacher.name} title="History" intro="Every teaching kit you make is saved here, so you can open it again in class.">
+    <PageShell lang={teacherLang(teacher.id)} teacher={teacher.name} title="History" titleHi="इतिहास" introHi="आपकी बनाई हर टीचिंग किट यहाँ सहेजी जाती है, ताकि आप उसे कक्षा में फिर खोल सकें।" intro="Every teaching kit you make is saved here, so you can open it again in class.">
       <form role="search" className="flex flex-wrap gap-2">
         <label htmlFor="history-search" className="sr-only">Search your kits</label>
         <input

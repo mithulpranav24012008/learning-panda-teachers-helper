@@ -57,7 +57,8 @@ test("a syllabus chapter opens its book pages, in English and Hindi", async () =
   await expect(page.getByRole("heading", { level: 1, name: /Electricity/ })).toBeVisible();
   await expect(page.getByText(/^Pages? \d/).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Make a teaching kit for this chapter" })).toHaveAttribute("href", /chapter=jesc1(%3A|:)11/);
-  await page.getByRole("link", { name: "हिन्दी में पढ़ें" }).click();
+  // An English-language teacher sees English labels, including the link to the Hindi edition.
+  await page.getByRole("link", { name: "Read in Hindi" }).click();
   await expect(page).toHaveURL(/\/syllabus\/jhsc1\/11$/);
   await expect(page.getByRole("heading", { level: 1, name: /विद्युत/ })).toBeVisible();
   await page.goto("/");
@@ -258,8 +259,11 @@ test("notes: type one, edit it, record a voice note and delete it", async () => 
   // Edit it; the change is kept after a reload.
   await typed.getByRole("button", { name: "Edit" }).click();
   await typed.getByLabel("Note").fill("Start with the torch puzzle, then Ohm's law.");
+  // Wait for the save itself (the edit box shows the new text before it is saved).
+  const saved = page.waitForResponse((r) => r.request().method() === "PATCH" && r.url().includes("/api/notes/"));
   await typed.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(typed).toContainText("then Ohm's law.");
+  expect((await saved).status()).toBe(200);
+  await expect(typed.getByRole("button", { name: "Edit" })).toBeVisible();
   await page.reload();
   await expect(notes.getByRole("listitem", { name: "Electricity class" })).toContainText("then Ohm's law.");
 
