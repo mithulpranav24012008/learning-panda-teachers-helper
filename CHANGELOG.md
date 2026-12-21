@@ -2,6 +2,12 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Planner: tick topics instead of typing
+
+- Today's topics are now **ticked**, not typed: the same chapter picker as the Homework and Test generators (chapters of the teacher's subjects for the class, then "Choose topics" to tick topics and subtopics; a chapter with nothing ticked is planned as a whole). Up to 5; a "Today, in this order" list shows what the plan is for, e.g. "Ohm’s Law (Electricity)". The type-ahead suggestion box is gone.
+- "Homework for this lesson" uses the ticked chapters (at most 4) and topics directly.
+- E2E: the planner test ticks Electricity → 11.4 Ohm's Law and 11.6.1 Resistors in Series, makes the plan and its homework (passes).
+
 ## 21 Dec 2026 — Planner: topic suggestions and homework for the lesson
 
 - **Topic box with suggestions**: each topic field offers the teacher's chapters and numbered topics/subtopics (from their subjects, in their language's edition) as a type-ahead list (`<datalist>`), e.g. "Ohm’s Law · 11.4 · Electricity"; typing anything still works. Matching ignores case, spacing and apostrophe style.

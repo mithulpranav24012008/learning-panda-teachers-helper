@@ -161,11 +161,14 @@ test("the class planner makes a timed plan for the class length and topics", asy
   await page.getByLabel("Class length in minutes").fill("35");
   // No subject picker: the plan is searched within the subjects saved at sign-in / in Settings.
   await expect(page.getByLabel("Subject (optional)")).toHaveCount(0);
-  // The topic box offers the teacher's chapters and numbered topics; typing still works.
-  await expect(page.locator("#plan-topic-options option[value='Ohm’s Law']")).toHaveCount(1);
-  await page.getByLabel("Topic 1", { exact: true }).fill("Ohm's law");
-  await page.getByRole("button", { name: "+ Add another topic" }).click();
-  await page.getByLabel("Topic 2", { exact: true }).fill("Resistors in series");
+  // Topics are ticked, not typed: the chapter, then two of its topics.
+  await expect(page.getByLabel("Topic 1", { exact: true })).toHaveCount(0);
+  await page.getByRole("checkbox", { name: "11. Electricity", exact: true }).check();
+  await page.getByRole("button", { name: "Choose topics: 11. Electricity" }).click();
+  await page.getByRole("checkbox", { name: /^11\.4 Ohm/ }).check();
+  await page.getByRole("checkbox", { name: /^11\.6\.1 Resistors in Series/ }).check();
+  const today = page.getByRole("list", { name: "Today's topics" });
+  await expect(today.getByRole("listitem")).toHaveText([/^1\. Ohm.s Law \(Electricity\)$/, /^2\. Resistors in Series \(Electricity\)$/]);
   await page.getByRole("button", { name: "Plan my class" }).click();
 
   const timeline = page.getByRole("list", { name: "Class timeline" });
@@ -179,7 +182,7 @@ test("the class planner makes a timed plan for the class length and topics", asy
 
   // Homework on the planned topics, made from the plan.
   const hw = page.getByRole("region", { name: "Homework for this lesson" });
-  await expect(hw).toContainText("Ohm's law, Resistors in series");
+  await expect(hw).toContainText("Resistors in Series (Electricity)");
   await hw.getByRole("button", { name: "Make homework" }).click();
   await expect(page.getByRole("button", { name: "Show answer key" })).toBeVisible({ timeout: 150_000 });
 });

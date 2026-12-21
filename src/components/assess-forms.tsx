@@ -12,7 +12,7 @@ import { paperBlueprint, type PaperFormat } from "@/agent/assess-schema";
 type Status<T> = { state: "idle" } | { state: "loading" } | { state: "done"; res: T } | { state: "message"; text: string; tone: "error" | "info" };
 
 /** Only chapters that are still chosen and have topics ticked. */
-function chosenTopics(topics: Record<string, string[]>, chapters: string[]) {
+export function chosenTopics(topics: Record<string, string[]>, chapters: string[]) {
   return Object.fromEntries(Object.entries(topics).filter(([k, t]) => chapters.includes(k) && t.length));
 }
 
@@ -193,7 +193,7 @@ function rowsFor(total: number, current?: Record<Format, Row>): Record<Format, R
 }
 
 /** The numbered topics (and subtopics) of each chosen chapter, fetched once per chapter. */
-function useChapterTopics(chapters: string[]): Record<string, { id: string; title: string }[]> {
+export function useChapterTopics(chapters: string[]): Record<string, { id: string; title: string }[]> {
   const [lists, setLists] = useState<Record<string, { id: string; title: string }[]>>({});
   const asked = useRef(new Set<string>());
   useEffect(() => {

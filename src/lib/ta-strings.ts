@@ -479,4 +479,10 @@ export const TA: Record<string, string> = {
   "Homework questions": "வீட்டுப்பாட வினாக்கள்",
   "Easy homework questions": "எளிய வீட்டுப்பாட வினாக்கள்",
   "Challenging homework questions": "கடின வீட்டுப்பாட வினாக்கள்",
+  "Topics you will teach today": "இன்று கற்பிக்கும் தலைப்புகள்",
+  "Tick chapters, then Choose topics to tick the topics you will teach. A chapter with no topics ticked is planned as a whole. Up to 5.":
+    "அத்தியாயங்களைத் தேர்ந்தெடுத்து, 'தலைப்புகளைத் தேர்ந்தெடு' மூலம் கற்பிக்கும் தலைப்புகளைத் தேர்ந்தெடுங்கள். தலைப்பு தேர்ந்தெடுக்காத அத்தியாயம் முழுமையாகத் திட்டமிடப்படும். அதிகபட்சம் 5.",
+  "Today, in this order": "இன்று, இந்த வரிசையில்",
+  "Today's topics": "இன்றைய தலைப்புகள்",
+  "Plan at most 5 topics in one class. Untick some.": "ஒரு வகுப்பில் அதிகபட்சம் 5 தலைப்புகள். சிலவற்றை நீக்குங்கள்.",
 };

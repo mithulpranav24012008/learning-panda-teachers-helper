@@ -6,9 +6,9 @@ import { useState, type FormEvent } from "react";
 import type { PlanResponse } from "@/agent/planner";
 import { PlanView } from "./plan-view";
 import type { HomeworkResponse } from "@/agent/assess";
-import type { TopicOption } from "@/lib/profile";
-import { editionMedium } from "@/lib/syllabus/editions";
-import { Stepper } from "./assess-forms";
+import type { ChapterGroup } from "@/lib/profile";
+import { ChapterPicker } from "./chapter-picker";
+import { Stepper, chosenTopics, useChapterTopics } from "./assess-forms";
 import { HomeworkView } from "./assess-view";
 
 /** Quick picks; any other length (10–180 minutes) is typed in the box next to them. */
@@ -24,10 +24,10 @@ type Status =
 /** Class planner: how long the class is and today's topics → a full interactive session plan. */
 export function Planner({
   defaults,
-  topicOptions = [],
+  groups = [],
 }: {
-  /** Chapters and numbered topics of the teacher's subjects, offered in the topic boxes (typing still works). */
-  topicOptions?: TopicOption[];
+  /** The chapters of the teacher's subjects (in their language's edition), to tick chapters and topics from. */
+  groups?: ChapterGroup[];
   /** From the teacher's profile: their first class, subject (if one) and language, and their subjects per class. */
   defaults?: { cls: 10 | 12; subject: string; language: "en" | "hi" | "ta" | "both"; mySubjects: Record<"10" | "12", string[]> };
 }) {
@@ -38,12 +38,26 @@ export function Planner({
   const [cls, setCls] = useState<10 | 12>(defaults?.cls && classes.includes(defaults.cls) ? defaults.cls : classes[0]);
   const mySubjects = mine?.[String(cls) as "10" | "12"] ?? [];
   const [minutes, setMinutes] = useState(40);
-  const [topics, setTopics] = useState<string[]>([""]);
-  // Topic suggestions for the chosen class; a box whose text matches one is tied to that chapter/topic.
-  const options = topicOptions.filter((o) => o.cls === cls);
-  // Matching ignores case, spacing and the apostrophe style ("Ohm's law" = "Ohm’s Law").
-  const norm = (x: string) => x.toLowerCase().replace(/[’‘`´]/g, "'").replace(/\s+/g, " ").trim();
-  const matchOf = (text: string) => options.find((o) => norm(o.value) === norm(text));
+  // Today's topics are ticked: chapters of the teacher's subjects for this class, and topics inside them.
+  const classGroups = groups.filter((g) => g.chapters.length > 0 && (g.chapters[0].key.startsWith("l") ? 12 : 10) === cls);
+  const [chapters, setChapters] = useState<string[]>([]);
+  const [picked, setPicked] = useState<Record<string, string[]>>({});
+  const lists = useChapterTopics(chapters);
+  const chapterTitle = (k: string) => (classGroups.flatMap((g) => g.chapters).find((c) => c.key === k)?.title ?? k).replace(/^\d+\.\s*/, "");
+  // What the plan is for, in order: each ticked topic ("Ohm’s Law (Electricity)"), or a whole ticked chapter.
+  const planned = [
+    ...new Set(
+      chapters.flatMap((k) => {
+        const ids = picked[k] ?? [];
+        if (!ids.length) return [chapterTitle(k)];
+        return ids.map((id) => {
+          const t = lists[k]?.find((x) => x.id === id);
+          return t ? `${t.title} (${chapterTitle(k)})` : chapterTitle(k);
+        });
+      }),
+    ),
+  ];
+  const tooMany = planned.length > MAX_TOPICS;
   // Homework for the planned topics.
   const [hwCount, setHwCount] = useState(6);
   const [hwEasy, setHwEasy] = useState(2);
@@ -56,12 +70,8 @@ export function Planner({
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const L = (en: string, h: string, ta?: string) => pick(language, en, h, ta);
 
-  const filled = topics.map((t) => t.trim()).filter(Boolean);
-  const canSubmit = filled.length > 0 && minutes >= 10 && minutes <= 180 && status.state !== "loading";
+  const canSubmit = planned.length > 0 && !tooMany && minutes >= 10 && minutes <= 180 && status.state !== "loading";
 
-  const setTopic = (i: number, v: string) => setTopics((ts) => ts.map((t, j) => (j === i ? v : t)));
-  const addTopic = () => setTopics((ts) => (ts.length < MAX_TOPICS ? [...ts, ""] : ts));
-  const removeTopic = (i: number) => setTopics((ts) => (ts.length > 1 ? ts.filter((_, j) => j !== i) : [""]));
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -72,7 +82,7 @@ export function Planner({
       const r = await apiFetch("/api/plan", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ topics: filled, minutes, cls, language, resources, ...(mySubjects.length ? { subjects: mySubjects } : {}), ...(resourcesNote.trim() ? { resources_note: resourcesNote.trim() } : {}) }),
+        body: JSON.stringify({ topics: planned, minutes, cls, language, resources, ...(mySubjects.length ? { subjects: mySubjects } : {}), ...(resourcesNote.trim() ? { resources_note: resourcesNote.trim() } : {}) }),
         signal: AbortSignal.timeout(150_000),
       });
       const data = await r.json().catch(() => null);
@@ -92,21 +102,17 @@ export function Planner({
    * Homework on what the plan covers: the chapters and topics picked from the list, or else the chapters the
    * plan's facts came from (in the edition of the teacher's language), at most 4.
    */
-  const makeHomework = async (plan: PlanResponse) => {
-    const picked = plan.meta.topics.map((t) => matchOf(t)).filter((o): o is TopicOption => Boolean(o));
-    const want = editionMedium(language);
-    const fromSources = [...new Set(plan.sources.filter((s) => s.chapter != null && s.medium === want).map((s) => `${s.book_code}:${s.chapter}`))];
-    const fallback = [...new Set(plan.sources.filter((s) => s.chapter != null).map((s) => `${s.book_code}:${s.chapter}`))];
-    const chapters = [...new Set([...picked.map((o) => o.chapter), ...(picked.length ? [] : fromSources.length ? fromSources : fallback)])].slice(0, 4);
-    if (!chapters.length) return setHomework({ state: "message", text: L("No chapters to set homework from.", "गृहकार्य के लिए कोई अध्याय नहीं मिला।") });
-    const topicsByChapter: Record<string, string[]> = {};
-    for (const o of picked) if (o.topic && chapters.includes(o.chapter)) (topicsByChapter[o.chapter] ??= []).push(o.topic);
+  /** Homework on what the plan covers: the ticked chapters (at most 4) and the topics ticked in them. */
+  const makeHomework = async () => {
+    const hwChapters = chapters.slice(0, 4);
+    if (!hwChapters.length) return setHomework({ state: "message", text: L("No chapters to set homework from.", "गृहकार्य के लिए कोई अध्याय नहीं मिला।") });
+    const topicsByChapter = chosenTopics(picked, hwChapters) ?? {};
     setHomework({ state: "loading" });
     try {
       const r = await apiFetch("/api/homework", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ chapters, questions: hwCount, easy: hwEasy, challenging: hwHard, include_review: false, topics: topicsByChapter, language }),
+        body: JSON.stringify({ chapters: hwChapters, questions: hwCount, easy: hwEasy, challenging: hwHard, include_review: false, topics: topicsByChapter, language }),
         signal: AbortSignal.timeout(180_000),
       });
       const data = await r.json().catch(() => null);
@@ -129,7 +135,7 @@ export function Planner({
               <legend className="text-sm font-semibold text-ink">{L("Class", "कक्षा")}</legend>
               <div className="mt-2 flex gap-2" role="radiogroup">
                 {classes.map((c) => (
-                  <button key={c} type="button" role="radio" aria-checked={cls === c} onClick={() => setCls(c)} className={pill(cls === c)}>
+                  <button key={c} type="button" role="radio" aria-checked={cls === c} onClick={() => (setCls(c), setChapters([]), setPicked({}))} className={pill(cls === c)}>
                     {c}
                   </button>
                 ))}
@@ -198,43 +204,30 @@ export function Planner({
           </label>
         </fieldset>
 
-        <fieldset className="mt-5">
-          <legend className="text-sm font-semibold text-ink">{L("Topics you will teach today, in order", "आज पढ़ाए जाने वाले विषय, क्रम से")}</legend>
-          <ol className="mt-2 flex flex-col gap-2">
-            {topics.map((t, i) => (
-              <li key={i} className="flex items-center gap-2">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-tint text-xs font-bold text-brand">{i + 1}</span>
-                <input
-                  value={t}
-                  onChange={(e) => setTopic(i, e.target.value)}
-                  list="plan-topic-options"
-                  autoComplete="off"
-                  maxLength={120}
-                  placeholder={i === 0 ? L("e.g. Ohm's law", "जैसे: ओम का नियम") : L("e.g. Resistors in series", "जैसे: श्रेणीक्रम में प्रतिरोधक")}
-                  aria-label={L(`Topic ${i + 1}`, `विषय ${i + 1}`)}
-                  className="min-w-0 flex-1 rounded-pill border border-line bg-surface px-4 py-2.5"
-                />
-                {topics.length > 1 && (
-                  <button type="button" onClick={() => removeTopic(i)} aria-label={L(`Remove topic ${i + 1}`, `विषय ${i + 1} हटाएँ`)} className="rounded-full px-3 py-2 text-muted hover:text-danger">
-                    ✕
-                  </button>
-                )}
-              </li>
-            ))}
-          </ol>
-          <datalist id="plan-topic-options">
-            {options.map((o) => (
-              <option key={`${o.chapter}|${o.topic ?? ""}`} value={o.value} label={o.hint} />
-            ))}
-          </datalist>
-          {options.length > 0 && (
-            <p className="mt-2 text-xs text-muted">{L("Type a topic, or pick one of your chapters or topics from the list.", "विषय लिखें, या सूची से अपना कोई अध्याय या विषय चुनें।")}</p>
+        <fieldset className="mt-5 min-w-0">
+          <legend className="text-sm font-semibold text-ink">{L("Topics you will teach today", "आज पढ़ाए जाने वाले विषय")}</legend>
+          <p className="mt-1 text-xs text-muted">
+            {L(
+              "Tick chapters, then Choose topics to tick the topics you will teach. A chapter with no topics ticked is planned as a whole. Up to 5.",
+              "अध्याय चुनें, फिर 'विषय चुनें' से वे विषय चुनें जो आप पढ़ाएँगे। जिस अध्याय में कोई विषय नहीं चुना, उसकी पूरी योजना बनेगी। अधिकतम 5।",
+            )}
+          </p>
+          <div className="mt-2 w-full">
+            <ChapterPicker groups={classGroups} value={chapters} onChange={setChapters} topics={picked} onTopicsChange={setPicked} max={MAX_TOPICS} lang={language} />
+          </div>
+          {planned.length > 0 && (
+            <div className="mt-3 text-sm" aria-live="polite">
+              <span className="font-semibold">{L("Today, in this order", "आज, इस क्रम में")}:</span>
+              <ol className="mt-1 flex flex-wrap gap-2" aria-label={L("Today's topics", "आज के विषय")}>
+                {planned.map((t, i) => (
+                  <li key={t} className="chip py-0.5">
+                    {i + 1}. {t}
+                  </li>
+                ))}
+              </ol>
+            </div>
           )}
-          {topics.length < MAX_TOPICS && (
-            <button type="button" onClick={addTopic} className="mt-2 rounded-pill border border-dashed border-line px-4 py-2 text-sm font-semibold hover:border-brand">
-              + {L("Add another topic", "एक और विषय जोड़ें")}
-            </button>
-          )}
+          {tooMany && <p className="mt-2 text-sm text-danger">{L("Plan at most 5 topics in one class. Untick some.", "एक कक्षा में अधिकतम 5 विषय। कुछ हटाएँ।")}</p>}
         </fieldset>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -282,7 +275,7 @@ export function Planner({
               <span>{L("Challenging", "कठिन")}</span>
               <Stepper value={hwHard} min={0} max={hwCount - hwEasy} label={L("Challenging homework questions", "कठिन गृहकार्य प्रश्न")} onChange={setHwHard} />
             </div>
-            <button type="button" onClick={() => makeHomework(status.res)} disabled={homework.state === "loading"} className="btn-primary rounded-pill px-6 py-3 font-bold disabled:opacity-50">
+            <button type="button" onClick={makeHomework} disabled={homework.state === "loading"} className="btn-primary rounded-pill px-6 py-3 font-bold disabled:opacity-50">
               {homework.state === "loading" ? L("Making homework…", "गृहकार्य बन रहा है…") : L("Make homework", "गृहकार्य बनाइए")}
             </button>
           </div>
