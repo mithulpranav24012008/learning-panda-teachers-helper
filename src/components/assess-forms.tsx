@@ -1,5 +1,6 @@
 "use client";
 
+import { pick } from "@/lib/ui-text";
 import { LANG_NAMES } from "@/lib/lang";
 import { useState, type FormEvent, type ReactNode } from "react";
 import type { HomeworkResponse, TestResponse } from "@/agent/assess";
@@ -8,6 +9,7 @@ import type { ChapterGroup } from "@/lib/profile";
 import { ChapterPicker } from "./chapter-picker";
 import { HomeworkView, TestView } from "./assess-view";
 import { paperBlueprint, type PaperFormat } from "@/agent/assess-schema";
+import { usePageLang } from "./ui-lang";
 
 type Status<T> = { state: "idle" } | { state: "loading" } | { state: "done"; res: T } | { state: "message"; text: string; tone: "error" | "info" };
 
@@ -27,19 +29,19 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-async function post<T>(url: string, body: unknown, hi: boolean, kind: string): Promise<Status<T>> {
+async function post<T>(url: string, body: unknown, language: string, kind: string): Promise<Status<T>> {
   try {
     const r = await apiFetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(180_000) });
     const data = await r.json().catch(() => null);
-    if (!r.ok) return { state: "message", tone: "error", text: data?.message ?? (hi ? "कुछ गड़बड़ हुई। फिर से कोशिश करें।" : "Something went wrong. Please try again.") };
+    if (!r.ok) return { state: "message", tone: "error", text: data?.message ?? (pick(language, "Something went wrong. Please try again.", "कुछ गड़बड़ हुई। फिर से कोशिश करें।")) };
     if (data?.kind === kind) return { state: "done", res: data as T };
-    return { state: "message", tone: "info", text: data?.message ?? (hi ? "इन अध्यायों के लिए नहीं बन सका।" : "Nothing could be made for these chapters.") };
+    return { state: "message", tone: "info", text: data?.message ?? (pick(language, "Nothing could be made for these chapters.", "इन अध्यायों के लिए नहीं बन सका।")) };
   } catch {
-    return { state: "message", tone: "error", text: hi ? "अनुरोध में बहुत समय लगा। फिर से कोशिश करें।" : "The request took too long. Please try again." };
+    return { state: "message", tone: "error", text: pick(language, "The request took too long. Please try again.", "अनुरोध में बहुत समय लगा। फिर से कोशिश करें।") };
   }
 }
 
-function Result<T>({ status, hi, wait, render }: { status: Status<T>; hi: boolean; wait: string; render: (res: T) => ReactNode }) {
+function Result<T>({ status, wait, render }: { status: Status<T>; wait: string; render: (res: T) => ReactNode }) {
   if (status.state === "loading") return <div role="status" className="rounded-card border border-card-border bg-card p-6 text-muted shadow-card">{wait}</div>;
   if (status.state === "message")
     return (
@@ -48,14 +50,13 @@ function Result<T>({ status, hi, wait, render }: { status: Status<T>; hi: boolea
       </p>
     );
   if (status.state === "done") return <>{render(status.res)}</>;
-  void hi;
   return null;
 }
 
-function NoSubjects() {
+function NoSubjects({ lang }: { lang: string }) {
   return (
     <p className="rounded-card border border-card-border bg-card p-6 shadow-card">
-      Add your classes and subjects in <a href="/settings" className="text-brand underline">Settings</a> to pick chapters here.
+      {pick(lang, "Add your classes and subjects in", "यहाँ अध्याय चुनने के लिए अपनी कक्षाएँ और विषय")} <a href="/settings" className="text-brand underline">{pick(lang, "Settings", "सेटिंग्स")}</a> {pick(lang, "to pick chapters here.", "में जोड़ें।")}
     </p>
   );
 }
@@ -94,16 +95,20 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
   const medium = count - easy - challenging;
   const [review, setReview] = useState(true);
   const [language, setLanguage] = useState<"en" | "hi" | "ta">(defaultLanguage);
+  const page = usePageLang();
+  const chooseLanguage = (l: "en" | "hi" | "ta") => {
+    setLanguage(l);
+    page?.setLang(l === "ta" ? "ta" : "en");
+  };
   const [status, setStatus] = useState<Status<HomeworkResponse>>({ state: "idle" });
-  const hi = language === "hi";
-  const L = (en: string, h: string) => (hi ? h : en);
-  if (!groups.length) return <NoSubjects />;
+  const L = (en: string, h: string, ta?: string) => pick(language, en, h, ta);
+  if (!groups.length) return <NoSubjects lang={language} />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!chapters.length || status.state === "loading") return;
     setStatus({ state: "loading" });
-    setStatus(await post<HomeworkResponse>("/api/homework", { chapters, questions: count, easy, challenging, include_review: review, topics: chosenTopics(topics, chapters), language }, hi, "homework"));
+    setStatus(await post<HomeworkResponse>("/api/homework", { chapters, questions: count, easy, challenging, include_review: review, topics: chosenTopics(topics, chapters), language }, language, "homework"));
   };
 
   return (
@@ -111,7 +116,7 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
       <form onSubmit={submit} aria-label={L("Make homework", "गृहकार्य बनाइए")} className="flex flex-col gap-5 rounded-card border border-card-border bg-card p-5 shadow-card sm:p-6 print:hidden">
         <Field label={L("Chapters", "अध्याय")}>
           <div className="w-full">
-            <ChapterPicker groups={groups} value={chapters} onChange={setChapters} topics={topics} onTopicsChange={setTopics} max={4} hi={hi} />
+            <ChapterPicker groups={groups} value={chapters} onChange={setChapters} topics={topics} onTopicsChange={setTopics} max={4} lang={language} />
           </div>
         </Field>
         <Field label={L("Number of questions", "प्रश्नों की संख्या")}>
@@ -145,7 +150,7 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
         <div className="flex flex-wrap gap-6">
           <Field label={L("Language", "भाषा")}>
             {(["en", "hi", "ta"] as const).map((l) => (
-              <button key={l} type="button" aria-pressed={language === l} onClick={() => setLanguage(l)} className={pill(language === l)}>
+              <button key={l} type="button" aria-pressed={language === l} onClick={() => chooseLanguage(l)} className={pill(language === l)}>
                 {LANG_NAMES[l]}
               </button>
             ))}
@@ -162,7 +167,7 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
           <p className="text-sm text-muted">{L("Recall questions from easy to challenging, one real-life question and an answer key checked against the book.", "आसान से कठिन तक याद से उत्तर वाले प्रश्न, दैनिक जीवन का एक प्रश्न और पुस्तक से जाँची गई उत्तर कुंजी।")}</p>
         </div>
       </form>
-      <Result status={status} hi={hi} wait={L("Reading the chapters and writing the homework, then checking every answer against the book… about 10–30 seconds.", "अध्याय पढ़कर गृहकार्य लिखा जा रहा है, फिर हर उत्तर पुस्तक से जाँचा जा रहा है… लगभग 10–30 सेकंड।")} render={(res) => <HomeworkView key={res.meta.ms} res={res} />} />
+      <Result status={status} wait={L("Reading the chapters and writing the homework, then checking every answer against the book… about 10–30 seconds.", "अध्याय पढ़कर गृहकार्य लिखा जा रहा है, फिर हर उत्तर पुस्तक से जाँचा जा रहा है… लगभग 10–30 सेकंड।")} render={(res) => <HomeworkView key={res.meta.ms} res={res} />} />
     </div>
   );
 }
@@ -207,10 +212,14 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
   const [rows, setRows] = useState<Record<Format, Row>>(() => rowsFor(20));
   const [minutes, setMinutes] = useState(40);
   const [language, setLanguage] = useState<"en" | "hi" | "ta">(defaultLanguage);
+  const page = usePageLang();
+  const chooseLanguage = (l: "en" | "hi" | "ta") => {
+    setLanguage(l);
+    page?.setLang(l === "ta" ? "ta" : "en");
+  };
   const [status, setStatus] = useState<Status<TestResponse>>({ state: "idle" });
-  const hi = language === "hi";
-  const L = (en: string, h: string) => (hi ? h : en);
-  if (!groups.length) return <NoSubjects />;
+  const L = (en: string, h: string, ta?: string) => pick(language, en, h, ta);
+  if (!groups.length) return <NoSubjects lang={language} />;
 
   const chosen = FORMATS.map(([f]) => [f, rows[f]] as const).filter(([, r]) => r.on);
   const total = chosen.reduce((a, [, r]) => a + r.count * r.marks, 0);
@@ -229,7 +238,7 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
     if (!canSubmit) return;
     setStatus({ state: "loading" });
     const sections = chosen.map(([format, r]) => ({ format, count: r.count, marks: r.marks, easy: r.easy, challenging: r.challenging }));
-    setStatus(await post<TestResponse>("/api/test", { chapters, sections, minutes, topics: chosenTopics(topics, chapters), language }, hi, "test"));
+    setStatus(await post<TestResponse>("/api/test", { chapters, sections, minutes, topics: chosenTopics(topics, chapters), language }, language, "test"));
   };
 
   const th = "px-1 py-2 text-center text-xs font-bold uppercase tracking-wide text-muted";
@@ -238,7 +247,7 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
       <form onSubmit={submit} aria-label={L("Make a test", "परीक्षा बनाइए")} className="flex flex-col gap-5 rounded-card border border-card-border bg-card p-5 shadow-card sm:p-6 print:hidden">
         <Field label={L("Chapters", "अध्याय")}>
           <div className="w-full">
-            <ChapterPicker groups={groups} value={chapters} onChange={setChapters} topics={topics} onTopicsChange={setTopics} max={6} hi={hi} />
+            <ChapterPicker groups={groups} value={chapters} onChange={setChapters} topics={topics} onTopicsChange={setTopics} max={6} lang={language} />
           </div>
         </Field>
 
@@ -287,7 +296,7 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
               <tbody>
                 {FORMATS.map(([f, en, h]) => {
                   const r = rows[f];
-                  const name = hi ? h : en;
+                  const name = pick(language, en, h);
                   return (
                     <tr key={f} className={`h-14 border-b border-line align-middle ${r.on ? "" : "text-muted"}`}>
                       <td className="px-2">
@@ -348,7 +357,7 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
           </Field>
           <Field label={L("Language", "भाषा")}>
             {(["en", "hi", "ta"] as const).map((l) => (
-              <button key={l} type="button" aria-pressed={language === l} onClick={() => setLanguage(l)} className={pill(language === l)}>
+              <button key={l} type="button" aria-pressed={language === l} onClick={() => chooseLanguage(l)} className={pill(language === l)}>
                 {LANG_NAMES[l]}
               </button>
             ))}
@@ -361,7 +370,7 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
           <p className="text-sm text-muted">{L("Exactly the questions, marks and difficulty you set; answer key and marking scheme checked against the book; blueprint by chapter, difficulty and thinking level.", "आपके तय किए प्रश्न, अंक और कठिनाई; उत्तर कुंजी और अंक योजना पुस्तक से जाँची गई; अध्याय, कठिनाई और चिंतन स्तर के अनुसार ब्लूप्रिंट।")}</p>
         </div>
       </form>
-      <Result status={status} hi={hi} wait={L("Reading the chapters, writing the paper and checking every answer against the book… about 10–40 seconds.", "अध्याय पढ़कर प्रश्नपत्र लिखा जा रहा है और हर उत्तर पुस्तक से जाँचा जा रहा है… लगभग 10–40 सेकंड।")} render={(res) => <TestView key={res.meta.ms} res={res} />} />
+      <Result status={status} wait={L("Reading the chapters, writing the paper and checking every answer against the book… about 10–40 seconds.", "अध्याय पढ़कर प्रश्नपत्र लिखा जा रहा है और हर उत्तर पुस्तक से जाँचा जा रहा है… लगभग 10–40 सेकंड।")} render={(res) => <TestView key={res.meta.ms} res={res} />} />
     </div>
   );
 }

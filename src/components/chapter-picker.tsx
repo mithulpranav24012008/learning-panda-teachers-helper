@@ -1,5 +1,6 @@
 "use client";
 
+import { pick } from "@/lib/ui-text";
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/client/api";
 import type { ChapterGroup } from "@/lib/profile";
@@ -17,7 +18,7 @@ export function ChapterPicker({
   topics,
   onTopicsChange,
   max,
-  hi,
+  lang,
 }: {
   groups: ChapterGroup[];
   value: string[];
@@ -25,7 +26,7 @@ export function ChapterPicker({
   topics: Record<string, string[]>;
   onTopicsChange: (t: Record<string, string[]>) => void;
   max: number;
-  hi: boolean;
+  lang: string;
 }) {
   const [open, setOpen] = useState<string | null>(groups[0]?.label ?? null);
   const [lists, setLists] = useState<Record<string, TopicList | "loading" | "error">>({});
@@ -60,7 +61,7 @@ export function ChapterPicker({
   return (
     <div>
       {value.length > 0 && (
-        <ul className="mb-3 flex flex-col gap-2" aria-label={hi ? "चुने गए अध्याय" : "Chosen chapters"}>
+        <ul className="mb-3 flex flex-col gap-2" aria-label={pick(lang, "Chosen chapters", "चुने गए अध्याय")}>
           {value.map((k) => {
             const list = lists[k];
             const chosen = topics[k] ?? [];
@@ -74,20 +75,20 @@ export function ChapterPicker({
                       aria-expanded={topicsOpen === k}
                       onClick={() => setTopicsOpen(topicsOpen === k ? null : k)}
                       className="rounded-pill border border-line bg-card px-3 py-1 text-sm hover:border-brand"
-                      aria-label={`${hi ? "विषय चुनें" : "Choose topics"}: ${titleOf(k)}`}
+                      aria-label={`${pick(lang, "Choose topics", "विषय चुनें")}: ${titleOf(k)}`}
                     >
-                      {chosen.length ? (hi ? `${chosen.length} विषय` : `${chosen.length} topic${chosen.length > 1 ? "s" : ""}`) : hi ? "पूरा अध्याय" : "Whole chapter"} {topicsOpen === k ? "▴" : "▾"}
+                      {chosen.length ? pick(lang, `${chosen.length} topic${chosen.length > 1 ? "s" : ""}`, `${chosen.length} विषय`) : pick(lang, "Whole chapter", "पूरा अध्याय")} {topicsOpen === k ? "▴" : "▾"}
                     </button>
                   )}
-                  {Array.isArray(list) && list.length === 0 && <span className="text-xs text-muted">{hi ? "इस अध्याय में अलग विषय नहीं हैं" : "No separate topics in this chapter"}</span>}
-                  {list === "loading" && <span className="text-xs text-muted">{hi ? "विषय लोड हो रहे हैं…" : "Loading topics…"}</span>}
-                  <button type="button" onClick={() => toggleChapter(k)} className="ml-auto rounded-full px-2 text-muted hover:text-danger" aria-label={`${hi ? "हटाएँ" : "Remove"} ${titleOf(k)}`}>
+                  {Array.isArray(list) && list.length === 0 && <span className="text-xs text-muted">{pick(lang, "No separate topics in this chapter", "इस अध्याय में अलग विषय नहीं हैं")}</span>}
+                  {list === "loading" && <span className="text-xs text-muted">{pick(lang, "Loading topics…", "विषय लोड हो रहे हैं…")}</span>}
+                  <button type="button" onClick={() => toggleChapter(k)} className="ml-auto rounded-full px-2 text-muted hover:text-danger" aria-label={`${pick(lang, "Remove", "हटाएँ")} ${titleOf(k)}`}>
                     ✕
                   </button>
                 </div>
                 {topicsOpen === k && Array.isArray(list) && list.length > 0 && (
                   <div className="mt-2 rounded-2xl border border-line bg-surface p-3">
-                    <p className="mb-2 text-xs text-muted">{hi ? "कोई विषय न चुनें तो पूरा अध्याय लिया जाएगा।" : "Leave all unticked for the whole chapter."}</p>
+                    <p className="mb-2 text-xs text-muted">{pick(lang, "Leave all unticked for the whole chapter.", "कोई विषय न चुनें तो पूरा अध्याय लिया जाएगा।")}</p>
                     <ul className="grid gap-1 sm:grid-cols-2">
                       {list.map((t) => (
                         <li key={t.id}>
@@ -132,7 +133,7 @@ export function ChapterPicker({
           </div>
         ))}
       </div>
-      <p className="mt-2 text-xs text-muted">{hi ? `अधिकतम ${max} अध्याय। हर अध्याय में चाहें तो विशेष विषय चुनें।` : `Up to ${max} chapters. For each one you can pick specific topics.`}</p>
+      <p className="mt-2 text-xs text-muted">{pick(lang, `Up to ${max} chapters. For each one you can pick specific topics.`, `अधिकतम ${max} अध्याय। हर अध्याय में चाहें तो विशेष विषय चुनें।`)}</p>
     </div>
   );
 }

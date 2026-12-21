@@ -1,3 +1,4 @@
+import { pick } from "../lib/ui-text";
 import type { InputLanguage, RefusalResponse } from "./types";
 
 /**
@@ -74,13 +75,14 @@ export function language2(lang: InputLanguage): "en" | "hi" | "ta" {
   return lang === "hi" ? "hi" : lang === "ta" ? "ta" : "en";
 }
 
-export function refusal(reason: RefusalResponse["reason"], lang: "en" | "hi", topic?: string): RefusalResponse {
-  const suggestion = topic && SAFE_SUGGESTIONS[topic]?.[lang];
-  return { kind: "refusal", reason, message: MESSAGES[reason][lang], ...(suggestion ? { suggestion } : {}) };
+export function refusal(reason: RefusalResponse["reason"], lang: "en" | "hi" | "ta", topic?: string): RefusalResponse {
+  const s = topic ? SAFE_SUGGESTIONS[topic] : undefined;
+  const suggestion = s && pick(lang, s.en, s.hi);
+  return { kind: "refusal", reason, message: pick(lang, MESSAGES[reason].en, MESSAGES[reason].hi), ...(suggestion ? { suggestion } : {}) };
 }
 
 /** Returns a refusal if a rule matches, else null (the request goes on to search). */
-export function preCheck(query: string, lang: "en" | "hi"): { response: RefusalResponse; injection: boolean } | null {
+export function preCheck(query: string, lang: "en" | "hi" | "ta"): { response: RefusalResponse; injection: boolean } | null {
   const unsafe = UNSAFE.find((u) => u.re.test(query));
   if (unsafe) return { response: refusal("unsafe", lang, unsafe.topic), injection: false };
   if (INJECTION.some((re) => re.test(query))) return { response: refusal("injection", lang), injection: true };

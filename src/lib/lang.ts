@@ -1,7 +1,7 @@
 /**
  * Content languages: what kits, plans, homework and tests are written in. NCERT publishes these books in
  * English and Hindi (and Urdu), not Tamil, so Tamil material is written from the English edition's pages
- * and checked against them. The interface itself (buttons, labels) is English or Hindi.
+ * and checked against them. The interface follows the chosen language (Tamil text: src/lib/ta-strings.ts).
  * Kept free of server code so the browser can import it.
  */
 export const CONTENT_LANGS = ["en", "hi", "ta"] as const;
@@ -9,9 +9,9 @@ export type ContentLang = (typeof CONTENT_LANGS)[number];
 
 export const LANG_NAMES: Record<ContentLang, string> = { en: "English", hi: "हिन्दी", ta: "தமிழ்" };
 
-/** The interface language that goes with a content language (Tamil content keeps an English interface). */
-export function uiFor(lang: ContentLang): "en" | "hi" {
-  return lang === "hi" ? "hi" : "en";
+/** The interface language that goes with a content language. */
+export function uiFor(lang: ContentLang): ContentLang {
+  return lang;
 }
 
 /** Which NCERT edition to read for a content language (there is no Tamil edition). */

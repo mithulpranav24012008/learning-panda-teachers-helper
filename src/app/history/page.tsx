@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { requireTeacher } from "@/lib/auth/current";
 import { listKits } from "@/lib/history";
 import { PageShell } from "@/components/page-shell";
+import { teacherLang } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "History · Panda Teacher Companion" };
 
@@ -23,7 +24,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Sear
   const items = listKits(teacher.id, q);
 
   return (
-    <PageShell teacher={teacher.name} title="History" intro="Every teaching kit you make is saved here, so you can open it again in class.">
+    <PageShell lang={teacherLang(teacher.id)} teacher={teacher.name} title="History" intro="Every teaching kit you make is saved here, so you can open it again in class.">
       <form role="search" className="flex flex-wrap gap-2">
         <label htmlFor="history-search" className="sr-only">Search your kits</label>
         <input

@@ -1,5 +1,6 @@
 "use client";
 
+import { pick, lbl } from "@/lib/ui-text";
 import { uiFor } from "@/lib/lang";
 import { useMemo, useState } from "react";
 import type { PlanResponse } from "@/agent/planner";
@@ -42,7 +43,7 @@ const RESOURCES: Record<ResourceLevel, { en: string; hi: string }> = {
   lab: { en: "Lab equipment", hi: "प्रयोगशाला उपकरण" },
 };
 
-const L = (ui: UiLang, en: string, hi: string) => (ui === "hi" ? hi : en);
+const L = (ui: UiLang, en: string, hi: string, ta?: string) => pick(ui, en, hi, ta);
 
 /** Plain text of the whole plan, for the copy button. */
 export function planText(res: PlanResponse): string {
@@ -83,11 +84,11 @@ function Timeline({ segments, total, ui }: { segments: PlanSegment[]; total: num
               key={i}
               role="listitem"
               href={`#part-${i + 1}`}
-              title={`${s.start_minute}–${s.end_minute} min · ${ph[ui]} · ${s.title}`}
+              title={`${s.start_minute}–${s.end_minute} min · ${lbl(ph, ui)} · ${s.title}`}
               className="flex min-w-0 flex-col justify-center border-r border-white/40 px-1.5 text-[0.65rem] font-semibold leading-tight text-white no-underline last:border-r-0 hover:brightness-110"
               style={{ width: `${(len / total) * 100}%`, backgroundColor: ph.color }}
             >
-              <span className="truncate">{ph[ui]}</span>
+              <span className="truncate">{lbl(ph, ui)}</span>
               <span className="truncate opacity-80">{len}′</span>
             </a>
           );
@@ -108,9 +109,9 @@ function SegmentCard({ s, n, index, ui }: { s: PlanSegment; n: number; index: Ma
     <li id={`part-${n}`} className="scroll-mt-24 rounded-card border border-card-border bg-card p-5 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-pill px-3 py-1 text-xs font-bold text-white" style={{ backgroundColor: ph.color }}>
-          {s.start_minute}–{s.end_minute}′ · {ph[ui]}
+          {s.start_minute}–{s.end_minute}′ · {lbl(ph, ui)}
         </span>
-        <span className="chip chip-green py-0.5">{INTERACTION[s.interaction]?.[ui] ?? s.interaction}</span>
+        <span className="chip chip-green py-0.5">{(INTERACTION[s.interaction] ? lbl(INTERACTION[s.interaction], ui) : s.interaction)}</span>
         {s.topic && s.topic !== "all" && <span className="chip py-0.5">{s.topic}</span>}
       </div>
       <h3 className="mt-3 font-display text-xl font-bold">{s.title}</h3>
@@ -191,7 +192,7 @@ export function PlanView({ res }: { res: PlanResponse }) {
           <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{p.title}</h2>
           <p className="mt-1 text-sm text-muted">
             {total} {L(ui, "minutes", "मिनट")} · {p.segments.length} {L(ui, "parts", "भाग")} · {res.meta.topics.join(" · ")}
-            {res.meta.resources && ` · ${RESOURCES[res.meta.resources][ui]}`}
+            {res.meta.resources && ` · ${lbl(RESOURCES[res.meta.resources], ui)}`}
           </p>
         </div>
         <div className="flex gap-2 print:hidden">

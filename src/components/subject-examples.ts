@@ -18,10 +18,12 @@ export function exampleFor(title: string, subject: string, i: number, ui: UiLang
   const lang = LANGUAGE_SUBJECTS.has(subject);
   const en = [lang ? `Summarise ${title}` : `Explain ${title}`, `5-mark questions on ${title}`, `Plan a 40-minute lesson on ${title}`, `My students get bored in ${title}. How do I hook them?`, `Key terms and misconceptions in ${title}`];
   const hi = [lang ? `${title} का सारांश दीजिए` : `${title} समझाइए`, `${title} पर 5 अंक के प्रश्न`, `${title} पर 40 मिनट की पाठ योजना बनाइए`, `${title} में बच्चों का ध्यान कैसे बनाए रखें?`, `${title} के मुख्य शब्द और भ्रांतियाँ`];
-  return (ui === "hi" ? hi : en)[i % 5];
+  const ta = [lang ? `${title}: சுருக்கம் தருக` : `${title}: விளக்குக`, `${title}: 5 மதிப்பெண் வினாக்கள்`, `${title}: 40 நிமிடப் பாடத் திட்டம்`, `${title}: மாணவர்களின் கவனத்தை எப்படித் தக்கவைப்பது?`, `${title}: முக்கியச் சொற்களும் தவறான கருத்துகளும்`];
+  return (ui === "hi" ? hi : ui === "ta" ? ta : en)[i % 5];
 }
 
 export function chapterPlaceholder(title: string, subject: string, ui: UiLang): string {
+  if (ui === "ta") return `ஒரு தலைப்பு அல்லது கேள்வி, எ.கா. "${exampleFor(title, subject, 0, ui)}" அல்லது "${exampleFor(title, subject, 1, ui)}"`;
   return ui === "hi"
     ? `कोई विषय या प्रश्न, जैसे "${exampleFor(title, subject, 0, ui)}" या "${exampleFor(title, subject, 1, ui)}"`
     : `A topic or question, e.g. "${exampleFor(title, subject, 0, ui)}" or "${exampleFor(title, subject, 1, ui)}"`;

@@ -1,5 +1,6 @@
 "use client";
 
+import { pick, type UiLang } from "@/lib/ui-text";
 import { useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark";
@@ -52,11 +53,11 @@ function MoonIcon() {
 }
 
 /** Switches between light and dark mode; remembers the choice in this browser. */
-export function ThemeToggle({ hindi = false }: { hindi?: boolean }) {
+export function ThemeToggle({ lang = "en" }: { lang?: UiLang }) {
   // On the server the theme is unknown, so render as light and correct on hydration.
   const theme = useSyncExternalStore(subscribe, currentTheme, () => "light" as Theme);
   const next: Theme = theme === "dark" ? "light" : "dark";
-  const label = hindi ? (next === "dark" ? "डार्क मोड चालू करें" : "लाइट मोड चालू करें") : `Switch to ${next} mode`;
+  const label = next === "dark" ? pick(lang, "Switch to dark mode", "डार्क मोड चालू करें") : pick(lang, "Switch to light mode", "लाइट मोड चालू करें");
   return (
     <button
       type="button"

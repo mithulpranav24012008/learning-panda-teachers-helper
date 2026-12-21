@@ -1,10 +1,12 @@
 "use client";
 
+import { pick } from "@/lib/ui-text";
 import { LANG_NAMES } from "@/lib/lang";
 import { apiFetch, postToParent } from "@/lib/client/api";
 import { useState, type FormEvent } from "react";
 import type { PlanResponse } from "@/agent/planner";
 import { PlanView } from "./plan-view";
+import { usePageLang } from "./ui-lang";
 
 const DURATIONS = [30, 35, 40, 45, 60, 80];
 const MAX_TOPICS = 5;
@@ -31,11 +33,15 @@ export function Planner({
   const [minutes, setMinutes] = useState(40);
   const [topics, setTopics] = useState<string[]>([""]);
   const [language, setLanguage] = useState<"en" | "hi" | "ta">(defaults?.language === "hi" || defaults?.language === "ta" ? defaults.language : "en");
+  const page = usePageLang();
+  const chooseLanguage = (l: "en" | "hi" | "ta") => {
+    setLanguage(l);
+    page?.setLang(l === "ta" ? "ta" : "en");
+  };
   const [resources, setResources] = useState<"board" | "everyday" | "lab">("board");
   const [resourcesNote, setResourcesNote] = useState("");
   const [status, setStatus] = useState<Status>({ state: "idle" });
-  const hi = language === "hi";
-  const L = (en: string, h: string) => (hi ? h : en);
+  const L = (en: string, h: string, ta?: string) => pick(language, en, h, ta);
 
   const filled = topics.map((t) => t.trim()).filter(Boolean);
   const canSubmit = filled.length > 0 && minutes >= 10 && minutes <= 180 && status.state !== "loading";
@@ -125,7 +131,7 @@ export function Planner({
             <legend className="text-sm font-semibold text-ink">{L("Plan language", "योजना की भाषा")}</legend>
             <div className="mt-2 flex gap-2" role="radiogroup">
               {(["en", "hi", "ta"] as const).map((l) => (
-                <button key={l} type="button" role="radio" aria-checked={language === l} onClick={() => setLanguage(l)} className={pill(language === l)}>
+                <button key={l} type="button" role="radio" aria-checked={language === l} onClick={() => chooseLanguage(l)} className={pill(language === l)}>
                   {LANG_NAMES[l]}
                 </button>
               ))}

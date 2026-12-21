@@ -7,6 +7,7 @@ import { HomeworkSchema, TestSchema, homeworkClaims, testClaims, totalMarks, typ
 import { sourceBlocks, spreadChunks, toSourceRef } from "./retrieve";
 import { chapterTopics } from "../lib/syllabus/topics";
 import { editionFor, outputLanguageLine } from "../lib/lang";
+import { pick, taIf } from "../lib/ui-text";
 import { searchDb } from "../lib/search/db";
 import type { SourceRef, Warning } from "./types";
 import { checkGrounding, dropBadIds } from "./verify";
@@ -257,13 +258,16 @@ function groundingWarnings(check: Awaited<ReturnType<typeof checkGrounding>>, la
     w.push({
       code: check.unsupportedRatio > MAX_UNSUPPORTED ? "partial" : "unsupported_claims",
       message:
-        language === "hi"
-          ? `${check.unsupported.length} उत्तर पुस्तक के स्रोतों से पूरी तरह समर्थित नहीं हैं। देने से पहले इन्हें जाँच लें।`
-          : `${check.unsupported.length} answer(s) are not fully supported by the textbook pages. Check them before handing out.`,
+        pick(
+          language,
+          `${check.unsupported.length} answer(s) are not fully supported by the textbook pages. Check them before handing out.`,
+          `${check.unsupported.length} उत्तर पुस्तक के स्रोतों से पूरी तरह समर्थित नहीं हैं। देने से पहले इन्हें जाँच लें।`,
+          `${check.unsupported.length} விடைகள் நூலின் பக்கங்களால் முழுமையாக உறுதிப்படுத்தப்படவில்லை. வழங்கும் முன் சரிபாருங்கள்.`,
+        ),
       details: check.unsupported.map((x) => `${x.claim.text.slice(0, 200)} — ${x.reason}`),
     });
   }
-  if (check.skipped) w.push({ code: "partial", message: "The answer check could not run (busy or quota), so the answers were not fully checked." });
+  if (check.skipped) w.push({ code: "partial", message: taIf(language, "The answer check could not run (busy or quota), so the answers were not fully checked.") });
   return w;
 }
 
@@ -304,7 +308,7 @@ export function difficultyCounts(h: Homework) {
 export async function runHomework(req: HomeworkRequest): Promise<HomeworkResponse | AssessError> {
   const t0 = Date.now();
   const sources = chapterSources(req.chapters, req.language, req.chapters.length > 2 ? 5 : 7, req.topics);
-  if (!sources.length) return { kind: "not_found", message: "Those chapters are not in the books." };
+  if (!sources.length) return { kind: "not_found", message: taIf(req.language, "Those chapters are not in the books.") };
   const message = [
     `CHAPTERS: ${chapterList(sources, req.chapters).map((c) => `${c.title} (Class ${c.class} ${c.subject})${topicNames(c.key, req.topics?.[c.key]) ? ` — ONLY these topics: ${topicNames(c.key, req.topics?.[c.key])}` : ""}`).join("; ")}`,
     ...(Object.values(req.topics ?? {}).some((t) => t.length) ? ["Set questions only on the topics listed for each chapter (the whole chapter where none are listed)."] : []),
@@ -313,7 +317,7 @@ export async function runHomework(req: HomeworkRequest): Promise<HomeworkRespons
     `OUTPUT LANGUAGE: ${outputLanguageLine(req.language)}`,
   ].join("\n");
   const { doc, check, keyProblems, model } = await generateChecked("homework", HomeworkSchema, homeworkClaims, message, sources, req.language, homeworkKeyItems);
-  if (!doc.in_syllabus) return { kind: "not_found", message: "The books do not cover these chapters well enough for homework." };
+  if (!doc.in_syllabus) return { kind: "not_found", message: taIf(req.language, "The books do not cover these chapters well enough for homework.") };
   const warnings = [...groundingWarnings(check, req.language), ...keyWarnings(keyProblems, req.language), ...tamilNote(req.language)];
   const counts = difficultyCounts(doc);
   const wanted = { easy: req.easy, medium: req.questions - req.easy - req.challenging, challenging: req.challenging };
@@ -323,6 +327,8 @@ export async function runHomework(req: HomeworkRequest): Promise<HomeworkRespons
       message:
         req.language === "hi"
           ? `गृहकार्य में ${doc.questions.length} प्रश्न हैं (${counts.easy} आसान, ${counts.medium} मध्यम, ${counts.challenging} कठिन); आपने ${req.questions} माँगे थे (${wanted.easy}, ${wanted.medium}, ${wanted.challenging})।`
+          : req.language === "ta"
+          ? `இந்த வீட்டுப்பாடத்தில் ${doc.questions.length} வினாக்கள் (${counts.easy} எளிது, ${counts.medium} நடுத்தரம், ${counts.challenging} கடினம்); நீங்கள் கேட்டது ${req.questions} (${wanted.easy}, ${wanted.medium}, ${wanted.challenging}).`
           : `This homework has ${doc.questions.length} questions (${counts.easy} easy, ${counts.medium} medium, ${counts.challenging} challenging); you asked for ${req.questions} (${wanted.easy}, ${wanted.medium}, ${wanted.challenging}).`,
     });
   }
@@ -359,7 +365,7 @@ export async function runTest(req: TestRequest): Promise<TestResponse | AssessEr
   const plan: BlueprintRow[] = sections.map((s) => ({ format: s.format, count: s.count, marks: s.marks }));
   const total = requestMarks(req);
   const sources = chapterSources(req.chapters, req.language, req.chapters.length > 3 ? 5 : 8, req.topics);
-  if (!sources.length) return { kind: "not_found", message: "Those chapters are not in the books." };
+  if (!sources.length) return { kind: "not_found", message: taIf(req.language, "Those chapters are not in the books.") };
   const message = [
     `CHAPTERS: ${chapterList(sources, req.chapters).map((c) => `${c.title} (Class ${c.class} ${c.subject})${topicNames(c.key, req.topics?.[c.key]) ? ` — ONLY these topics: ${topicNames(c.key, req.topics?.[c.key])}` : ""}`).join("; ")}`,
     ...(Object.values(req.topics ?? {}).some((t) => t.length) ? ["Set questions only on the topics listed for each chapter (the whole chapter where none are listed)."] : []),
@@ -375,15 +381,15 @@ export async function runTest(req: TestRequest): Promise<TestResponse | AssessEr
   const gen = await generateChecked("test", TestSchema, testClaims, message, sources, req.language, testKeyItems);
   const { check, keyProblems, model } = gen;
   const { test: doc } = applyBlueprint(gen.doc, plan);
-  if (!doc.in_syllabus) return { kind: "not_found", message: "The books do not cover these chapters well enough for a test." };
+  if (!doc.in_syllabus) return { kind: "not_found", message: taIf(req.language, "The books do not cover these chapters well enough for a test.") };
   const warnings = [...groundingWarnings(check, req.language), ...keyWarnings(keyProblems, req.language), ...tamilNote(req.language)];
   const sum = totalMarks(doc);
   if (sum !== total) {
-    warnings.push({ code: "partial", message: `The questions add up to ${sum} marks, not ${total}: a section has a different number of questions than asked. Check it before printing.` });
+    warnings.push({ code: "partial", message: taIf(req.language, `The questions add up to ${sum} marks, not ${total}: a section has a different number of questions than asked. Check it before printing.`) });
   }
   const off = splitMismatches(doc, sections);
   if (off.length) {
-    warnings.push({ code: "partial", message: `The easy / medium / challenging split differs from what you asked in: ${off.join("; ")}.` });
+    warnings.push({ code: "partial", message: pick(req.language, `The easy / medium / challenging split differs from what you asked in: ${off.join("; ")}.`, `The easy / medium / challenging split differs from what you asked in: ${off.join("; ")}.`, `எளிது / நடுத்தரம் / கடினம் பிரிவு நீங்கள் கேட்டதிலிருந்து வேறுபடுகிறது: ${off.join("; ")}.`) });
   }
   return { kind: "test", test: doc, request: req, sources: citedFirst(sources, doc), warnings, answer_flags: keyProblems, meta: meta(model, t0, sources, req.chapters, check, req.topics) };
 }
@@ -403,7 +409,7 @@ export function splitMismatches(t: TestPaper, sections: TestSectionRequest[]): s
 }
 
 function tamilNote(language: "en" | "hi" | "ta"): Warning[] {
-  return language === "ta" ? [{ code: "translated_from_english", message: "NCERT has no Tamil edition, so this was written in Tamil from the English edition's pages and checked against them. Check the Tamil terms against your state textbook." }] : [];
+  return language === "ta" ? [{ code: "translated_from_english", message: "NCERT தமிழ்ப் பதிப்பு இல்லை. எனவே இது ஆங்கிலப் பதிப்பின் பக்கங்களிலிருந்து தமிழில் எழுதப்பட்டு, அவற்றுடன் சரிபார்க்கப்பட்டது. தமிழ்ச் சொற்களை உங்கள் மாநிலப் பாடநூலுடன் ஒப்பிட்டுப் பாருங்கள்." }] : [];
 }
 
 function keyWarnings(problems: { id: number; problem: string }[], language: "en" | "hi" | "ta"): Warning[] {
@@ -414,6 +420,8 @@ function keyWarnings(problems: { id: number; problem: string }[], language: "en"
       message:
         language === "hi"
           ? `प्रश्न ${problems.map((p) => p.id).join(", ")} की उत्तर कुंजी पर संदेह है। देने से पहले जाँच लें।`
+          : language === "ta"
+          ? `வினா ${problems.map((p) => p.id).join(", ")}-இன் விடைக் குறிப்பைச் சரிபாருங்கள்: தனியான சரிபார்ப்பு அதனுடன் ஒத்துப்போகவில்லை.`
           : `Check the answer key for question${problems.length > 1 ? "s" : ""} ${problems.map((p) => p.id).join(", ")}: an independent check did not agree with it.`,
       details: problems.map((p) => `Q${p.id}: ${p.problem}`),
     },

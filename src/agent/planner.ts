@@ -9,6 +9,7 @@ import type { SearchHit } from "../lib/search/types";
 import { fixTimeline, planClaims, planJsonSchema, SessionPlanSchema, type SessionPlan } from "./plan-schema";
 import { addPairLanguage, retrieve, sourceBlocks, toSourceRef } from "./retrieve";
 import { editionFor, outputLanguageLine, uiFor } from "../lib/lang";
+import { pick, taIf } from "../lib/ui-text";
 import { preCheck, refusal } from "./router";
 import type { RefusalResponse, SourceRef, Warning } from "./types";
 import { understand } from "./understand";
@@ -161,9 +162,12 @@ export async function runPlanner(req: PlanRequest): Promise<PlanResponse | Refus
       kind: "not_found",
       topics: missing,
       message:
-        msg === "hi"
-          ? `ये विषय कक्षा ${req.cls} की NCERT पुस्तकों में नहीं मिले: ${missing.join(", ")}। नाम या कक्षा/विषय जाँचें।`
-          : `These topics were not found in the Class ${req.cls} NCERT books: ${missing.join(", ")}. Check the names or the class and subject.`,
+        pick(
+          msg,
+          `These topics were not found in the Class ${req.cls} NCERT books: ${missing.join(", ")}. Check the names or the class and subject.`,
+          `ये विषय कक्षा ${req.cls} की NCERT पुस्तकों में नहीं मिले: ${missing.join(", ")}। नाम या कक्षा/विषय जाँचें।`,
+          `இந்தத் தலைப்புகள் வகுப்பு ${req.cls} NCERT நூல்களில் கிடைக்கவில்லை: ${missing.join(", ")}. பெயர்களையோ வகுப்பு, பாடத்தையோ சரிபாருங்கள்.`,
+        ),
     };
   }
   const seen = new Set<string>();
@@ -199,20 +203,23 @@ export async function runPlanner(req: PlanRequest): Promise<PlanResponse | Refus
     warnings.push({
       code: check.unsupportedRatio > MAX_UNSUPPORTED ? "partial" : "unsupported_claims",
       message:
-        lang === "hi"
-          ? `${check.unsupported.length} कथन पुस्तक के स्रोतों से पूरी तरह समर्थित नहीं हैं। कक्षा से पहले इन्हें जाँच लें।`
-          : `${check.unsupported.length} statement(s) are not fully supported by the textbook sources. Check them before class.`,
+        pick(
+          lang,
+          `${check.unsupported.length} statement(s) are not fully supported by the textbook sources. Check them before class.`,
+          `${check.unsupported.length} कथन पुस्तक के स्रोतों से पूरी तरह समर्थित नहीं हैं। कक्षा से पहले इन्हें जाँच लें।`,
+          `${check.unsupported.length} கூற்றுகள் நூலின் ஆதாரங்களால் முழுமையாக உறுதிப்படுத்தப்படவில்லை. வகுப்புக்கு முன் சரிபாருங்கள்.`,
+        ),
       details: check.unsupported.map((x) => `${x.claim.text.slice(0, 200)} — ${x.reason}`),
     });
   }
-  if (check.skipped) warnings.push({ code: "partial", message: "The grounding check could not run (busy or quota), so this plan was not fully checked." });
+  if (check.skipped) warnings.push({ code: "partial", message: taIf(lang, "The grounding check could not run (busy or quota), so this plan was not fully checked.") });
   if (lang === "ta") {
-    warnings.push({ code: "translated_from_english", message: "NCERT has no Tamil edition, so this plan was written in Tamil from the English edition's pages. Check the Tamil terms against your state textbook." });
+    warnings.push({ code: "translated_from_english", message: "NCERT தமிழ்ப் பதிப்பு இல்லை. எனவே இந்தத் திட்டம் ஆங்கிலப் பதிப்பின் பக்கங்களிலிருந்து தமிழில் எழுதப்பட்டது. தமிழ்ச் சொற்களை உங்கள் மாநிலப் பாடநூலுடன் ஒப்பிட்டுப் பாருங்கள்." });
   }
   if (lang === "hi" && !sources.some((s) => s.medium === "hi")) {
     warnings.push({ code: "translated_from_english", message: "इन विषयों की हिंदी माध्यम पुस्तक उपलब्ध नहीं है; योजना अंग्रेज़ी पुस्तक के आधार पर हिंदी में लिखी गई है।" });
   }
-  if (gen.moved > 2) warnings.push({ code: "partial", message: `The timings were adjusted by up to ${gen.moved} minutes so the plan fits exactly ${req.minutes} minutes.` });
+  if (gen.moved > 2) warnings.push({ code: "partial", message: pick(lang, `The timings were adjusted by up to ${gen.moved} minutes so the plan fits exactly ${req.minutes} minutes.`, `The timings were adjusted by up to ${gen.moved} minutes so the plan fits exactly ${req.minutes} minutes.`, `திட்டம் சரியாக ${req.minutes} நிமிடங்களுக்குப் பொருந்த, நேரங்கள் ${gen.moved} நிமிடம் வரை சரிசெய்யப்பட்டன.`) });
 
   const cited = new Set(gen.plan.segments.flatMap((s) => s.say_this.flatMap((l) => l.source_ids)));
   const ordered = [...sources.filter((s) => cited.has(s.id)), ...sources.filter((s) => !cited.has(s.id))].slice(0, 10);

@@ -4,6 +4,7 @@ import { search } from "../lib/search/hybrid";
 import { addPairLanguage, chapterChunks, chaptersOf, retrieve, toSourceRef } from "./retrieve";
 import { language2, preCheck, refusal } from "./router";
 import { editionFor, uiFor } from "../lib/lang";
+import { pick, taIf } from "../lib/ui-text";
 import type { Kit } from "./schema";
 import type { AgentRequest, AgentResponse, ClarifyResponse, KitResponse, Warning } from "./types";
 import { understand } from "./understand";
@@ -12,8 +13,8 @@ import { numberMismatch, verifyKit } from "./verify";
 /** Regenerate once when more than this share of factual claims is unsupported. */
 const MAX_UNSUPPORTED = 0.25;
 
-function clarify(lang: "en" | "hi", message: { en: string; hi: string }, options: ClarifyResponse["options"] = []): ClarifyResponse {
-  return { kind: "clarify", message: message[lang], options };
+function clarify(lang: "en" | "hi" | "ta", message: { en: string; hi: string; ta?: string }, options: ClarifyResponse["options"] = []): ClarifyResponse {
+  return { kind: "clarify", message: pick(lang, message.en, message.hi, message.ta), options };
 }
 
 /**
@@ -91,7 +92,7 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
   const constrained = Boolean(base.classes?.length || base.subjects?.length || base.book_codes?.length || u.hints.classes.length || u.hints.subjects.length);
   if (u.hints.chapter != null && !u.hints.subjects.length && !base.subjects?.length && !base.book_codes?.length) {
     return clarify(msgLang, {
-      en: `Which class and subject is chapter ${u.hints.chapter} from?`,
+      en: `Which class and subject is chapter ${u.hints.chapter} from?`, ta: `அத்தியாயம் ${u.hints.chapter} எந்த வகுப்பு, எந்தப் பாடத்தைச் சேர்ந்தது?`,
       hi: `अध्याय ${u.hints.chapter} किस कक्षा और विषय का है?`,
     });
   }
@@ -114,7 +115,7 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
       }));
     return clarify(
       msgLang,
-      { en: `"${req.query}" comes up in more than one chapter. Which one do you mean?`, hi: `"${req.query}" कई अध्यायों में आता है। आप किस अध्याय की बात कर रहे हैं?` },
+      { en: `"${req.query}" comes up in more than one chapter. Which one do you mean?`, ta: `"${req.query}" ஒன்றுக்கு மேற்பட்ட அத்தியாயங்களில் வருகிறது. எதைக் குறிப்பிடுகிறீர்கள்?`, hi: `"${req.query}" कई अध्यायों में आता है। आप किस अध्याय की बात कर रहे हैं?` },
       options,
     );
   }
@@ -147,20 +148,23 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
       modelUsed = gen.model;
       grounding[lang] = { claims: check.claims.length, unsupported: check.skipped ? null : check.unsupported.length };
       // A fallback model is a normal path, not a problem for the teacher: the kit footer names the model.
-      if (check.badIds.length) warnings.push({ code: "bad_source_ids", message: "Some citations pointed to sources that were not retrieved and were removed.", details: check.badIds });
+      if (check.badIds.length) warnings.push({ code: "bad_source_ids", message: taIf(lang, "Some citations pointed to sources that were not retrieved and were removed."), details: check.badIds });
       if (check.unsupported.length) {
         warnings.push({
           code: check.unsupportedRatio > MAX_UNSUPPORTED ? "partial" : "unsupported_claims",
           message:
-            lang === "hi"
-              ? `${check.unsupported.length} कथन पुस्तक के स्रोतों से पूरी तरह समर्थित नहीं हैं। कक्षा में उपयोग से पहले इन्हें जाँच लें।`
-              : `${check.unsupported.length} statement(s) are not fully supported by the textbook sources. Check them before using in class.`,
+            pick(
+              lang,
+              `${check.unsupported.length} statement(s) are not fully supported by the textbook sources. Check them before using in class.`,
+              `${check.unsupported.length} कथन पुस्तक के स्रोतों से पूरी तरह समर्थित नहीं हैं। कक्षा में उपयोग से पहले इन्हें जाँच लें।`,
+              `${check.unsupported.length} கூற்றுகள் நூலின் ஆதாரங்களால் முழுமையாக உறுதிப்படுத்தப்படவில்லை. வகுப்பில் பயன்படுத்தும் முன் சரிபாருங்கள்.`,
+            ),
           details: check.unsupported.map((x) => `[${lang}] ${x.claim.text.slice(0, 200)} — ${x.reason}`),
         });
       }
-      if (check.skipped) warnings.push({ code: "partial", message: "The grounding check could not run (busy or quota), so this kit was not fully checked." });
+      if (check.skipped) warnings.push({ code: "partial", message: taIf(lang, "The grounding check could not run (busy or quota), so this kit was not fully checked.") });
       if (lang === "ta") {
-        warnings.push({ code: "translated_from_english", message: "NCERT has no Tamil edition of this book, so this kit was written in Tamil from the English edition's pages and checked against them. Check the Tamil terms against your state textbook." });
+        warnings.push({ code: "translated_from_english", message: "இந்த நூலுக்கு NCERT தமிழ்ப் பதிப்பு இல்லை. எனவே இந்தத் தொகுப்பு ஆங்கிலப் பதிப்பின் பக்கங்களிலிருந்து தமிழில் எழுதப்பட்டு, அவற்றுடன் சரிபார்க்கப்பட்டது. தமிழ்ச் சொற்களை உங்கள் மாநிலப் பாடநூலுடன் ஒப்பிட்டுப் பாருங்கள்." });
       }
       if (lang === "hi" && !sources.some((s) => s.medium === "hi")) {
         warnings.push({ code: "translated_from_english", message: "इस विषय की हिंदी माध्यम पुस्तक उपलब्ध नहीं है; यह सामग्री अंग्रेज़ी पुस्तक के आधार पर हिंदी में लिखी गई है।" });
@@ -182,7 +186,7 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
   const ordered = [...usedSources.values()].sort((a, b) => Number(cited.has(b.id)) - Number(cited.has(a.id)));
   const sources = ordered.filter((s) => cited.has(s.id)).map(toSourceRef);
   if (sources.some((s) => s.quality !== "ok")) {
-    warnings.push({ code: "ocr_source", message: "Some sources were read from scanned pages (OCR) and may contain recognition errors." });
+    warnings.push({ code: "ocr_source", message: taIf(languages.includes("ta") ? "ta" : "en", "Some sources were read from scanned pages (OCR) and may contain recognition errors.") });
   }
 
   return {

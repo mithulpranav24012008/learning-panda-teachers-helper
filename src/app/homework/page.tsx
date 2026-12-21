@@ -4,6 +4,7 @@ import { requireTeacher } from "@/lib/auth/current";
 import { getProfile, teacherChapterGroups } from "@/lib/profile";
 import { PageShell } from "@/components/page-shell";
 import { HomeworkGenerator } from "@/components/assess-forms";
+import { teacherLang } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Homework generator · Panda Teacher Companion" };
 
@@ -15,7 +16,7 @@ export default async function Page() {
   await connection();
   const profile = getProfile(teacher.id);
   return (
-    <PageShell teacher={teacher.name} title="Homework generator" intro="Pick chapters and how long students should spend at home. You get a homework sheet with recall questions, a real-life question and an optional challenge, plus an answer key checked against the NCERT pages.">
+    <PageShell lang={teacherLang(teacher.id)} teacher={teacher.name} title="Homework generator" intro="Pick chapters, the number of questions and how many are easy or challenging. You get a homework sheet with recall questions, a real-life question and an optional challenge, plus an answer key checked against the NCERT pages.">
       <HomeworkGenerator groups={teacherChapterGroups(teacher.id)} defaultLanguage={profile?.language === "hi" || profile?.language === "ta" ? profile.language : "en"} />
     </PageShell>
   );

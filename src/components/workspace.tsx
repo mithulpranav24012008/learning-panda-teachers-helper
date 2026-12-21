@@ -1,5 +1,6 @@
 "use client";
 
+import { pick, uiOf } from "@/lib/ui-text";
 import { apiFetch, postToParent } from "@/lib/client/api";
 import { chapterPlaceholder, chapterTitle, subjectExamples, type Example } from "./subject-examples";
 import { useRouter } from "next/navigation";
@@ -123,7 +124,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const [previous, setPrevious] = useState<PreviousTurn | undefined>();
   const resultRef = useRef<HTMLDivElement>(null);
-  const ui: UiLang = language === "hi" ? "hi" : "en";
+  const ui: UiLang = uiOf(language);
 
   useEffect(() => {
     apiFetch("/api/syllabus")
@@ -178,7 +179,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
   const placeholder = pickedChapter
     ? chapterPlaceholder(chapterTitle(pickedChapter, pickedChapter.medium, ui), pickedChapter.subject, ui)
     : myExamples.length >= 2
-      ? `${ui === "hi" ? "कोई विषय या प्रश्न, जैसे" : "A topic or question, e.g."} "${myExamples[0].label}" ${ui === "hi" ? "या" : "or"} "${myExamples[1].label}"`
+      ? `${pick(ui, "A topic or question, e.g.", "कोई विषय या प्रश्न, जैसे")} "${myExamples[0].label}" ${pick(ui, "or", "या")} "${myExamples[1].label}"`
       : t("askPlaceholder", ui);
 
   const filters = (): SearchFilters => {
@@ -244,8 +245,8 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
     } catch (err) {
       const timedOut = (err as Error)?.name === "TimeoutError";
       const message = timedOut
-        ? ui === "hi" ? "किट बनने में बहुत देर लग रही है। कृपया फिर से कोशिश करें।" : "This is taking too long. Please try again."
-        : ui === "hi" ? "सर्वर से संपर्क नहीं हो सका। इंटरनेट जाँचें और फिर से कोशिश करें।" : "Could not reach the server. Check your connection and try again.";
+        ? pick(ui, "This is taking too long. Please try again.", "किट बनने में बहुत देर लग रही है। कृपया फिर से कोशिश करें।")
+        : pick(ui, "Could not reach the server. Check your connection and try again.", "सर्वर से संपर्क नहीं हो सका। इंटरनेट जाँचें और फिर से कोशिश करें।");
       setStatus({ state: "error", message, retry: () => ask(q, opts) });
     }
   };
@@ -278,8 +279,8 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
       <header className="z-20 bg-surface/70 backdrop-blur-md print:hidden sm:sticky sm:top-0">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           {/* Inside LearningPanda (embedded) its own header and navigation are already on screen. */}
-          {embedded ? <span className="font-display text-base font-extrabold text-ink">Panda Teacher Companion</span> : <BrandMark />}
-          {!embedded && <SiteNav teacher={teacher} hindi={ui === "hi"} />}
+          {embedded ? <span className="font-display text-base font-extrabold text-ink">Panda Teacher Companion</span> : <BrandMark lang={ui} />}
+          {!embedded && <SiteNav teacher={teacher} lang={ui} />}
           <LanguageSwitch value={language} onChange={changeLanguage} ui={ui} />
         </div>
       </header>
@@ -305,7 +306,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
                   className="rounded-xl border border-line bg-surface px-3 py-2 font-normal"
                   disabled={!catalog}
                 >
-                  <option value="">{ui === "hi" ? "मेरे विषयों का कोई भी अध्याय" : "Any chapter in my subjects"}</option>
+                  <option value="">{pick(ui, "Any chapter in my subjects", "मेरे विषयों का कोई भी अध्याय")}</option>
                   {myChapters.map((g) => (
                     <optgroup key={g.group} label={g.group}>
                       {g.options.map((o) => (
@@ -319,7 +320,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
                   {!embedded && (
                     <>
                       {" · "}
-                      <a href="/settings" className="text-brand underline underline-offset-2">{ui === "hi" ? "बदलें" : "Change in Settings"}</a>
+                      <a href="/settings" className="text-brand underline underline-offset-2">{pick(ui, "Change in Settings", "बदलें")}</a>
                     </>
                   )}
                 </span>
@@ -410,7 +411,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
               className="mt-2 w-full resize-y rounded-xl border border-line bg-surface px-4 py-3 text-base"
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-muted">English · हिन्दी · Hinglish</p>
+              <p className="text-xs text-muted">English · हिन्दी · Hinglish · தமிழ்</p>
               <button
                 type="submit"
                 disabled={loading || !query.trim()}
@@ -492,9 +493,9 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
                 <div className="flex flex-wrap items-center gap-2 print:hidden">
                   <span className="text-sm font-semibold text-muted">{t("followUps", ui)}:</span>
                   {[
-                    { label: t("simpler", ui), q: ui === "hi" ? "इसे और सरल बनाइए" : "Make it simpler" },
-                    { label: t("another", ui), q: ui === "hi" ? "एक और उदाहरण दीजिए" : "Give another example" },
-                    { label: t("shorter", ui), q: ui === "hi" ? "इसे छोटा कीजिए" : "Make it shorter" },
+                    { label: t("simpler", ui), q: pick(ui, "Make it simpler", "इसे और सरल बनाइए") },
+                    { label: t("another", ui), q: pick(ui, "Give another example", "एक और उदाहरण दीजिए") },
+                    { label: t("shorter", ui), q: pick(ui, "Make it shorter", "इसे छोटा कीजिए") },
                   ].map((f) => (
                     <button key={f.label} type="button" onClick={() => followUp(f.q)} className="rounded-pill border border-line bg-card px-4 py-2 text-sm hover:border-brand">
                       {f.label}
@@ -503,10 +504,10 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
                   {language !== "both" && (
                     <button
                       type="button"
-                      onClick={() => changeLanguage(language === "hi" ? "en" : "hi")}
+                      onClick={() => changeLanguage(language === "hi" || language === "ta" ? "en" : "hi")}
                       className="rounded-pill border border-line bg-card px-4 py-2 text-sm hover:border-brand"
                     >
-                      {language === "hi" ? t("inEnglish", ui) : t("inHindi", ui)}
+                      {language === "hi" || language === "ta" ? t("inEnglish", ui) : t("inHindi", ui)}
                     </button>
                   )}
                 </div>
@@ -516,7 +517,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
         </section>
       </main>
 
-      {!embedded && <SiteFooter hindi={ui === "hi"} />}
+      {!embedded && <SiteFooter lang={ui} />}
     </div>
   );
 }

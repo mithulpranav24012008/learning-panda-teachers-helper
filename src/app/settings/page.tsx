@@ -5,6 +5,7 @@ import { getProfile } from "@/lib/profile";
 import { loadCatalog } from "@/lib/syllabus/catalog";
 import { PageShell } from "@/components/page-shell";
 import { ProfileForm } from "@/components/profile-form";
+import { teacherLang } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Settings · Panda Teacher Companion" };
 
@@ -18,7 +19,7 @@ export default async function SettingsPage() {
   const catalog = loadCatalog();
   const subjects = { "10": catalog["10"].map((s) => s.name), "12": catalog["12"].map((s) => s.name) };
   return (
-    <PageShell teacher={teacher.name} title="Settings" intro="The classes, subjects and language your kits and class plans start with.">
+    <PageShell lang={teacherLang(teacher.id)} teacher={teacher.name} title="Settings" intro="The classes, subjects and language your kits and class plans start with.">
       <ProfileForm initial={getProfile(teacher.id)} subjects={subjects} mode="settings" />
     </PageShell>
   );

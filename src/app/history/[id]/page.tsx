@@ -6,6 +6,7 @@ import { requireTeacher } from "@/lib/auth/current";
 import { getKit } from "@/lib/history";
 import { PageShell } from "@/components/page-shell";
 import { SavedKit } from "@/components/saved-kit";
+import { teacherLang } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Saved kit · Panda Teacher Companion" };
 
@@ -22,6 +23,7 @@ export default async function SavedKitPage({ params }: { params: Promise<{ id: s
   const when = new Date(`${kit.created_at}Z`).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
   return (
     <PageShell
+      lang={teacherLang(teacher.id)}
       teacher={teacher.name}
       title={{ plan: "Saved class plan", homework: "Saved homework", test: "Saved test" }[kit.response.kind as string] ?? "Saved kit"}
       intro={

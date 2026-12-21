@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { requireTeacher } from "@/lib/auth/current";
 import { loadCatalog } from "@/lib/syllabus/catalog";
 import { PageShell } from "@/components/page-shell";
+import { teacherLang } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Syllabus · Panda Teacher Companion" };
 
@@ -24,6 +25,7 @@ export default async function SyllabusPage({ searchParams }: { searchParams: Sea
 
   return (
     <PageShell
+      lang={teacherLang(teacher.id)}
       teacher={teacher.name}
       title="Syllabus"
       intro={`Every NCERT book for Class ${cls} in our library (English and Hindi medium): ${subjects.length} subjects, ${chapterCount} chapters. Pick a chapter to read it and make a teaching kit for it.`}

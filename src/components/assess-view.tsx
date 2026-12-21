@@ -1,5 +1,6 @@
 "use client";
 
+import { pick, lbl } from "@/lib/ui-text";
 import { uiFor } from "@/lib/lang";
 import { useMemo, useState } from "react";
 import type { HomeworkResponse, TestResponse } from "@/agent/assess";
@@ -8,7 +9,7 @@ import type { BloomLevel } from "@/lib/pedagogy/levels";
 import { Cites, SourceList, WarningList } from "./kit-view";
 import type { UiLang } from "./i18n";
 
-const L = (ui: UiLang, en: string, hi: string) => (ui === "hi" ? hi : en);
+const L = (ui: UiLang, en: string, hi: string, ta?: string) => pick(ui, en, hi, ta);
 
 /** Maths as written by the model ("x^2", "a_{n}", "x^{3}") shown with real superscripts and subscripts. */
 export function MathText({ text }: { text: string }) {
@@ -124,7 +125,7 @@ export function HomeworkView({ res }: { res: HomeworkResponse }) {
           <p className="mt-1 text-sm text-muted">
             {res.meta.chapters.map((c) => (c.topics ? `${c.title} (${c.topics})` : c.title)).join(" · ")} · {h.questions.length} {L(ui, "questions", "प्रश्न")}
             {h.questions.some((q) => q.difficulty) &&
-              ` (${(["easy", "medium", "challenging"] as const).map((d) => `${h.questions.filter((q) => q.difficulty === d).length} ${DIFFICULTY[d][ui].toLowerCase()}`).join(", ")})`}
+              ` (${(["easy", "medium", "challenging"] as const).map((d) => `${h.questions.filter((q) => q.difficulty === d).length} ${lbl(DIFFICULTY[d], ui).toLowerCase()}`).join(", ")})`}
             {" · "}~{h.estimated_minutes} {L(ui, "min", "मिनट")}
           </p>
         </div>
@@ -139,10 +140,10 @@ export function HomeworkView({ res }: { res: HomeworkResponse }) {
               <span className="font-display text-lg font-bold text-brand">{i + 1}.</span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap gap-1 print:hidden">
-                  <span className="chip py-0.5">{HW_TYPE[q.type]?.[ui] ?? q.type}</span>
-                  <span className="chip chip-green py-0.5">{BLOOM[q.level][ui]}</span>
+                  <span className="chip py-0.5">{(HW_TYPE[q.type] ? lbl(HW_TYPE[q.type], ui) : q.type)}</span>
+                  <span className="chip chip-green py-0.5">{lbl(BLOOM[q.level], ui)}</span>
                   {q.is_review && <span className="chip chip-gold py-0.5">{L(ui, "Review", "दोहराव")}</span>}
-                  {q.difficulty && <span className={`chip py-0.5 ${q.difficulty === "challenging" ? "chip-gold" : ""}`}>{DIFFICULTY[q.difficulty][ui]}</span>}
+                  {q.difficulty && <span className={`chip py-0.5 ${q.difficulty === "challenging" ? "chip-gold" : ""}`}>{lbl(DIFFICULTY[q.difficulty], ui)}</span>}
                   {/* Sheets saved before the difficulty split marked one optional challenge question. */}
                   {(q as { is_challenge?: boolean }).is_challenge && <span className="chip chip-gold py-0.5">{L(ui, "Challenge (optional)", "चुनौती (वैकल्पिक)")}</span>}
                 </div>
@@ -249,8 +250,8 @@ export function TestView({ res }: { res: TestResponse }) {
                             <ul className="mt-1 list-disc pl-5 text-muted">{q.marking_points.map((m, i) => <li key={i}><MathText text={m} /></li>)}</ul>
                           )}
                           <p className="mt-1 text-xs text-muted">
-                            {q.difficulty ? `${DIFFICULTY[q.difficulty][ui]} · ` : ""}
-                            {BLOOM[q.level][ui]} · {q.chapter}
+                            {q.difficulty ? `${lbl(DIFFICULTY[q.difficulty], ui)} · ` : ""}
+                            {lbl(BLOOM[q.level], ui)} · {q.chapter}
                           </p>
                         </div>
                       )}
@@ -293,7 +294,7 @@ export function TestView({ res }: { res: TestResponse }) {
             <tbody>
               {bp.byLevel.map(([l, m]) => (
                 <tr key={l} className="border-t border-line">
-                  <td className="py-1">{BLOOM[l as BloomLevel]?.[ui] ?? l}</td>
+                  <td className="py-1">{(BLOOM[l as BloomLevel] ? lbl(BLOOM[l as BloomLevel], ui) : l)}</td>
                   <td className="py-1 text-right">{m}</td>
                 </tr>
               ))}
@@ -310,7 +311,7 @@ export function TestView({ res }: { res: TestResponse }) {
               <tbody>
                 {bp.byDifficulty.map(([d, m]) => (
                   <tr key={d} className="border-t border-line">
-                    <td className="py-1">{DIFFICULTY[d as "easy" | "medium" | "challenging"]?.[ui] ?? d}</td>
+                    <td className="py-1">{(DIFFICULTY[d as "easy" | "medium" | "challenging"] ? lbl(DIFFICULTY[d as "easy" | "medium" | "challenging"], ui) : d)}</td>
                     <td className="py-1 text-right">{m}</td>
                   </tr>
                 ))}

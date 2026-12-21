@@ -6,6 +6,7 @@ import { requireTeacher } from "@/lib/auth/current";
 import { loadChapter } from "@/lib/syllabus/chapter";
 import { PageShell } from "@/components/page-shell";
 import { BookText } from "@/components/book-text";
+import { teacherLang } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Chapter · Panda Teacher Companion" };
 
@@ -42,6 +43,7 @@ export default async function ChapterReader({ params }: { params: Promise<{ book
 
   return (
     <PageShell
+      lang={teacherLang(teacher.id)}
       teacher={teacher.name}
       title={`${view.chapter}. ${view.title}`}
       intro={

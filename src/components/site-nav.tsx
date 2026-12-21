@@ -1,5 +1,6 @@
 "use client";
 
+import { pick, type UiLang } from "@/lib/ui-text";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ThemeToggle } from "./theme-toggle";
@@ -16,7 +17,7 @@ const LINKS = [
 ];
 
 /** Main navigation, the signed-in teacher's name and sign-out. */
-export function SiteNav({ teacher, hindi = false }: { teacher?: string | null; hindi?: boolean }) {
+export function SiteNav({ teacher, lang = "en" }: { teacher?: string | null; lang?: UiLang }) {
   const path = usePathname();
   const router = useRouter();
   const signOut = async () => {
@@ -35,7 +36,7 @@ export function SiteNav({ teacher, hindi = false }: { teacher?: string | null; h
             aria-current={active ? "page" : undefined}
             className={`rounded-pill px-3 py-1.5 font-semibold no-underline transition-colors ${active ? "bg-brand-tint text-brand" : "text-muted hover:text-ink"}`}
           >
-            {hindi ? l.hi : l.label}
+            {pick(lang, l.label, l.hi)}
           </Link>
         );
       })}
@@ -43,18 +44,18 @@ export function SiteNav({ teacher, hindi = false }: { teacher?: string | null; h
         <span className="ml-1 flex items-center gap-2 border-l border-line pl-3">
           <span className="max-w-[10rem] truncate text-muted" title={teacher}>{teacher}</span>
           <button type="button" onClick={signOut} className="rounded-pill px-3 py-1.5 font-bold text-ink hover:bg-brand-tint">
-            {hindi ? "साइन आउट" : "Sign out"}
+            {pick(lang, "Sign out", "साइन आउट")}
           </button>
         </span>
       )}
       <span className="ml-1">
-        <ThemeToggle hindi={hindi} />
+        <ThemeToggle lang={lang} />
       </span>
     </nav>
   );
 }
 
-export function BrandMark() {
+export function BrandMark({ lang = "en" }: { lang?: UiLang }) {
   return (
     <Link href="/" className="flex items-center gap-3 no-underline">
       <span className="flex h-10 w-10 items-center justify-center rounded-xl text-lg font-extrabold text-white" style={{ backgroundImage: "linear-gradient(135deg, #1f6d00, #2a7f0a)" }} aria-hidden>
@@ -62,7 +63,7 @@ export function BrandMark() {
       </span>
       <span>
         <span className="block font-display text-base font-extrabold leading-tight tracking-tight text-ink">Panda Teacher Companion</span>
-        <span className="block text-xs text-muted">For teachers · CBSE Class 10 &amp; 12</span>
+        <span className="block text-xs text-muted">{pick(lang, "For teachers · CBSE Class 10 & 12", "शिक्षकों के लिए · CBSE कक्षा 10 और 12")}</span>
       </span>
     </Link>
   );

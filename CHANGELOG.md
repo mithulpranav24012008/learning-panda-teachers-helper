@@ -2,6 +2,13 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Tamil interface
+
+- Choosing **Tamil** now switches the interface to Tamil too, not just the content: form labels and buttons in the Workspace, Planner, Homework and Test generators, the chapter picker, kit/plan/homework/test results (section names, Bloom levels, question kinds, answer key, blueprint), the rating box, the menu, page heading, intro and footer. On the Homework, Test and Planner pages the heading and menu switch live with the language picked in the form; other pages follow the language saved in Settings.
+- Refusals, safety suggestions, "which chapter?" questions and warnings (unchecked facts, answer-key doubts, translated from English) are in Tamil for Tamil requests.
+- How: every English/Hindi label now goes through one helper, `pick(lang, en, hi)` (`src/lib/ui-text.ts`); Tamil text lives in one table keyed by the English (`src/lib/ta-strings.ts`, ~330 entries, numbers matched with `#`). A unit test fails if any English/Hindi label in the components has no Tamil.
+- Book, chapter and subject names stay as printed in the NCERT books (there is no Tamil edition). Tests: +4 unit tests (196); e2e 14/14.
+
 ## 21 Dec 2026 — Tamil
 
 - **Tamil (தமிழ்)** is a language choice everywhere: the Workspace language switch, the Planner, the Homework and Test generators, the welcome question and Settings (it can be the saved default). Questions typed in Tamil script are recognised as Tamil.

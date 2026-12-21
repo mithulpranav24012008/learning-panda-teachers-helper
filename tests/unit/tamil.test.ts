@@ -13,10 +13,10 @@ describe("Tamil", () => {
     expect(detectLanguage("Explain Ohm's law")).toBe("en");
   });
 
-  it("reads the English edition and keeps an English interface", () => {
+  it("reads the English edition and shows a Tamil interface", () => {
     expect(editionFor("ta")).toBe("en");
     expect(editionFor("hi")).toBe("hi");
-    expect(uiFor("ta")).toBe("en");
+    expect(uiFor("ta")).toBe("ta");
     expect(outputLanguageLine("ta")).toMatch(/Tamil/);
   });
 

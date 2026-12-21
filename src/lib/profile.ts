@@ -1,6 +1,7 @@
 import { appDb } from "./app-db";
 import { TeacherProfile, profileDefaults, subjectsFor } from "./profile-schema";
 import { loadCatalog } from "./syllabus/catalog";
+import { uiOf, type UiLang } from "./ui-text";
 
 /** The teacher's saved profile, or null if they have not been asked yet. */
 export function getProfile(teacherId: string): TeacherProfile | null {
@@ -57,4 +58,9 @@ export function teacherChapterGroups(teacherId: string): ChapterGroup[] {
       chapters: b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, title: `${c.chapter}. ${c.title}` })),
     }));
   });
+}
+
+/** The teacher's saved language as an interface language (English when none is saved or it is "both"). */
+export function teacherLang(teacherId: string): UiLang {
+  return uiOf(getProfile(teacherId)?.language);
 }

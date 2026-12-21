@@ -1,5 +1,6 @@
-/** Interface text in English and Hindi. Teaching content language is chosen separately. */
-export type UiLang = "en" | "hi";
+/** Interface text in English and Hindi; Tamil comes from src/lib/ta-strings.ts. Teaching content language is chosen separately. */
+import { taOf, type UiLang } from "@/lib/ui-text";
+export type { UiLang };
 
 const STRINGS = {
   appName: { en: "Panda Teacher Companion", hi: "पांडा टीचर कम्पैनियन" },
@@ -52,10 +53,13 @@ const STRINGS = {
 type Key = keyof typeof STRINGS;
 
 export function t<K extends Key>(key: K, lang: UiLang): (typeof STRINGS)[K]["en"] {
-  return STRINGS[key][lang] as (typeof STRINGS)[K]["en"];
+  const s = STRINGS[key];
+  if (lang !== "ta") return s[lang] as (typeof STRINGS)[K]["en"];
+  const en = s.en as string | readonly string[];
+  return (typeof en === "string" ? taOf(en) : en.map(taOf)) as unknown as (typeof STRINGS)[K]["en"];
 }
 
-export const SECTION_LABELS: Record<string, { en: string; hi: string }> = {
+export const SECTION_LABELS: Record<string, { en: string; hi: string; ta?: string }> = {
   simple_explanation: { en: "Explain", hi: "व्याख्या" },
   engagement: { en: "Hook the class", hi: "कक्षा को जोड़ें" },
   detailed_explanation: { en: "Step by step", hi: "चरणबद्ध" },
@@ -74,6 +78,13 @@ export const SECTION_LABELS: Record<string, { en: string; hi: string }> = {
 };
 
 export const EXAMPLES: Record<UiLang, { label: string; cls: 10 | 12 }[]> = {
+  ta: [
+    { label: "ஒளிவிலகலை விளக்குக", cls: 10 },
+    { label: "வினைத்திறன் வரிசைக்கு ஒரு நினைவுக் குறிப்பு", cls: 10 },
+    { label: "இந்தியாவில் தேசியவாதம் பற்றி 40 நிமிடப் பாடத் திட்டம்", cls: 10 },
+    { label: "மின்காந்தத் தூண்டல் பற்றி 5 மதிப்பெண் வினாக்கள்", cls: 12 },
+    { label: "மின்சாரம் பாடத்தில் மாணவர்கள் சலிப்படைகிறார்கள். அவர்களை எப்படி ஈர்ப்பது?", cls: 10 },
+  ],
   en: [
     { label: "Explain refraction of light", cls: 10 },
     { label: "Mnemonic for the reactivity series", cls: 10 },
