@@ -2,6 +2,13 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Library check: missing books
+
+- **Compared the library with NCERT's Class 10 and 12 list.** Every English- and Hindi-medium book NCERT serves is in it (93 books with Sanskrit).
+- **Stray chapters removed:** chapter 8 of Class 12 Hindi *Samkalin Vishwa Rajniti* (lhps1) and *Bhartiya Samaj* (lhsy1) was an English page from another book (NCERT's server returns a stray file at that address). The loader now drops a chapter of a Hindi book that is not in Hindi. Index: 18,874 passages (68 fewer).
+- **Not available from NCERT:** Heritage Crafts (English and Hindi) and New Age Graphics Design are listed on ncert.nic.in, but every chapter link and the full-book zip return the home page instead of a PDF. Antra lists 21 chapters, but only 17 exist on the server.
+- **Urdu (41 books) not added yet.** Their text in the data repo came from Tesseract (best Urdu model, 300 dpi) and is too garbled to cite. Gemini reads Urdu well (a 12-page chapter came back clean), but its recitation filter refuses most textbook pages, and the Flash models allow only ~20 requests a day on the free tier. The code is ready for Urdu once clean text exists: `npm run ingest:urdu` (Gemini, in ≤10-page pieces, each checked against the scan), Urdu medium in the loader and search (left out of searches unless an Urdu book or subject is chosen or the question is in Urdu), Urdu editions paired with English, Nastaliq font and a right-to-left reader. Untranscribed Urdu books are skipped.
+
 ## 21 Dec 2026 — Tamil interface
 
 - Choosing **Tamil** now switches the interface to Tamil too, not just the content: form labels and buttons in the Workspace, Planner, Homework and Test generators, the chapter picker, kit/plan/homework/test results (section names, Bloom levels, question kinds, answer key, blueprint), the rating box, the menu, page heading, intro and footer. On the Homework, Test and Planner pages the heading and menu switch live with the language picked in the form; other pages follow the language saved in Settings.

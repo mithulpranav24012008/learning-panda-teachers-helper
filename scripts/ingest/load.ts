@@ -90,6 +90,8 @@ async function main() {
   for await (const f of glob("cbse/class-*/*/*/book.json", { cwd: DATA_REPO })) {
     const meta = JSON.parse(fs.readFileSync(path.join(DATA_REPO, f), "utf8")) as SourceBook;
     if (!(meta.medium in MEDIUM_MAP)) continue;
+    // Urdu books are only added once they have a clean transcription (their scan text is too garbled).
+    if (meta.medium === "urdu" && !fs.existsSync(path.join(URDU_TEXT_DIR, meta.book_code))) continue;
     books.push({ meta, dir: path.dirname(path.join(DATA_REPO, f)) });
   }
   books.sort((a, b) => a.meta.book_code.localeCompare(b.meta.book_code));

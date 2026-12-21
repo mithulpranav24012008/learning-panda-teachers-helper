@@ -22,7 +22,7 @@ A teacher preparing tomorrow's lesson needs one topic explained several ways: si
 flowchart TD
   Q[Teacher's question] --> R{Rule checks: unsafe · injection · off-syllabus}
   R -->|refuse| X[Refusal with a safe alternative]
-  R --> S[Hybrid search over 18,942 NCERT passages<br/>keyword FTS5 + local multilingual vectors]
+  R --> S[Hybrid search over 18,874 NCERT passages<br/>keyword FTS5 + local multilingual vectors]
   S --> A{Ambiguous?}
   A -->|yes| C[Clarifying question]
   A -->|no| G[Gemini writes the kit as JSON<br/>every fact cites its passages]
