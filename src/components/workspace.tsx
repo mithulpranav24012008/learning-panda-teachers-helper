@@ -385,28 +385,6 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
           </form>
 
           <div ref={resultRef} className="scroll-mt-24" aria-live="polite">
-            {status.state === "idle" && (
-              <Welcome
-                ui={ui}
-                examples={myExamples}
-                onPick={(e) => {
-                  setQuery(e.label);
-                  setCls(e.cls);
-                  setPrevious(undefined);
-                  if (e.chapterKey && e.subject) {
-                    // An example about one of the teacher's chapters: ask about exactly that chapter.
-                    const [book, ch] = e.chapterKey.split(":");
-                    setSubject(e.subject);
-                    setChapterKey(e.chapterKey);
-                    ask(e.label, { filters: { classes: [e.cls], subjects: [e.subject], book_codes: [book], chapter: Number(ch) } });
-                  } else {
-                    setSubject(mySubjectFor(e.cls));
-                    setChapterKey("");
-                    ask(e.label, { filters: { classes: [e.cls] } });
-                  }
-                }}
-              />
-            )}
             {status.state === "loading" && <LoadingSteps key={status.id} ui={ui} />}
             {status.state === "error" && (
               <MessageCard tone="error">
@@ -468,6 +446,32 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
             )}
           </div>
         </section>
+
+        {/* The welcome card spans both columns (under the sidebar and the question box). */}
+        {status.state === "idle" && (
+          <div className="lg:col-span-2">
+              <Welcome
+                ui={ui}
+                examples={myExamples}
+                onPick={(e) => {
+                  setQuery(e.label);
+                  setCls(e.cls);
+                  setPrevious(undefined);
+                  if (e.chapterKey && e.subject) {
+                    // An example about one of the teacher's chapters: ask about exactly that chapter.
+                    const [book, ch] = e.chapterKey.split(":");
+                    setSubject(e.subject);
+                    setChapterKey(e.chapterKey);
+                    ask(e.label, { filters: { classes: [e.cls], subjects: [e.subject], book_codes: [book], chapter: Number(ch) } });
+                  } else {
+                    setSubject(mySubjectFor(e.cls));
+                    setChapterKey("");
+                    ask(e.label, { filters: { classes: [e.cls] } });
+                  }
+                }}
+              />
+          </div>
+        )}
       </main>
 
       {!embedded && <SiteFooter lang={ui} />}
