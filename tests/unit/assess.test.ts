@@ -31,7 +31,7 @@ describe("paper blueprint", () => {
   });
 });
 
-const q = (marks: number, extra = {}) => ({ question: "q", options: [], marks, difficulty: "medium" as const, level: "apply" as const, chapter: "Electricity", answer: { text: "a", source_ids: [] }, marking_points: [], ...extra });
+const q = (marks: number, extra = {}) => ({ question: "q", options: [], marks, difficulty: "medium" as const, level: "apply" as const, chapter: "Electricity", topic: "", answer: { text: "a", source_ids: [] }, marking_points: [], ...extra });
 const paper = (sections: TestPaper["sections"]): TestPaper => ({ language: "en", title: "T", in_syllabus: true, general_instructions: ["a", "b"], sections });
 
 describe("applying the blueprint", () => {
@@ -146,5 +146,32 @@ describe("test difficulty split", async () => {
     expect(splitMismatches(t, [{ format: "mcq", count: 3, marks: 1, easy: 2, challenging: 1 }])).toEqual([]);
     expect(splitMismatches(t, [{ format: "mcq", count: 3, marks: 1, easy: 1, challenging: 1 }])).toEqual(["Section A (2/0/1 instead of 1/1/1)"]);
     expect(blueprint(t).byDifficulty).toEqual([["easy", 2], ["challenging", 1]]);
+  });
+});
+
+describe("questions by topic", () => {
+  it("lists topics in the blueprint and finds sections short of their topic count", async () => {
+    const { blueprint } = await import("@/agent/assess-schema");
+    const { topicMismatches } = await import("@/agent/assess");
+    const t = paper([
+      { name: "Section A", title: "MCQ", format: "mcq", questions: [q(1, { topic: "11.4 Ohm's Law" }), q(1, { topic: "11.4 Ohm's Law" }), q(1)] },
+      { name: "Section B", title: "Short", format: "short_answer", questions: [q(3, { topic: "11.6.1 Resistors in Series" })] },
+    ]);
+    expect(blueprint(t).byTopic).toEqual([["11.4 Ohm's Law", 2], ["11.6.1 Resistors in Series", 3]]);
+    const labels = (a: { chapter: string; topic?: string }) => (a.topic === "11.4" ? "11.4 Ohm's Law" : "11.6.1 Resistors in Series");
+    const sections = [
+      { format: "mcq" as const, count: 3, marks: 1, easy: 1, challenging: 0, topics: [{ chapter: "jesc1:11", topic: "11.4", count: 2 }] },
+      { format: "short_answer" as const, count: 1, marks: 3, easy: 0, challenging: 0, topics: [{ chapter: "jesc1:11", topic: "11.6.1", count: 2 }] },
+    ];
+    expect(topicMismatches(t, sections, labels)).toEqual(["Section B: 1 of 2 on 11.6.1 Resistors in Series"]);
+  });
+
+  it("rejects topic counts above a kind's total or outside the chosen chapters", async () => {
+    const { TestRequestBody } = await import("@/lib/api/schemas");
+    const base = { chapters: ["jesc1:11"], minutes: 40, language: "en" as const };
+    const sec = (topics: { chapter: string; topic?: string; count: number }[]) => ({ format: "mcq", count: 3, marks: 1, easy: 1, challenging: 0, topics });
+    expect(TestRequestBody.safeParse({ ...base, sections: [sec([{ chapter: "jesc1:11", topic: "11.4", count: 2 }])] }).success).toBe(true);
+    expect(TestRequestBody.safeParse({ ...base, sections: [sec([{ chapter: "jesc1:11", topic: "11.4", count: 4 }])] }).success).toBe(false);
+    expect(TestRequestBody.safeParse({ ...base, sections: [sec([{ chapter: "jesc1:12", count: 1 }])] }).success).toBe(false);
   });
 });

@@ -199,8 +199,17 @@ test("the test generator makes a paper whose marks add up, with sections and a b
   await expect(page.locator("[data-total-marks]")).toHaveAttribute("data-total-marks", "10");
   await page.getByRole("button", { name: "Multiple choice: questions: +1" }).click();
   await expect(page.locator("[data-total-marks]")).toHaveAttribute("data-total-marks", "11");
+  // Two of the multiple-choice questions on Ohm's law.
+  await page.getByRole("combobox", { name: "Add a topic" }).selectOption("jesc1:11|11.4");
+  const byTopic = page.getByRole("table", { name: "Questions by topic" });
+  await expect(byTopic).toContainText("11.4 Ohm");
+  const ohm = byTopic.getByRole("button", { name: /^11\.4 Ohm.s Law: Multiple choice: \+1$/ });
+  await ohm.click();
+  await ohm.click();
+  await expect(byTopic.locator("tfoot td").nth(1)).toHaveAttribute("data-left", /^\d+$/);
   await page.getByRole("button", { name: "Make the test" }).click();
   await expect(page.getByText("Maximum marks: 11")).toBeVisible({ timeout: 150_000 });
+  await expect(page.locator('[data-blueprint="topic"]')).toContainText("Ohm");
   const marks = await page.getByRole("article").locator("[data-marks]").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-marks"))));
   expect(marks.length).toBeGreaterThanOrEqual(3);
   expect(marks.reduce((a, m) => a + m, 0)).toBe(11);

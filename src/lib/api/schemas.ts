@@ -68,7 +68,16 @@ export const HomeworkRequestBody = z
   .strict()
   .refine((h) => h.easy + h.challenging <= h.questions, { message: "Easy and challenging questions cannot be more than the total." });
 
-/** One kind of question in a test: how many, marks each, and how many easy and challenging (the rest medium). */
+/** How many of a kind's questions to set on one topic or subtopic (no topic = anywhere in that chapter). */
+const TopicAllocation = z
+  .object({
+    chapter: z.string().regex(/^[a-z]{4,5}\d:\d{1,2}$/),
+    topic: z.string().regex(/^\d{1,2}(\.\d{1,2}){0,2}$/).optional(),
+    count: z.number().int().min(1).max(30),
+  })
+  .strict();
+
+/** One kind of question in a test: how many, marks each, how many easy and challenging (the rest medium), and optionally which topics they come from. */
 export const TestSection = z
   .object({
     format: z.enum(["mcq", "assertion_reason", "short_answer", "long_answer", "case_based"]),
@@ -76,9 +85,11 @@ export const TestSection = z
     marks: z.number().int().min(1).max(10),
     easy: z.number().int().min(0),
     challenging: z.number().int().min(0),
+    topics: z.array(TopicAllocation).max(12).optional(),
   })
   .strict()
-  .refine((s) => s.easy + s.challenging <= s.count, { message: "Easy and challenging questions cannot be more than that kind's total." });
+  .refine((s) => s.easy + s.challenging <= s.count, { message: "Easy and challenging questions cannot be more than that kind's total." })
+  .refine((s) => (s.topics ?? []).reduce((a, t) => a + t.count, 0) <= s.count, { message: "A kind's questions by topic cannot add up to more than that kind's total." });
 
 /** Body of POST /api/test. */
 export const TestRequestBody = z
@@ -93,4 +104,5 @@ export const TestRequestBody = z
     topics: TopicChoice,
     language: z.enum(["en", "hi", "ta"]),
   })
-  .strict();
+  .strict()
+  .refine((t) => t.sections.every((s) => (s.topics ?? []).every((a) => t.chapters.includes(a.chapter))), { message: "Questions by topic must come from the chosen chapters." });

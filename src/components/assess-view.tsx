@@ -252,6 +252,7 @@ export function TestView({ res }: { res: TestResponse }) {
                           <p className="mt-1 text-xs text-muted">
                             {q.difficulty ? `${lbl(DIFFICULTY[q.difficulty], ui)} · ` : ""}
                             {lbl(BLOOM[q.level], ui)} · {q.chapter}
+                            {q.topic?.trim() ? ` · ${q.topic.trim()}` : ""}
                           </p>
                         </div>
                       )}
@@ -312,6 +313,24 @@ export function TestView({ res }: { res: TestResponse }) {
                 {bp.byDifficulty.map(([d, m]) => (
                   <tr key={d} className="border-t border-line">
                     <td className="py-1">{(DIFFICULTY[d as "easy" | "medium" | "challenging"] ? lbl(DIFFICULTY[d as "easy" | "medium" | "challenging"], ui) : d)}</td>
+                    <td className="py-1 text-right">{m}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {(bp.byTopic?.length ?? 0) > 0 && (
+            <table className="w-full text-sm" data-blueprint="topic">
+              <thead>
+                <tr className="text-left text-muted">
+                  <th className="font-semibold">{L(ui, "Topic", "विषय")}</th>
+                  <th className="text-right font-semibold">{L(ui, "Marks", "अंक")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bp.byTopic.map(([tp, m]) => (
+                  <tr key={tp} className="border-t border-line">
+                    <td className="py-1">{tp}</td>
                     <td className="py-1 text-right">{m}</td>
                   </tr>
                 ))}

@@ -2,7 +2,7 @@
 
 import { pick } from "@/lib/ui-text";
 import { LANG_NAMES } from "@/lib/lang";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { HomeworkResponse, TestResponse } from "@/agent/assess";
 import { apiFetch } from "@/lib/client/api";
 import type { ChapterGroup } from "@/lib/profile";
@@ -205,11 +205,174 @@ function rowsFor(total: number, current?: Record<Format, Row>): Record<Format, R
   return rows;
 }
 
+/** The numbered topics (and subtopics) of each chosen chapter, fetched once per chapter. */
+function useChapterTopics(chapters: string[]): Record<string, { id: string; title: string }[]> {
+  const [lists, setLists] = useState<Record<string, { id: string; title: string }[]>>({});
+  const asked = useRef(new Set<string>());
+  useEffect(() => {
+    for (const k of chapters) {
+      if (asked.current.has(k)) continue;
+      asked.current.add(k);
+      apiFetch(`/api/chapter-topics?chapter=${encodeURIComponent(k)}`)
+        .then((r) => (r.ok ? r.json() : { topics: [] }))
+        .then((d: { topics?: { id: string; title: string }[] }) => setLists((l) => ({ ...l, [k]: d.topics ?? [] })))
+        .catch(() => setLists((l) => ({ ...l, [k]: [] })));
+    }
+  }, [chapters]);
+  return lists;
+}
+
+/** One row of the "questions by topic" table: a topic or subtopic (empty = the whole chapter) and how many of each kind. */
+type TopicRow = { chapter: string; topic: string; counts: Partial<Record<Format, number>> };
+
+/**
+ * Questions by topic: rows are topics or subtopics of the chosen chapters, columns the kinds that are on;
+ * each cell is how many of that kind to set on that topic. What is not assigned comes from any chosen topic.
+ */
+function TopicPlan({
+  groups,
+  chapters,
+  picked,
+  kinds,
+  rows,
+  onChange,
+  language,
+}: {
+  groups: ChapterGroup[];
+  chapters: string[];
+  picked: Record<string, string[]>;
+  kinds: { f: Format; name: string; count: number }[];
+  rows: TopicRow[];
+  onChange: (rows: TopicRow[]) => void;
+  language: string;
+}) {
+  const L = (en: string, h: string) => pick(language, en, h);
+  const lists = useChapterTopics(chapters);
+  const titleOf = (k: string) => groups.flatMap((g) => g.chapters).find((c) => c.key === k)?.title ?? k;
+  const labelOf = (r: { chapter: string; topic: string }) => {
+    if (!r.topic) return `${titleOf(r.chapter)} · ${L("whole chapter", "पूरा अध्याय")}`;
+    const t = lists[r.chapter]?.find((x) => x.id === r.topic);
+    return t ? `${t.id} ${t.title}` : r.topic;
+  };
+  const used = new Set(rows.map((r) => `${r.chapter}|${r.topic}`));
+  // Topics offered: the ones picked in the chapter list (with their subtopics), or every topic of the chapter.
+  const offered = (k: string) => {
+    const all = lists[k] ?? [];
+    const only = picked[k] ?? [];
+    return only.length ? all.filter((t) => only.some((id) => t.id === id || t.id.startsWith(`${id}.`))) : all;
+  };
+  const assigned = (f: Format, except = -1) => rows.reduce((n, r, i) => n + (i === except ? 0 : (r.counts[f] ?? 0)), 0);
+  const setCount = (i: number, f: Format, n: number) => onChange(rows.map((r, j) => (j === i ? { ...r, counts: { ...r.counts, [f]: n } } : r)));
+  const th = "px-1 py-2 text-center text-xs font-bold uppercase tracking-wide text-muted";
+
+  return (
+    <fieldset className="min-w-0">
+      <legend className="text-sm font-semibold text-ink">{L("Questions by topic (optional)", "विषय के अनुसार प्रश्न (वैकल्पिक)")}</legend>
+      <p className="mt-1 text-xs text-muted">
+        {L(
+          "Pick a topic or subtopic and say how many questions of each kind come from it. Questions you don't assign come from any chosen topic.",
+          "कोई विषय या उप-विषय चुनें और बताएँ कि उससे हर प्रकार के कितने प्रश्न आएँ। जो प्रश्न किसी विषय को नहीं दिए, वे किसी भी चुने गए विषय से आएँगे।",
+        )}
+      </p>
+      {!chapters.length ? (
+        <p className="mt-2 text-sm text-muted">{L("Choose chapters first.", "पहले अध्याय चुनें।")}</p>
+      ) : (
+        <>
+          <label className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-semibold">{L("Add a topic", "विषय जोड़ें")}</span>
+            <select
+              value=""
+              onChange={(e) => {
+                const [chapter, topic] = e.target.value.split("|");
+                if (chapter) onChange([...rows, { chapter, topic: topic ?? "", counts: {} }]);
+              }}
+              className="max-w-full rounded-pill border border-line bg-surface px-4 py-2"
+              aria-label={L("Add a topic", "विषय जोड़ें")}
+            >
+              <option value="">{L("Choose a topic or subtopic…", "विषय या उप-विषय चुनें…")}</option>
+              {chapters.map((k) => (
+                <optgroup key={k} label={titleOf(k)}>
+                  {!used.has(`${k}|`) && <option value={`${k}|`}>{L("Whole chapter", "पूरा अध्याय")}</option>}
+                  {offered(k)
+                    .filter((t) => !used.has(`${k}|${t.id}`))
+                    .map((t) => (
+                      <option key={t.id} value={`${k}|${t.id}`}>
+                        {"\u00a0\u00a0".repeat(Math.max(0, t.id.split(".").length - 2))}
+                        {t.id} {t.title}
+                      </option>
+                    ))}
+                  {lists[k] === undefined && <option disabled>{L("Loading topics…", "विषय लोड हो रहे हैं…")}</option>}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          {rows.length > 0 && (
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[36rem] border-collapse text-sm" aria-label={L("Questions by topic", "विषय के अनुसार प्रश्न")}>
+                <thead>
+                  <tr className="border-b border-line">
+                    <th className={`${th} text-left`}>{L("Topic", "विषय")}</th>
+                    {kinds.map((k) => (
+                      <th key={k.f} className={th}>
+                        {k.name}
+                      </th>
+                    ))}
+                    <th className="w-10" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r, i) => (
+                    <tr key={`${r.chapter}|${r.topic}`} className="h-14 border-b border-line align-middle">
+                      <td className="px-2 font-semibold leading-tight">{labelOf(r)}</td>
+                      {kinds.map((k) => (
+                        <td key={k.f} className="px-1">
+                          <Stepper
+                            compact
+                            value={r.counts[k.f] ?? 0}
+                            min={0}
+                            max={Math.max(0, k.count - assigned(k.f, i))}
+                            label={`${labelOf(r)}: ${k.name}`}
+                            onChange={(n) => setCount(i, k.f, n)}
+                          />
+                        </td>
+                      ))}
+                      <td className="px-1 text-center">
+                        <button type="button" onClick={() => onChange(rows.filter((_, j) => j !== i))} className="rounded-full px-2 text-muted hover:text-danger" aria-label={`${L("Remove", "हटाएँ")} ${labelOf(r)}`}>
+                          ×
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="h-10 align-middle text-xs text-muted">
+                    <td className="px-2">{L("Left for any topic", "किसी भी विषय से")}</td>
+                    {kinds.map((k) => {
+                      const left = k.count - assigned(k.f);
+                      return (
+                        <td key={k.f} className={`px-1 text-center font-semibold tabular-nums ${left < 0 ? "text-danger" : ""}`} data-left={left}>
+                          {left}
+                        </td>
+                      );
+                    })}
+                    <td />
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </fieldset>
+  );
+}
+
 /** Test generator: chapters (and topics), each kind of question with its count, marks and easy/challenging split, time, language. */
 export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGroup[]; defaultLanguage: "en" | "hi" | "ta" }) {
   const [chapters, setChapters] = useState<string[]>([]);
   const [topics, setTopics] = useState<Record<string, string[]>>({});
   const [rows, setRows] = useState<Record<Format, Row>>(() => rowsFor(20));
+  const [topicRows, setTopicRows] = useState<TopicRow[]>([]);
   const [minutes, setMinutes] = useState(40);
   const [language, setLanguage] = useState<"en" | "hi" | "ta">(defaultLanguage);
   const page = usePageLang();
@@ -231,13 +394,19 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
       r.easy = Math.min(r.easy, r.count - r.challenging);
       return { ...rs, [f]: r };
     });
-  const canSubmit = chapters.length > 0 && chosen.length > 0 && total <= 100 && minutes >= 10 && status.state !== "loading";
+  // Questions by topic, for the chosen chapters and the kinds that are on.
+  const plan = topicRows.filter((r) => chapters.includes(r.chapter));
+  const overAssigned = chosen.some(([f, r]) => plan.reduce((n, t) => n + (t.counts[f] ?? 0), 0) > r.count);
+  const canSubmit = chapters.length > 0 && chosen.length > 0 && total <= 100 && minutes >= 10 && !overAssigned && status.state !== "loading";
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
     setStatus({ state: "loading" });
-    const sections = chosen.map(([format, r]) => ({ format, count: r.count, marks: r.marks, easy: r.easy, challenging: r.challenging }));
+    const sections = chosen.map(([format, r]) => {
+      const topics = plan.filter((t) => (t.counts[format] ?? 0) > 0).map((t) => ({ chapter: t.chapter, ...(t.topic ? { topic: t.topic } : {}), count: t.counts[format]! }));
+      return { format, count: r.count, marks: r.marks, easy: r.easy, challenging: r.challenging, ...(topics.length ? { topics } : {}) };
+    });
     setStatus(await post<TestResponse>("/api/test", { chapters, sections, minutes, topics: chosenTopics(topics, chapters), language }, language, "test"));
   };
 
@@ -347,6 +516,17 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
           </div>
           {total > 100 && <p className="mt-1 text-sm text-danger">{L("Keep the paper at 100 marks or less.", "प्रश्नपत्र 100 अंक या उससे कम रखें।")}</p>}
         </fieldset>
+
+        <TopicPlan
+          groups={groups}
+          chapters={chapters}
+          picked={topics}
+          kinds={chosen.map(([f, r]) => ({ f, name: pick(language, FORMATS.find((x) => x[0] === f)![1], FORMATS.find((x) => x[0] === f)![2]), count: r.count }))}
+          rows={plan}
+          onChange={setTopicRows}
+          language={language}
+        />
+        {overAssigned && <p className="-mt-3 text-sm text-danger">{L("More questions are assigned to topics than that kind has. Lower a topic's count or raise the kind's.", "किसी प्रकार के प्रश्नों से अधिक प्रश्न विषयों को दिए गए हैं। विषय की संख्या घटाएँ या उस प्रकार की बढ़ाएँ।")}</p>}
 
         <div className="flex flex-wrap gap-6">
           <Field label={L("Time", "समय")}>

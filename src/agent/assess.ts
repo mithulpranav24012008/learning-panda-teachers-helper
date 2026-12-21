@@ -30,7 +30,7 @@ export interface HomeworkRequest {
   include_review: boolean;
   /** Chosen topics per chapter; a chapter left out (or with an empty list) means the whole chapter. */
   topics?: Record<string, string[]>;
-  language: "en" | "hi" | "ta" | "ta";
+  language: "en" | "hi" | "ta";
 }
 
 export interface TestSectionRequest {
@@ -39,6 +39,8 @@ export interface TestSectionRequest {
   marks: number;
   easy: number;
   challenging: number;
+  /** Optional: how many of these questions to set on a topic or subtopic (no topic = anywhere in that chapter). */
+  topics?: { chapter: string; topic?: string; count: number }[];
 }
 
 export interface TestRequest {
@@ -47,7 +49,7 @@ export interface TestRequest {
   sections: TestSectionRequest[];
   minutes: number;
   topics?: Record<string, string[]>;
-  language: "en" | "hi" | "ta" | "ta";
+  language: "en" | "hi" | "ta";
 }
 
 export function requestMarks(req: TestRequest): number {
@@ -89,9 +91,11 @@ export interface AssessError {
   message: string;
 }
 
-/** The passages of the chosen topics of a chapter, spread evenly if there are more than `limit`. */
+/** The passages of the chosen topics of a chapter (with their subtopics), spread evenly if there are more than `limit`. */
 function topicChunks(key: string, topicIds: string[], limit: number): SearchHit[] {
-  const ids = chapterTopics(key).filter((t) => topicIds.includes(t.id)).flatMap((t) => t.chunkIds);
+  const ids = chapterTopics(key)
+    .filter((t) => topicIds.some((id) => t.id === id || t.id.startsWith(`${id}.`)))
+    .flatMap((t) => t.chunkIds);
   const unique = [...new Set(ids)];
   if (!unique.length) return [];
   const pick = unique.length <= limit ? unique : Array.from({ length: limit }, (_, i) => unique[Math.round((i * (unique.length - 1)) / (limit - 1))]);
@@ -358,14 +362,55 @@ export function applyBlueprint(t: TestPaper, plan: BlueprintRow[]): { test: Test
   return { test: { ...t, sections }, mismatched };
 }
 
+/** "Chemical Reactions and Equations — 1.2 Types of Chemical Reactions" (or the chapter title alone). */
+export function topicLabel(key: string, topic: string | undefined, chapterTitle: string): string {
+  if (!topic) return chapterTitle;
+  const t = chapterTopics(key).find((x) => x.id === topic);
+  return t ? `${t.id} ${t.title}` : chapterTitle;
+}
+
+/** The "from topics" part of a section line in the paper structure. */
+function topicLine(s: TestSectionRequest, titles: Map<string, string>): string {
+  if (!s.topics?.length) return "";
+  const named = s.topics.map((a) => `${a.count} on "${topicLabel(a.chapter, a.topic, titles.get(a.chapter) ?? a.chapter)}"${a.topic ? "" : " (anywhere in that chapter)"}`);
+  const rest = s.count - s.topics.reduce((n, a) => n + a.count, 0);
+  return `; BY TOPIC: ${named.join(", ")}${rest > 0 ? `; the other ${rest} on any chosen topic` : ""}`;
+}
+
+/** Sections where fewer questions carry an assigned topic than asked, for the teacher. */
+export function topicMismatches(t: TestPaper, sections: TestSectionRequest[], labels: (a: { chapter: string; topic?: string }) => string): string[] {
+  return t.sections.flatMap((s, i) => {
+    const want = sections[i]?.topics ?? [];
+    return want.flatMap((a) => {
+      const label = labels(a);
+      const id = label.split(" ")[0];
+      const got = s.questions.filter((q) => (q.topic ?? "").includes(a.topic ? id : label)).length;
+      return got < a.count ? [`${s.name}: ${got} of ${a.count} on ${label}`] : [];
+    });
+  });
+}
+
 export async function runTest(req: TestRequest): Promise<TestResponse | AssessError> {
   const t0 = Date.now();
   const order: TestSectionRequest["format"][] = ["mcq", "assertion_reason", "short_answer", "long_answer", "case_based"];
   const sections = [...req.sections].sort((a, b) => order.indexOf(a.format) - order.indexOf(b.format));
   const plan: BlueprintRow[] = sections.map((s) => ({ format: s.format, count: s.count, marks: s.marks }));
   const total = requestMarks(req);
-  const sources = chapterSources(req.chapters, req.language, req.chapters.length > 3 ? 5 : 8, req.topics);
+  const base = chapterSources(req.chapters, req.language, req.chapters.length > 3 ? 5 : 8, req.topics);
+  // Make sure every topic a question is assigned to has its own pages among the sources.
+  const seen = new Set(base.map((h) => h.id));
+  const sources = [...base];
+  for (const a of sections.flatMap((s) => s.topics ?? [])) {
+    const extra = a.topic ? topicChunks(a.chapter, [a.topic], 4) : [];
+    for (const h of extra) {
+      if (seen.has(h.id)) continue;
+      seen.add(h.id);
+      sources.push(h);
+    }
+  }
   if (!sources.length) return { kind: "not_found", message: taIf(req.language, "Those chapters are not in the books.") };
+  const titles = new Map(chapterList(sources, req.chapters).map((c) => [c.key, c.title] as const));
+  const byTopic = sections.some((s) => s.topics?.length);
   const message = [
     `CHAPTERS: ${chapterList(sources, req.chapters).map((c) => `${c.title} (Class ${c.class} ${c.subject})${topicNames(c.key, req.topics?.[c.key]) ? ` — ONLY these topics: ${topicNames(c.key, req.topics?.[c.key])}` : ""}`).join("; ")}`,
     ...(Object.values(req.topics ?? {}).some((t) => t.length) ? ["Set questions only on the topics listed for each chapter (the whole chapter where none are listed)."] : []),
@@ -374,8 +419,11 @@ export async function runTest(req: TestRequest): Promise<TestResponse | AssessEr
     `PAPER STRUCTURE (follow exactly: one section per line, in this order, with exactly this many questions and exactly this difficulty split; label each question's difficulty; the marks are set from this):`,
     ...sections.map(
       (s, i) =>
-        `- Section ${String.fromCharCode(65 + i)}: ${s.count} × ${FORMAT_NAMES[s.format]} of ${s.marks} mark${s.marks > 1 ? "s" : ""} each (format: ${s.format}) — ${s.easy} easy, ${s.count - s.easy - s.challenging} medium, ${s.challenging} challenging`,
+        `- Section ${String.fromCharCode(65 + i)}: ${s.count} × ${FORMAT_NAMES[s.format]} of ${s.marks} mark${s.marks > 1 ? "s" : ""} each (format: ${s.format}) — ${s.easy} easy, ${s.count - s.easy - s.challenging} medium, ${s.challenging} challenging${topicLine(s, titles)}`,
     ),
+    ...(byTopic
+      ? ["Where a section lists BY TOPIC, set exactly that many of its questions on each named topic, using that topic's pages in the SOURCES, and copy the topic's name into the question's `topic` field. Leave `topic` empty for questions not assigned to a topic."]
+      : []),
     `OUTPUT LANGUAGE: ${outputLanguageLine(req.language)}`,
   ].join("\n");
   const gen = await generateChecked("test", TestSchema, testClaims, message, sources, req.language, testKeyItems);
@@ -386,6 +434,10 @@ export async function runTest(req: TestRequest): Promise<TestResponse | AssessEr
   const sum = totalMarks(doc);
   if (sum !== total) {
     warnings.push({ code: "partial", message: taIf(req.language, `The questions add up to ${sum} marks, not ${total}: a section has a different number of questions than asked. Check it before printing.`) });
+  }
+  const strays = topicMismatches(doc, sections, (a) => topicLabel(a.chapter, a.topic, titles.get(a.chapter) ?? a.chapter));
+  if (strays.length) {
+    warnings.push({ code: "partial", message: pick(req.language, `Fewer questions than asked are on these topics: ${strays.join("; ")}. Check them before printing.`, `इन विषयों पर माँगे से कम प्रश्न हैं: ${strays.join("; ")}। छापने से पहले जाँच लें।`, `இந்தத் தலைப்புகளில் கேட்டதைவிடக் குறைவான வினாக்கள் உள்ளன: ${strays.join("; ")}. அச்சிடும் முன் சரிபாருங்கள்.`) });
   }
   const off = splitMismatches(doc, sections);
   if (off.length) {

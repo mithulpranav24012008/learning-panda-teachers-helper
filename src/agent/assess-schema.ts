@@ -56,6 +56,7 @@ export const TestSchema = z.object({
               difficulty: z.enum(["easy", "medium", "challenging"]).describe("As set for this section in the PAPER STRUCTURE"),
               level: z.enum(BLOOM_LEVELS),
               chapter: z.string(),
+              topic: z.string().describe("The topic it is set on, copied from the PAPER STRUCTURE (e.g. '11.4 Ohm's Law'); empty if its section gave no topics"),
               answer: Answer,
               marking_points: z.array(z.string()).describe("Points to award marks for (one per mark for 2+ mark questions)"),
             }),
@@ -84,15 +85,17 @@ export function blueprint(t: TestPaper) {
   const byChapter = new Map<string, number>();
   const byLevel = new Map<string, number>();
   const byDifficulty = new Map<string, number>();
+  const byTopic = new Map<string, number>();
   for (const s of t.sections) {
     for (const q of s.questions) {
+      if (q.topic?.trim()) byTopic.set(q.topic.trim(), (byTopic.get(q.topic.trim()) ?? 0) + q.marks);
       byChapter.set(q.chapter, (byChapter.get(q.chapter) ?? 0) + q.marks);
       byLevel.set(q.level, (byLevel.get(q.level) ?? 0) + q.marks);
       if (q.difficulty) byDifficulty.set(q.difficulty, (byDifficulty.get(q.difficulty) ?? 0) + q.marks);
     }
   }
   const order = ["easy", "medium", "challenging"];
-  return { byChapter: [...byChapter], byLevel: [...byLevel], byDifficulty: [...byDifficulty].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])) };
+  return { byChapter: [...byChapter], byLevel: [...byLevel], byDifficulty: [...byDifficulty].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])), byTopic: [...byTopic] };
 }
 
 export type PaperFormat = "mcq" | "assertion_reason" | "short_answer" | "long_answer" | "case_based";

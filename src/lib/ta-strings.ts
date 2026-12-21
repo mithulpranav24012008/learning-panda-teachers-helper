@@ -391,4 +391,18 @@ export const TA: Record<string, string> = {
   "Continue as demo teacher": "டெமோ ஆசிரியராகத் தொடருங்கள்",
   "Demo sign-in has no password and is meant for running the project locally and for judging. Only your name is stored, on this computer, tied to this browser. No student data is collected.":
     "டெமோ உள்நுழைவுக்குக் கடவுச்சொல் இல்லை; இது திட்டத்தை உங்கள் கணினியில் இயக்கவும் மதிப்பீட்டுக்கும் உரியது. உங்கள் பெயர் மட்டும் இந்தக் கணினியில், இந்த உலாவியுடன் இணைத்துச் சேமிக்கப்படும். மாணவர் தரவு எதுவும் சேகரிக்கப்படுவதில்லை.",
+
+  // Test generator: questions by topic
+  "whole chapter": "முழு அத்தியாயம்",
+  "Questions by topic (optional)": "தலைப்பு வாரியாக வினாக்கள் (விருப்பம்)",
+  "Pick a topic or subtopic and say how many questions of each kind come from it. Questions you don't assign come from any chosen topic.":
+    "ஒரு தலைப்பு அல்லது உட்தலைப்பைத் தேர்ந்தெடுத்து, அதிலிருந்து ஒவ்வொரு வகையிலும் எத்தனை வினாக்கள் வர வேண்டும் எனக் கூறுங்கள். ஒதுக்காத வினாக்கள் தேர்ந்தெடுத்த எந்தத் தலைப்பிலிருந்தும் வரும்.",
+  "Choose chapters first.": "முதலில் அத்தியாயங்களைத் தேர்ந்தெடுங்கள்.",
+  "Add a topic": "தலைப்பைச் சேர்",
+  "Choose a topic or subtopic…": "தலைப்பு அல்லது உட்தலைப்பைத் தேர்ந்தெடுங்கள்…",
+  "Questions by topic": "தலைப்பு வாரியாக வினாக்கள்",
+  Topic: "தலைப்பு",
+  "Left for any topic": "எந்தத் தலைப்பிலிருந்தும்",
+  "More questions are assigned to topics than that kind has. Lower a topic's count or raise the kind's.":
+    "ஒரு வகையில் உள்ளதைவிட அதிகமான வினாக்கள் தலைப்புகளுக்கு ஒதுக்கப்பட்டுள்ளன. தலைப்பின் எண்ணிக்கையைக் குறையுங்கள் அல்லது அந்த வகையின் எண்ணிக்கையைக் கூட்டுங்கள்.",
 };
