@@ -1,7 +1,6 @@
 "use client";
 
 import { pick } from "@/lib/ui-text";
-import { LanguageNote } from "./assess-forms";
 import { apiFetch, postToParent } from "@/lib/client/api";
 import { useState, type FormEvent } from "react";
 import type { PlanResponse } from "@/agent/planner";
@@ -89,12 +88,6 @@ export function Planner({
               <p className="mt-2 font-semibold">{cls}</p>
             )}
           </fieldset>
-          <div className="flex flex-col gap-2 text-sm">
-            <span className="font-semibold text-ink">{L("Your subjects", "आपके विषय")}</span>
-            <p data-plan-subjects={mySubjects.join("|")}>
-              <span className="font-semibold">{mySubjects.length ? mySubjects.join(", ") : L("Any subject", "कोई भी विषय")}</span>
-            </p>
-          </div>
 
           <fieldset>
             <legend className="text-sm font-semibold text-ink">{L("How long is the class?", "कक्षा कितनी देर की है?")}</legend>
@@ -120,10 +113,6 @@ export function Planner({
             </div>
             {(minutes < 10 || minutes > 180) && <p className="mt-1 text-sm text-danger">{L("Choose between 10 and 180 minutes.", "10 से 180 मिनट के बीच चुनें।")}</p>}
           </fieldset>
-
-          <div className="self-end">
-            <LanguageNote language={language} />
-          </div>
         </div>
 
         <fieldset className="mt-5">

@@ -155,7 +155,6 @@ test("the class planner makes a timed plan for the class length and topics", asy
   await page.getByRole("button", { name: "35 min" }).click();
   // No subject picker: the plan is searched within the subjects saved at sign-in / in Settings.
   await expect(page.getByLabel("Subject (optional)")).toHaveCount(0);
-  await expect(page.locator("[data-plan-subjects]")).toHaveAttribute("data-plan-subjects", "Science");
   await page.getByLabel("Topic 1", { exact: true }).fill("Ohm's law");
   await page.getByRole("button", { name: "+ Add another topic" }).click();
   await page.getByLabel("Topic 2", { exact: true }).fill("Resistors in series");
@@ -225,7 +224,6 @@ test("the test generator makes a paper whose marks add up, with sections and a b
 test("what the teacher teaches is not asked again, and can be changed in Settings", async () => {
   await page.goto("/plan");
   await expect(page).toHaveURL(/\/plan$/);
-  await expect(page.locator("[data-plan-subjects]")).toHaveAttribute("data-plan-subjects", "Science");
   await page.goto("/welcome");
   await expect(page).toHaveURL(/\/$/);
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { pick } from "@/lib/ui-text";
-import { LANG_NAMES } from "@/lib/lang";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { HomeworkResponse, TestResponse } from "@/agent/assess";
 import { apiFetch } from "@/lib/client/api";
@@ -9,15 +8,6 @@ import type { ChapterGroup } from "@/lib/profile";
 import { ChapterPicker } from "./chapter-picker";
 import { HomeworkView, TestView } from "./assess-view";
 import { paperBlueprint, type PaperFormat } from "@/agent/assess-schema";
-
-/** The output language, set in Settings (or at sign-in). */
-export function LanguageNote({ language }: { language: "en" | "hi" | "ta" }) {
-  return (
-    <p className="text-sm text-muted" data-output-language={language}>
-      {pick(language, "Language", "भाषा")}: <span className="font-semibold text-ink">{LANG_NAMES[language]}</span>
-    </p>
-  );
-}
 
 type Status<T> = { state: "idle" } | { state: "loading" } | { state: "done"; res: T } | { state: "message"; text: string; tone: "error" | "info" };
 
@@ -152,7 +142,6 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
           </Field>
         </div>
         <div className="flex flex-wrap gap-6">
-          <LanguageNote language={language} />
           <label className="flex items-center gap-2 self-end text-sm">
             <input type="checkbox" checked={review} onChange={(e) => setReview(e.target.checked)} className="accent-[var(--brand)]" />
             {L("Add 1–2 review questions from earlier ideas", "पहले के विचारों से 1–2 दोहराव प्रश्न जोड़ें")}
@@ -519,7 +508,6 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
         {overAssigned && <p className="-mt-3 text-sm text-danger">{L("More questions are assigned to topics than that kind has. Lower a topic's count or raise the kind's.", "किसी प्रकार के प्रश्नों से अधिक प्रश्न विषयों को दिए गए हैं। विषय की संख्या घटाएँ या उस प्रकार की बढ़ाएँ।")}</p>}
 
         <div className="flex flex-wrap gap-6">
-          <LanguageNote language={language} />
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" disabled={!canSubmit} className="btn-primary rounded-pill px-7 py-3 font-bold disabled:opacity-50">
