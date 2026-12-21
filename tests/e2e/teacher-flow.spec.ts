@@ -236,6 +236,50 @@ test("what the teacher teaches is not asked again, and can be changed in Setting
   await expect(page.getByLabel("Chapter").locator("optgroup").first()).toHaveAttribute("label", /^Class 10 · Mathematics/);
 });
 
+test("notes: type one, edit it, record a voice note and delete it", async () => {
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Notes" }).click();
+  await expect(page).toHaveURL(/\/notes$/);
+  const notes = page.getByRole("region", { name: "Your notes" });
+
+  // Typed note.
+  await page.getByLabel("Title (optional)").fill("Electricity class");
+  await page.getByLabel("Note", { exact: true }).fill("Start with the torch puzzle.");
+  await page.getByRole("button", { name: "Save note" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Note saved." })).toBeVisible();
+  const typed = notes.getByRole("listitem", { name: "Electricity class" });
+  await expect(typed).toContainText("Start with the torch puzzle.");
+
+  // Edit it; the change is kept after a reload.
+  await typed.getByRole("button", { name: "Edit" }).click();
+  await typed.getByLabel("Note").fill("Start with the torch puzzle, then Ohm's law.");
+  await typed.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(typed).toContainText("then Ohm's law.");
+  await page.reload();
+  await expect(notes.getByRole("listitem", { name: "Electricity class" })).toContainText("then Ohm's law.");
+
+  // Voice note from the fake microphone; the recording plays back from the server.
+  await page.getByRole("tab", { name: "Voice note" }).click();
+  await page.getByRole("button", { name: "Record a voice note" }).click();
+  await page.waitForTimeout(2200);
+  await page.getByRole("button", { name: "Stop recording" }).click();
+  await expect(page.getByLabel("Your recording")).toBeVisible();
+  await page.getByLabel("Title (optional)").fill("Reminder");
+  await page.getByRole("button", { name: "Save note" }).click();
+  const voice = notes.getByRole("listitem", { name: "Reminder" });
+  await expect(voice.getByLabel("Recording: Reminder")).toBeVisible();
+  const src = await voice.getByLabel("Recording: Reminder").getAttribute("src");
+  const audio = await page.request.get(src!);
+  expect(audio.status()).toBe(200);
+  expect(audio.headers()["content-type"]).toMatch(/^audio\//);
+  expect((await audio.body()).length).toBeGreaterThan(1000);
+
+  // Delete the voice note.
+  await voice.getByRole("button", { name: "Delete: Reminder" }).click();
+  await voice.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(notes.getByRole("listitem", { name: "Reminder" })).toHaveCount(0);
+  await expect(notes.getByRole("listitem")).toHaveCount(1);
+});
+
 test("signing out returns to the sign-in page", async () => {
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/sign-in$/);

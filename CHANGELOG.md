@@ -2,6 +2,13 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Notes
+
+- New **Notes** tab: a teacher can **type** a note, **dictate** one (the browser's speech recognition turns speech into text in the Settings language: en-IN, hi-IN or ta-IN; only the text is saved; Chrome uses Google's speech service, which the page says) or record a **voice note** (up to 5 minutes; the audio is stored and plays back). Notes have an optional title, can be searched, edited and deleted (with a confirm step).
+- Storage: a `notes` table in `data/app.db` (audio as a BLOB). API: `GET/POST /api/notes`, `PATCH/DELETE /api/notes/:id`, `GET /api/notes/:id/audio`. Every query is scoped to the owner; same-origin check, rate limit (30/min), 500 notes per teacher, 20,000 characters, 10 MB audio; the audio's declared type must be webm/ogg/mp4/mpeg/wav and its first bytes must match that format; audio is served `private, no-store` with `nosniff`.
+- Security headers: the microphone is allowed only on `/notes` (`microphone=(self)`); every other page still blocks it. CSP gains `media-src 'self' blob:` to play recordings.
+- Tests: +3 unit tests (owner scoping, limits, audio checks); a new e2e test types, edits, records a voice note from Chromium's fake microphone, plays it back from the server and deletes it.
+
 ## 21 Dec 2026 — One language setting
 
 - **The output language is set in one place:** Settings (and the sign-in card). The language pickers are gone from the Homework generator, Test generator and Class planner, and the "In Hindi / In English" button is gone from under a kit in the Workspace. Each of these pages shows the language in use with a "Change in Settings" link. (A chapter's "Make a teaching kit" link from the Hindi reader still opens a Hindi kit.)

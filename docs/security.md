@@ -6,7 +6,7 @@ Review done on 18 Dec 2026. Scope: the Next.js app, its API, sign-in, stored dat
 
 | Area | Control | Where |
 |---|---|---|
-| HTTP headers | Content-Security-Policy (only this site's scripts, styles, fonts and connections; no frames, plugins or form posts elsewhere), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera, microphone, location, payment, USB off), `Cross-Origin-Opener-Policy: same-origin`; `X-Powered-By` removed | `next.config.ts` |
+| HTTP headers | Content-Security-Policy (only this site's scripts, styles, fonts and connections; no frames, plugins or form posts elsewhere), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera, microphone, location, payment, USB off; the microphone is allowed only on `/notes`, for dictation and voice notes), `Cross-Origin-Opener-Policy: same-origin`; `X-Powered-By` removed | `next.config.ts` |
 | Sign-in sessions | HMAC-SHA256 signed, httpOnly, `SameSite=Lax` cookie, `Secure` in production, 7-day expiry, constant-time signature check; secret from `AUTH_SECRET` or generated once (0600) into `data/` | `src/lib/auth/session.ts` |
 | Demo identities | A teacher is a name **plus** a random per-browser id (httpOnly cookie), so typing someone's name in another browser does not open their history | `src/app/api/auth/demo/route.ts` |
 | Cross-site requests | Every route that changes something (sign-in, sign-out, ask, delete) rejects requests whose `Origin` / `Sec-Fetch-Site` show another site (403), on top of `SameSite=Lax` | `src/lib/api/same-origin.ts` |
@@ -42,3 +42,9 @@ Review done on 18 Dec 2026. Scope: the Next.js app, its API, sign-in, stored dat
 - **No HTTPS-only headers** (`Strict-Transport-Security`, `upgrade-insecure-requests`) because judges run the app on `http://localhost`. Add them when serving over HTTPS.
 - **The rate limiter is in memory**, so it resets on restart and does not span multiple server instances.
 - **Sessions cannot be revoked early** (they are stateless); signing out deletes the cookie, and sessions expire after 7 days.
+
+## Notes (typed, dictated, voice)
+
+- Owner-only: every notes query includes the teacher's id; the audio route checks it too, and serves audio with `Cache-Control: private, no-store` and `nosniff`.
+- Uploads: same-origin check, 30 notes a minute, 500 notes per teacher, 20,000 characters per note, 10 MB per recording. The declared audio type must be one browsers record in (webm, ogg, mp4, mpeg, wav) **and** the file's first bytes must match it, so an HTML or script file cannot be stored as "audio".
+- Dictation runs in the browser (Web Speech API); only the resulting text reaches this server. In Chrome the browser sends the speech to Google's speech service; the page says so.

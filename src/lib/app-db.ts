@@ -3,7 +3,7 @@ import path from "node:path";
 import Database from "better-sqlite3";
 
 /**
- * App data (teachers and saved kits) in data/app.db, separate from the read-only search index.
+ * App data (teachers, saved kits and notes) in data/app.db, separate from the read-only search index.
  * Only a display name is stored for each teacher; no student data is ever stored.
  */
 let db: Database.Database | null = null;
@@ -51,5 +51,21 @@ export function appDb(): Database.Database {
   db.exec("CREATE TABLE IF NOT EXISTS lp_token_jti (jti TEXT PRIMARY KEY, exp INTEGER NOT NULL)");
   // What each teacher teaches (asked once after the first sign-in; see src/lib/profile.ts).
   if (!teacherCols.some((c) => c.name === "profile")) db.exec("ALTER TABLE teachers ADD COLUMN profile TEXT");
+  // A teacher's own notes: typed, dictated (speech turned into text in the browser) or voice (audio kept).
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS notes (
+      id TEXT PRIMARY KEY,
+      teacher_id TEXT NOT NULL REFERENCES teachers(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      kind TEXT NOT NULL CHECK (kind IN ('typed', 'dictated', 'voice')),
+      title TEXT NOT NULL DEFAULT '',
+      body TEXT NOT NULL DEFAULT '',
+      audio BLOB,
+      audio_type TEXT,
+      duration_s INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS notes_teacher ON notes(teacher_id, updated_at DESC);
+  `);
   return db;
 }

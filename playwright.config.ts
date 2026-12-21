@@ -19,6 +19,9 @@ export default defineConfig({
     ...(process.env.E2E_CHANNEL ? { channel: process.env.E2E_CHANNEL } : {}),
     headless: true,
     trace: "retain-on-failure",
+    // A fake microphone (a test tone) with permission granted, for the voice-note test on /notes.
+    launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] },
+    permissions: ["microphone"],
   },
   webServer: {
     command: "npm run dev",

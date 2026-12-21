@@ -22,6 +22,8 @@ const cspWith = (frameAncestors: string) =>
     `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
+    // Voice notes: play a recording just made (blob:) and saved ones (/api/notes/:id/audio).
+    "media-src 'self' blob:",
     "font-src 'self'",
     `connect-src 'self'${isDev ? " ws:" : ""}`,
     "object-src 'none'",
@@ -51,6 +53,8 @@ const nextConfig: NextConfig = {
     return [
       // Every page except /embed/*: no framing at all.
       { source: "/:path((?!embed(?:/|$)).*)", headers: securityHeaders },
+      // The Notes page records voice notes and dictation, so it alone may use the microphone (this site only).
+      { source: "/notes", headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=()" }] },
       // /embed/*: the same headers, but LearningPanda's origins may show it in an iframe.
       {
         source: "/embed/:path*",

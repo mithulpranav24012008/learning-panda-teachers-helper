@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/test", label: "Test generator", hi: "परीक्षा निर्माता" },
   { href: "/syllabus", label: "Syllabus", hi: "पाठ्यक्रम" },
   { href: "/history", label: "History", hi: "इतिहास" },
+  { href: "/notes", label: "Notes", hi: "नोट्स" },
   { href: "/about", label: "About", hi: "परिचय" },
   { href: "/settings", label: "Settings", hi: "सेटिंग्स" },
 ];

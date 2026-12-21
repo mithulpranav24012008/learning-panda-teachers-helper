@@ -117,7 +117,7 @@ We wrote 345 test questions ([eval/test-questions.md](eval/test-questions.md) �
 
 Per-type and per-language tables: [eval/results/agent.md](eval/results/agent.md). Open failures: [eval/failures.md](eval/failures.md). Every change and the metric it moved: [CHANGELOG.md](CHANGELOG.md).
 
-**Quality checks:** 204 unit tests · 13 end-to-end browser tests (homework and test generators, sign-in with the one-time welcome question, settings, chapter reader in English and Hindi, security headers, English kit with every tab, Hindi kit after changing the language in Settings, refusal, history with rating and delete, class planner, sign-out) · Lighthouse on a production build (mobile): performance 94–95, accessibility 100, best practices 100 on every page.
+**Quality checks:** 207 unit tests · 14 end-to-end browser tests (notes: typed, edited, voice note recorded and played back; homework and test generators, sign-in with the one-time welcome question, settings, chapter reader in English and Hindi, security headers, English kit with every tab, Hindi kit after changing the language in Settings, refusal, history with rating and delete, class planner, sign-out) · Lighthouse on a production build (mobile): performance 94–95, accessibility 100, best practices 100 on every page.
 
 ## How it answers
 
