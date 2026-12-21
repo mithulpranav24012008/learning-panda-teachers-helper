@@ -471,4 +471,12 @@ export const TA: Record<string, string> = {
   "Read in English": "ஆங்கிலத்தில் படி",
   "English + Hindi": "ஆங்கிலம் + இந்தி",
   "Ask in English, Hindi, Hinglish or Tamil": "ஆங்கிலம், இந்தி, ஹிங்கிலிஷ் அல்லது தமிழில் கேளுங்கள்",
+  // Planner: topic suggestions and homework for the lesson
+  "No chapters to set homework from.": "வீட்டுப்பாடம் அமைக்க அத்தியாயங்கள் இல்லை.",
+  "Type a topic, or pick one of your chapters or topics from the list.": "ஒரு தலைப்பைத் தட்டச்சு செய்யுங்கள், அல்லது பட்டியலிலிருந்து உங்கள் அத்தியாயம் அல்லது தலைப்பைத் தேர்ந்தெடுங்கள்.",
+  "Homework for this lesson": "இந்தப் பாடத்துக்கான வீட்டுப்பாடம்",
+  "Questions on the topics this plan covers": "இந்தத் திட்டத்தின் தலைப்புகளில் வினாக்கள்",
+  "Homework questions": "வீட்டுப்பாட வினாக்கள்",
+  "Easy homework questions": "எளிய வீட்டுப்பாட வினாக்கள்",
+  "Challenging homework questions": "கடின வீட்டுப்பாட வினாக்கள்",
 };

@@ -3,6 +3,7 @@ import { TeacherProfile, profileDefaults, subjectsFor } from "./profile-schema";
 import { loadCatalog } from "./syllabus/catalog";
 import { uiOf, type UiLang } from "./ui-text";
 import { booksForLanguage } from "./syllabus/editions";
+import { chapterTopics } from "./syllabus/topics";
 
 /** The teacher's saved profile, or null if they have not been asked yet. */
 export function getProfile(teacherId: string): TeacherProfile | null {
@@ -71,4 +72,31 @@ export const LANG_COOKIE = "ptc_lang";
 
 export function signInLanguage(value: string | undefined): "en" | "hi" | "ta" | "both" | undefined {
   return value === "en" || value === "hi" || value === "ta" || value === "both" ? value : undefined;
+}
+
+/** A suggestion for the planner's topic box: a whole chapter, or one of its numbered topics or subtopics. */
+export interface TopicOption {
+  cls: 10 | 12;
+  /** "book_code:chapter" */
+  chapter: string;
+  /** The topic's number ("11.4"); absent for the whole chapter. */
+  topic?: string;
+  /** What goes in the box, e.g. "Ohm's Law". */
+  value: string;
+  /** Shown beside it in the list, e.g. "11.4 · Electricity". */
+  hint: string;
+}
+
+/** Every chapter and numbered topic of the teacher's subjects, in their language's edition. */
+export function teacherTopicOptions(teacherId: string): TopicOption[] {
+  const out: TopicOption[] = [];
+  for (const g of teacherChapterGroups(teacherId)) {
+    for (const c of g.chapters) {
+      const cls = (c.key.startsWith("l") ? 12 : 10) as 10 | 12;
+      const title = c.title.replace(/^\d+\.\s*/, "");
+      out.push({ cls, chapter: c.key, value: title, hint: `${g.label.replace(/^Class \d+ · /, "")} · ${c.title.split(".")[0]}` });
+      for (const t of chapterTopics(c.key)) out.push({ cls, chapter: c.key, topic: t.id, value: t.title, hint: `${t.id} · ${title}` });
+    }
+  }
+  return out;
 }

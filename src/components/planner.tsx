@@ -5,6 +5,11 @@ import { apiFetch, postToParent } from "@/lib/client/api";
 import { useState, type FormEvent } from "react";
 import type { PlanResponse } from "@/agent/planner";
 import { PlanView } from "./plan-view";
+import type { HomeworkResponse } from "@/agent/assess";
+import type { TopicOption } from "@/lib/profile";
+import { editionMedium } from "@/lib/syllabus/editions";
+import { Stepper } from "./assess-forms";
+import { HomeworkView } from "./assess-view";
 
 /** Quick picks; any other length (10–180 minutes) is typed in the box next to them. */
 const DURATIONS = [30, 45, 60];
@@ -19,7 +24,10 @@ type Status =
 /** Class planner: how long the class is and today's topics → a full interactive session plan. */
 export function Planner({
   defaults,
+  topicOptions = [],
 }: {
+  /** Chapters and numbered topics of the teacher's subjects, offered in the topic boxes (typing still works). */
+  topicOptions?: TopicOption[];
   /** From the teacher's profile: their first class, subject (if one) and language, and their subjects per class. */
   defaults?: { cls: 10 | 12; subject: string; language: "en" | "hi" | "ta" | "both"; mySubjects: Record<"10" | "12", string[]> };
 }) {
@@ -31,6 +39,16 @@ export function Planner({
   const mySubjects = mine?.[String(cls) as "10" | "12"] ?? [];
   const [minutes, setMinutes] = useState(40);
   const [topics, setTopics] = useState<string[]>([""]);
+  // Topic suggestions for the chosen class; a box whose text matches one is tied to that chapter/topic.
+  const options = topicOptions.filter((o) => o.cls === cls);
+  // Matching ignores case, spacing and the apostrophe style ("Ohm's law" = "Ohm’s Law").
+  const norm = (x: string) => x.toLowerCase().replace(/[’‘`´]/g, "'").replace(/\s+/g, " ").trim();
+  const matchOf = (text: string) => options.find((o) => norm(o.value) === norm(text));
+  // Homework for the planned topics.
+  const [hwCount, setHwCount] = useState(6);
+  const [hwEasy, setHwEasy] = useState(2);
+  const [hwHard, setHwHard] = useState(1);
+  const [homework, setHomework] = useState<{ state: "idle" } | { state: "loading" } | { state: "done"; res: HomeworkResponse } | { state: "message"; text: string }>({ state: "idle" });
   // The language comes from Settings (or sign-in); there is no picker here.
   const language: "en" | "hi" | "ta" = defaults?.language === "hi" || defaults?.language === "ta" ? defaults.language : "en";
   const [resources, setResources] = useState<"board" | "everyday" | "lab">("board");
@@ -49,6 +67,7 @@ export function Planner({
     e.preventDefault();
     if (!canSubmit) return;
     setStatus({ state: "loading" });
+    setHomework({ state: "idle" });
     try {
       const r = await apiFetch("/api/plan", {
         method: "POST",
@@ -66,6 +85,35 @@ export function Planner({
       setStatus({ state: "message", tone: "info", text: data?.message ?? L("No plan could be made for these topics.", "इन विषयों के लिए योजना नहीं बन सकी।") });
     } catch {
       setStatus({ state: "message", tone: "error", text: L("The request took too long. Please try again.", "अनुरोध में बहुत समय लगा। फिर से कोशिश करें।") });
+    }
+  };
+
+  /**
+   * Homework on what the plan covers: the chapters and topics picked from the list, or else the chapters the
+   * plan's facts came from (in the edition of the teacher's language), at most 4.
+   */
+  const makeHomework = async (plan: PlanResponse) => {
+    const picked = plan.meta.topics.map((t) => matchOf(t)).filter((o): o is TopicOption => Boolean(o));
+    const want = editionMedium(language);
+    const fromSources = [...new Set(plan.sources.filter((s) => s.chapter != null && s.medium === want).map((s) => `${s.book_code}:${s.chapter}`))];
+    const fallback = [...new Set(plan.sources.filter((s) => s.chapter != null).map((s) => `${s.book_code}:${s.chapter}`))];
+    const chapters = [...new Set([...picked.map((o) => o.chapter), ...(picked.length ? [] : fromSources.length ? fromSources : fallback)])].slice(0, 4);
+    if (!chapters.length) return setHomework({ state: "message", text: L("No chapters to set homework from.", "गृहकार्य के लिए कोई अध्याय नहीं मिला।") });
+    const topicsByChapter: Record<string, string[]> = {};
+    for (const o of picked) if (o.topic && chapters.includes(o.chapter)) (topicsByChapter[o.chapter] ??= []).push(o.topic);
+    setHomework({ state: "loading" });
+    try {
+      const r = await apiFetch("/api/homework", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ chapters, questions: hwCount, easy: hwEasy, challenging: hwHard, include_review: false, topics: topicsByChapter, language }),
+        signal: AbortSignal.timeout(180_000),
+      });
+      const data = await r.json().catch(() => null);
+      if (r.ok && data?.kind === "homework") return setHomework({ state: "done", res: data as HomeworkResponse });
+      setHomework({ state: "message", text: data?.message ?? L("Something went wrong. Please try again.", "कुछ गड़बड़ हुई। फिर से कोशिश करें।") });
+    } catch {
+      setHomework({ state: "message", text: L("The request took too long. Please try again.", "अनुरोध में बहुत समय लगा। फिर से कोशिश करें।") });
     }
   };
 
@@ -159,6 +207,8 @@ export function Planner({
                 <input
                   value={t}
                   onChange={(e) => setTopic(i, e.target.value)}
+                  list="plan-topic-options"
+                  autoComplete="off"
                   maxLength={120}
                   placeholder={i === 0 ? L("e.g. Ohm's law", "जैसे: ओम का नियम") : L("e.g. Resistors in series", "जैसे: श्रेणीक्रम में प्रतिरोधक")}
                   aria-label={L(`Topic ${i + 1}`, `विषय ${i + 1}`)}
@@ -172,6 +222,14 @@ export function Planner({
               </li>
             ))}
           </ol>
+          <datalist id="plan-topic-options">
+            {options.map((o) => (
+              <option key={`${o.chapter}|${o.topic ?? ""}`} value={o.value} label={o.hint} />
+            ))}
+          </datalist>
+          {options.length > 0 && (
+            <p className="mt-2 text-xs text-muted">{L("Type a topic, or pick one of your chapters or topics from the list.", "विषय लिखें, या सूची से अपना कोई अध्याय या विषय चुनें।")}</p>
+          )}
           {topics.length < MAX_TOPICS && (
             <button type="button" onClick={addTopic} className="mt-2 rounded-pill border border-dashed border-line px-4 py-2 text-sm font-semibold hover:border-brand">
               + {L("Add another topic", "एक और विषय जोड़ें")}
@@ -203,6 +261,39 @@ export function Planner({
         </p>
       )}
       {status.state === "done" && <PlanView key={status.res.meta.ms} res={status.res} />}
+      {status.state === "done" && (
+        <section aria-label={L("Homework for this lesson", "इस पाठ का गृहकार्य")} className="flex flex-col gap-4 rounded-card border border-card-border bg-card p-5 shadow-card sm:p-6 print:hidden">
+          <div>
+            <h2 className="font-display text-xl font-extrabold">{L("Homework for this lesson", "इस पाठ का गृहकार्य")}</h2>
+            <p className="mt-1 text-sm text-muted">
+              {L("Questions on the topics this plan covers", "इस योजना के विषयों पर प्रश्न")}: <span className="font-semibold text-ink">{status.res.meta.topics.join(", ")}</span>
+            </p>
+          </div>
+          <div className="flex flex-wrap items-end gap-6">
+            <div className="flex flex-col gap-1 text-sm font-semibold">
+              <span>{L("Number of questions", "प्रश्नों की संख्या")}</span>
+              <Stepper value={hwCount} min={2} max={20} label={L("Homework questions", "गृहकार्य प्रश्न")} onChange={(n) => (setHwCount(n), setHwEasy((e) => Math.min(e, n - Math.min(hwHard, n))), setHwHard((h) => Math.min(h, n)))} />
+            </div>
+            <div className="flex flex-col gap-1 text-sm font-semibold">
+              <span>{L("Easy", "आसान")}</span>
+              <Stepper value={hwEasy} min={0} max={hwCount - hwHard} label={L("Easy homework questions", "आसान गृहकार्य प्रश्न")} onChange={setHwEasy} />
+            </div>
+            <div className="flex flex-col gap-1 text-sm font-semibold">
+              <span>{L("Challenging", "कठिन")}</span>
+              <Stepper value={hwHard} min={0} max={hwCount - hwEasy} label={L("Challenging homework questions", "कठिन गृहकार्य प्रश्न")} onChange={setHwHard} />
+            </div>
+            <button type="button" onClick={() => makeHomework(status.res)} disabled={homework.state === "loading"} className="btn-primary rounded-pill px-6 py-3 font-bold disabled:opacity-50">
+              {homework.state === "loading" ? L("Making homework…", "गृहकार्य बन रहा है…") : L("Make homework", "गृहकार्य बनाइए")}
+            </button>
+          </div>
+          {homework.state === "message" && (
+            <p role="alert" className="text-sm text-danger">
+              {homework.text}
+            </p>
+          )}
+        </section>
+      )}
+      {status.state === "done" && homework.state === "done" && <HomeworkView key={homework.res.meta.ms} res={homework.res} />}
     </div>
   );
 }

@@ -60,7 +60,7 @@ function NoSubjects({ lang }: { lang: string }) {
 }
 
 /** − n + control for small whole numbers. */
-function Stepper({ value, min, max, onChange, label, compact = false }: { value: number; min: number; max: number; onChange: (n: number) => void; label: string; compact?: boolean }) {
+export function Stepper({ value, min, max, onChange, label, compact = false }: { value: number; min: number; max: number; onChange: (n: number) => void; label: string; compact?: boolean }) {
   const btn = `flex shrink-0 items-center justify-center rounded-full border border-line bg-card font-bold leading-none hover:border-brand disabled:opacity-40 ${compact ? "h-7 w-7 text-base" : "h-9 w-9 text-lg"}`;
   return (
     <span className={`flex items-center ${compact ? "justify-center gap-1" : "gap-2"}`} role="group" aria-label={label}>

@@ -161,6 +161,8 @@ test("the class planner makes a timed plan for the class length and topics", asy
   await page.getByLabel("Class length in minutes").fill("35");
   // No subject picker: the plan is searched within the subjects saved at sign-in / in Settings.
   await expect(page.getByLabel("Subject (optional)")).toHaveCount(0);
+  // The topic box offers the teacher's chapters and numbered topics; typing still works.
+  await expect(page.locator("#plan-topic-options option[value='Ohm’s Law']")).toHaveCount(1);
   await page.getByLabel("Topic 1", { exact: true }).fill("Ohm's law");
   await page.getByRole("button", { name: "+ Add another topic" }).click();
   await page.getByLabel("Topic 2", { exact: true }).fill("Resistors in series");
@@ -175,6 +177,11 @@ test("the class planner makes a timed plan for the class length and topics", asy
   await expect(page.getByText("Every student").first()).toBeVisible();
   await expect(page.getByText("Attention may slip").first()).toBeVisible();
 
+  // Homework on the planned topics, made from the plan.
+  const hw = page.getByRole("region", { name: "Homework for this lesson" });
+  await expect(hw).toContainText("Ohm's law, Resistors in series");
+  await hw.getByRole("button", { name: "Make homework" }).click();
+  await expect(page.getByRole("button", { name: "Show answer key" })).toBeVisible({ timeout: 150_000 });
 });
 
 test("the homework generator makes a sheet with an answer key for the teacher's chapters", async () => {
