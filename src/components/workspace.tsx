@@ -285,12 +285,6 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
                   {myPairs.map((p) => `${t("class", ui)} ${p.cls} ${p.subject}`).join(" · ")}
                   {" · "}
                   <span data-kit-language={language}>{language === "both" ? "English + हिन्दी" : LANG_NAMES[language]}</span>
-                  {!embedded && (
-                    <>
-                      {" · "}
-                      <a href="/settings" className="text-brand underline underline-offset-2">{pick(ui, "Change in Settings", "बदलें")}</a>
-                    </>
-                  )}
                 </span>
               </label>
             ) : (

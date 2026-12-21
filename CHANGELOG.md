@@ -2,6 +2,10 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — No "Change in Settings" links
+
+- Removed the "Change in Settings" links from the Workspace sidebar, the Homework and Test generators and the Class planner. The language and subjects in use are still shown as plain text; Settings is in the main menu.
+
 ## 21 Dec 2026 — Planner: no subject picker
 
 - The Class planner no longer has a subject dropdown. Subjects (and classes) are set only at sign-in and in Settings: the planner shows "Your subjects: … · Change in Settings", offers only the teacher's classes (a single class is shown as text), and looks for the topics only in the teacher's subjects for that class (`subjects` in `POST /api/plan`; a single `subject` is still accepted for the partner API).

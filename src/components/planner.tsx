@@ -92,10 +92,7 @@ export function Planner({
           <div className="flex flex-col gap-2 text-sm">
             <span className="font-semibold text-ink">{L("Your subjects", "आपके विषय")}</span>
             <p data-plan-subjects={mySubjects.join("|")}>
-              <span className="font-semibold">{mySubjects.length ? mySubjects.join(", ") : L("Any subject", "कोई भी विषय")}</span> ·{" "}
-              <a href="/settings" className="text-brand underline underline-offset-2">
-                {L("Change in Settings", "बदलें")}
-              </a>
+              <span className="font-semibold">{mySubjects.length ? mySubjects.join(", ") : L("Any subject", "कोई भी विषय")}</span>
             </p>
           </div>
 

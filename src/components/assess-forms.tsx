@@ -10,14 +10,11 @@ import { ChapterPicker } from "./chapter-picker";
 import { HomeworkView, TestView } from "./assess-view";
 import { paperBlueprint, type PaperFormat } from "@/agent/assess-schema";
 
-/** The output language, set in Settings (or at sign-in); shown here with a link to change it. */
+/** The output language, set in Settings (or at sign-in). */
 export function LanguageNote({ language }: { language: "en" | "hi" | "ta" }) {
   return (
     <p className="text-sm text-muted" data-output-language={language}>
-      {pick(language, "Language", "भाषा")}: <span className="font-semibold text-ink">{LANG_NAMES[language]}</span> ·{" "}
-      <a href="/settings" className="text-brand underline underline-offset-2">
-        {pick(language, "Change in Settings", "बदलें")}
-      </a>
+      {pick(language, "Language", "भाषा")}: <span className="font-semibold text-ink">{LANG_NAMES[language]}</span>
     </p>
   );
 }

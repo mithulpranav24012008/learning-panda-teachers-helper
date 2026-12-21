@@ -33,7 +33,6 @@ export const TA: Record<string, string> = {
   Chapter: "அத்தியாயம்",
   "Any chapter": "எந்த அத்தியாயமும்",
   "Any chapter in my subjects": "என் பாடங்களில் எந்த அத்தியாயமும்",
-  "Change in Settings": "அமைப்புகளில் மாற்று",
   Book: "நூல்",
   "What do you want to teach?": "எதைக் கற்பிக்க விரும்புகிறீர்கள்?",
   'A topic or question, e.g. "Explain refraction of light" or "5-mark questions on federalism"':
