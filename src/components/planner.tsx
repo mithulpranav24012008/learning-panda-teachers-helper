@@ -75,9 +75,10 @@ export function Planner({
     <div className="flex flex-col gap-6">
       <form onSubmit={submit} className="rounded-card border border-card-border bg-card p-5 shadow-card sm:p-6 print:hidden" aria-label={L("Plan a class", "कक्षा की योजना")}>
         <div className="grid gap-5 md:grid-cols-2">
-          <fieldset>
-            <legend className="text-sm font-semibold text-ink">{L("Class", "कक्षा")}</legend>
-            {classes.length > 1 ? (
+          {/* Only a teacher with both classes in Settings chooses one here; with one class nothing is shown. */}
+          {classes.length > 1 && (
+            <fieldset>
+              <legend className="text-sm font-semibold text-ink">{L("Class", "कक्षा")}</legend>
               <div className="mt-2 flex gap-2" role="radiogroup">
                 {classes.map((c) => (
                   <button key={c} type="button" role="radio" aria-checked={cls === c} onClick={() => setCls(c)} className={pill(cls === c)}>
@@ -85,10 +86,8 @@ export function Planner({
                   </button>
                 ))}
               </div>
-            ) : (
-              <p className="mt-2 font-semibold">{cls}</p>
-            )}
-          </fieldset>
+            </fieldset>
+          )}
 
           <fieldset>
             <legend className="text-sm font-semibold text-ink">{L("How long is the class?", "कक्षा कितनी देर की है?")}</legend>
