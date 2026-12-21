@@ -152,7 +152,9 @@ test("history keeps both kits; a saved kit opens and can be deleted", async () =
 test("the class planner makes a timed plan for the class length and topics", async () => {
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Planner" }).click();
   await expect(page).toHaveURL(/\/plan$/);
-  await page.getByRole("button", { name: "35 min" }).click();
+  // Quick picks are 30, 45 and 60 minutes; other lengths go in the box.
+  await expect(page.getByRole("button", { name: "35 min" })).toHaveCount(0);
+  await page.getByLabel("Class length in minutes").fill("35");
   // No subject picker: the plan is searched within the subjects saved at sign-in / in Settings.
   await expect(page.getByLabel("Subject (optional)")).toHaveCount(0);
   await page.getByLabel("Topic 1", { exact: true }).fill("Ohm's law");

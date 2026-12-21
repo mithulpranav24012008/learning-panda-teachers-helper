@@ -6,7 +6,8 @@ import { useState, type FormEvent } from "react";
 import type { PlanResponse } from "@/agent/planner";
 import { PlanView } from "./plan-view";
 
-const DURATIONS = [30, 35, 40, 45, 60, 80];
+/** Quick picks; any other length (10–180 minutes) is typed in the box next to them. */
+const DURATIONS = [30, 45, 60];
 const MAX_TOPICS = 5;
 
 type Status =

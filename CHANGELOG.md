@@ -4,6 +4,7 @@ Each entry notes the evaluation metric it moved, once the eval harness exists (D
 
 ## 21 Dec 2026 — No "Change in Settings" links
 
+- Class planner: the class-length quick picks are now 30, 45 and 60 minutes; any other length (10–180) goes in the box next to them.
 - Also removed the "Your subjects" line from the Class planner and the "Language: …" line from the planner and the Homework and Test generators; the saved subjects and language are still used.
 
 - Removed the "Change in Settings" links from the Workspace sidebar, the Homework and Test generators and the Class planner. The language and subjects in use are still shown as plain text; Settings is in the main menu.
