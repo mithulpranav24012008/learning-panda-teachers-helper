@@ -4,7 +4,9 @@ import { connection } from "next/server";
 import { requireTeacher } from "@/lib/auth/current";
 import { loadCatalog } from "@/lib/syllabus/catalog";
 import { PageShell } from "@/components/page-shell";
-import { teacherLang } from "@/lib/profile";
+import { getProfile, teacherLang } from "@/lib/profile";
+import { subjectsFor } from "@/lib/profile-schema";
+import { booksForLanguage } from "@/lib/syllabus/editions";
 
 export const metadata: Metadata = { title: "Syllabus · Panda Teacher Companion" };
 
@@ -13,14 +15,24 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 /** Reads the session cookie before rendering (to redirect signed-out visitors), so this route renders per request. */
 export const instant = false;
 
-/** Every Class 10 or 12 book and chapter in the library; each chapter opens the workspace pre-set to it. */
+/**
+ * The books and chapters of the teacher's own subjects (from sign-in / Settings), in the edition of their
+ * language; each chapter opens the reader. Only their classes get a tab.
+ */
 export default async function SyllabusPage({ searchParams }: { searchParams: SearchParams }) {
   const teacher = await requireTeacher("/syllabus");
   await connection();
   const sp = await searchParams;
-  const cls = sp.class === "12" ? "12" : "10";
+  const profile = getProfile(teacher.id);
+  const myClasses = (["10", "12"] as const).filter((c) => subjectsFor(profile, Number(c) as 10 | 12).length > 0);
+  const classes = myClasses.length ? myClasses : (["10", "12"] as const);
+  const asked = sp.class === "12" ? "12" : sp.class === "10" ? "10" : null;
+  const cls = asked && (classes as readonly string[]).includes(asked) ? asked : classes[0];
   const catalog = loadCatalog();
-  const subjects = catalog[cls];
+  const mine = subjectsFor(profile, Number(cls) as 10 | 12);
+  const subjects = catalog[cls]
+    .filter((s) => !mine.length || mine.includes(s.name))
+    .map((s) => ({ ...s, books: booksForLanguage(s.books, profile?.language) }));
   const chapterCount = subjects.reduce((n, s) => n + s.books.reduce((m, b) => m + b.chapters.length, 0), 0);
 
   return (
@@ -28,10 +40,11 @@ export default async function SyllabusPage({ searchParams }: { searchParams: Sea
       lang={teacherLang(teacher.id)}
       teacher={teacher.name}
       title="Syllabus"
-      intro={`Every NCERT book for Class ${cls} in our library (English and Hindi medium): ${subjects.length} subjects, ${chapterCount} chapters. Pick a chapter to read it and make a teaching kit for it.`}
+      intro={`The books for your subjects in Class ${cls}: ${subjects.length} ${subjects.length === 1 ? "subject" : "subjects"}, ${chapterCount} chapters. Pick a chapter to read it and make a teaching kit for it.`}
     >
+      {classes.length > 1 && (
       <nav aria-label="Class" className="flex gap-2">
-        {(["10", "12"] as const).map((c) => (
+        {classes.map((c) => (
           <Link
             key={c}
             href={`/syllabus?class=${c}`}
@@ -42,6 +55,7 @@ export default async function SyllabusPage({ searchParams }: { searchParams: Sea
           </Link>
         ))}
       </nav>
+      )}
 
       <div className="flex flex-col gap-4">
         {subjects.map((s) => (

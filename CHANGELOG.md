@@ -4,6 +4,7 @@ Each entry notes the evaluation metric it moved, once the eval harness exists (D
 
 ## 21 Dec 2026 — No "Change in Settings" links
 
+- **Syllabus** shows only the teacher's subjects (from sign-in / Settings), in the edition of their language; the Class 10/12 tabs appear only for a teacher with both classes. Chapters linked from elsewhere (e.g. a kit's sources) still open in the reader.
 - Class planner: no "Class" line for a teacher with one class (the plan uses that class); a teacher with both classes in Settings still picks one. "How long is the class?" is now the first block.
 - Class planner: the class-length quick picks are now 30, 45 and 60 minutes; any other length (10–180) goes in the box next to them.
 - Also removed the "Your subjects" line from the Class planner and the "Language: …" line from the planner and the Homework and Test generators; the saved subjects and language are still used.

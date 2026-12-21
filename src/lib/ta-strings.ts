@@ -457,4 +457,8 @@ export const TA: Record<string, string> = {
   Save: "சேமி",
   Cancel: "ரத்து செய்",
   "Your subjects": "உங்கள் பாடங்கள்",
+  "The books for your subjects in Class #: # subject, # chapters. Pick a chapter to read it and make a teaching kit for it.":
+    "வகுப்பு # இல் உங்கள் பாடங்களுக்கான நூல்கள்: # பாடம், # அத்தியாயங்கள். ஒரு அத்தியாயத்தைத் தேர்ந்தெடுத்துப் படித்து, அதற்குக் கற்பித்தல் தொகுப்பை உருவாக்குங்கள்.",
+  "The books for your subjects in Class #: # subjects, # chapters. Pick a chapter to read it and make a teaching kit for it.":
+    "வகுப்பு # இல் உங்கள் பாடங்களுக்கான நூல்கள்: # பாடங்கள், # அத்தியாயங்கள். ஒரு அத்தியாயத்தைத் தேர்ந்தெடுத்துப் படித்து, அதற்குக் கற்பித்தல் தொகுப்பை உருவாக்குங்கள்.",
 };

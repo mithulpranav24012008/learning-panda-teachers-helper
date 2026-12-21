@@ -48,7 +48,10 @@ test("a teacher signs in with the demo login and says once what they teach", asy
 
 test("a syllabus chapter opens its book pages, in English and Hindi", async () => {
   await page.goto("/syllabus");
-  await page.getByText("Science", { exact: true }).click();
+  // Only the teacher's subjects (Science) and the edition in their language are listed, already open.
+  await expect(page.locator("summary", { hasText: "Mathematics" })).toHaveCount(0);
+  await expect(page.locator("summary", { hasText: "Science" })).toHaveCount(1);
+  await expect(page.getByText("Ganit", { exact: false })).toHaveCount(0);
   await page.getByRole("link", { name: /11\s+Electricity/ }).click();
   await expect(page).toHaveURL(/\/syllabus\/jesc1\/11$/);
   await expect(page.getByRole("heading", { level: 1, name: /Electricity/ })).toBeVisible();
