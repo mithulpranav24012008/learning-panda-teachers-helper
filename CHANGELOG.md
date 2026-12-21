@@ -2,6 +2,11 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Homework generator merged into the planner
+
+- The separate **Homework generator** tab and page are gone: homework is made in the Class planner (for the ticked topics, right after the plan or later from the saved plan in History). `/homework` redirects to `/plan`; `POST /api/homework` is unchanged (the planner uses it).
+- E2E: the planner test now also checks the question split and the topic on the homework sheet; a new test checks the menu has no Homework generator and `/homework` opens the planner.
+
 ## 21 Dec 2026 — Planner: "Generate homework", also after the class
 
 - The homework card under a plan ("Homework for this lesson": number of questions, easy, challenging, medium shown) has a **Generate homework** button and is now its own component (`src/components/plan-homework.tsx`).

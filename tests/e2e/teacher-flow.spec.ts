@@ -184,8 +184,15 @@ test("the class planner makes a timed plan for the class length and topics", asy
   // Inside the planner's own card (the form), not a separate section.
   const hw = page.getByRole("form", { name: "Plan a class" }).getByRole("region", { name: "Homework for this lesson" });
   await expect(hw).toContainText("Resistors in Series (Electricity)");
+  // 5 questions: 2 easy, 1 challenging, so 2 medium.
+  await hw.getByRole("spinbutton", { name: "Homework questions", exact: true }).fill("5");
+  await hw.getByRole("spinbutton", { name: "Easy homework questions" }).fill("2");
+  await hw.getByRole("spinbutton", { name: "Challenging homework questions" }).fill("1");
   await hw.getByRole("button", { name: "Generate homework" }).click();
   await expect(page.getByRole("button", { name: "Show answer key" })).toBeVisible({ timeout: 150_000 });
+  const sheet = page.getByRole("article").filter({ has: page.getByRole("button", { name: "Show answer key" }) });
+  await expect(sheet.locator("header")).toContainText(/\d+ questions \(\d+ easy, \d+ medium, \d+ challenging\)/);
+  await expect(sheet.locator("header")).toContainText("11.4 Ohm");
 
   // After the class: the plan saved in History has the same homework card.
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "History" }).click();
@@ -194,28 +201,11 @@ test("the class planner makes a timed plan for the class length and topics", asy
   await expect(page.getByRole("region", { name: "Homework for this lesson" }).getByRole("button", { name: "Generate homework" })).toBeVisible();
 });
 
-test("the homework generator makes a sheet with an answer key for the teacher's chapters", async () => {
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Homework generator" }).click();
-  await expect(page).toHaveURL(/\/homework$/);
-  await page.getByRole("checkbox", { name: "11. Electricity", exact: true }).check();
-  // Narrow it to one topic of the chapter.
-  await page.getByRole("button", { name: "Choose topics: 11. Electricity" }).click();
-  await page.getByRole("checkbox", { name: /^11\.4 Ohm/ }).check();
-  await expect(page.getByRole("button", { name: "Choose topics: 11. Electricity" })).toHaveText(/1 topic/);
-  // 5 questions: 2 easy, 1 challenging, so 2 medium.
-  await page.getByRole("spinbutton", { name: "Number of questions" }).fill("5");
-  await page.getByRole("spinbutton", { name: "Easy questions" }).fill("2");
-  await page.getByRole("spinbutton", { name: "Challenging questions" }).fill("1");
-  await expect(page.getByText("Medium (the rest)").locator("..")).toContainText("2");
-  await page.getByRole("button", { name: "Make homework" }).click();
-  const sheet = page.getByRole("article");
-  await expect(page.getByRole("button", { name: "Show answer key" })).toBeVisible({ timeout: 150_000 });
-  expect(await sheet.locator("section > ol > li").count()).toBeGreaterThanOrEqual(3);
-  await expect(sheet.locator("header")).toContainText("11.4 Ohm");
-  await expect(sheet.locator("header")).toContainText(/\d+ questions \(\d+ easy, \d+ medium, \d+ challenging\)/);
-  await expect(sheet.getByText("Answer:")).toHaveCount(0);
-  await page.getByRole("button", { name: "Show answer key" }).click();
-  await expect(sheet.getByText("Answer:").first()).toBeVisible();
+test("the old Homework generator link opens the planner, which makes the homework now", async () => {
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Homework generator" })).toHaveCount(0);
+  await page.goto("/homework");
+  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Class planner" })).toBeVisible();
 });
 
 test("the test generator makes a paper whose marks add up, with sections and a blueprint", async () => {

@@ -2,11 +2,11 @@
 
 import { pick } from "@/lib/ui-text";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import type { HomeworkResponse, TestResponse } from "@/agent/assess";
+import type { TestResponse } from "@/agent/assess";
 import { apiFetch } from "@/lib/client/api";
 import type { ChapterGroup } from "@/lib/profile";
 import { ChapterPicker } from "./chapter-picker";
-import { HomeworkView, TestView } from "./assess-view";
+import { TestView } from "./assess-view";
 import { paperBlueprint, type PaperFormat } from "@/agent/assess-schema";
 
 type Status<T> = { state: "idle" } | { state: "loading" } | { state: "done"; res: T } | { state: "message"; text: string; tone: "error" | "info" };
@@ -80,82 +80,6 @@ export function Stepper({ value, min, max, onChange, label, compact = false }: {
         +
       </button>
     </span>
-  );
-}
-
-/** Homework generator: chapters (and topics), number of questions, how many easy and challenging, review questions, language. */
-export function HomeworkGenerator({ groups, defaultLanguage }: { groups: ChapterGroup[]; defaultLanguage: "en" | "hi" | "ta" }) {
-  const [chapters, setChapters] = useState<string[]>([]);
-  const [topics, setTopics] = useState<Record<string, string[]>>({});
-  const [count, setCount] = useState(6);
-  const [easy, setEasy] = useState(3);
-  const [challenging, setChallenging] = useState(1);
-  const medium = count - easy - challenging;
-  const [review, setReview] = useState(true);
-  // The language comes from Settings (or sign-in); there is no picker here.
-  const language = defaultLanguage;
-  const [status, setStatus] = useState<Status<HomeworkResponse>>({ state: "idle" });
-  const L = (en: string, h: string, ta?: string) => pick(language, en, h, ta);
-  if (!groups.length) return <NoSubjects lang={language} />;
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!chapters.length || status.state === "loading") return;
-    setStatus({ state: "loading" });
-    setStatus(await post<HomeworkResponse>("/api/homework", { chapters, questions: count, easy, challenging, include_review: review, topics: chosenTopics(topics, chapters), language }, language, "homework"));
-  };
-
-  return (
-    <div className="flex flex-col gap-6">
-      <form onSubmit={submit} aria-label={L("Make homework", "गृहकार्य बनाइए")} className="flex flex-col gap-5 rounded-card border border-card-border bg-card p-5 shadow-card sm:p-6 print:hidden">
-        <Field label={L("Chapters", "अध्याय")}>
-          <div className="w-full">
-            <ChapterPicker groups={groups} value={chapters} onChange={setChapters} topics={topics} onTopicsChange={setTopics} max={4} lang={language} />
-          </div>
-        </Field>
-        <Field label={L("Number of questions", "प्रश्नों की संख्या")}>
-          <Stepper
-            value={count}
-            min={2}
-            max={20}
-            label={L("Number of questions", "प्रश्नों की संख्या")}
-            onChange={(n) => {
-              setCount(n);
-              // Keep the split inside the new total: trim challenging first, then easy.
-              const c = Math.min(challenging, n);
-              setChallenging(c);
-              setEasy(Math.min(easy, n - c));
-            }}
-          />
-        </Field>
-        <div className="flex flex-wrap gap-6">
-          <Field label={L("Easy", "आसान")}>
-            <Stepper value={easy} min={0} max={count - challenging} label={L("Easy questions", "आसान प्रश्न")} onChange={setEasy} />
-          </Field>
-          <Field label={L("Challenging", "कठिन")}>
-            <Stepper value={challenging} min={0} max={count - easy} label={L("Challenging questions", "कठिन प्रश्न")} onChange={setChallenging} />
-          </Field>
-          <Field label={L("Medium (the rest)", "मध्यम (बाकी)")}>
-            <span className="rounded-pill border border-line bg-surface px-4 py-2 text-sm font-semibold" aria-live="polite">
-              {medium}
-            </span>
-          </Field>
-        </div>
-        <div className="flex flex-wrap gap-6">
-          <label className="flex items-center gap-2 self-end text-sm">
-            <input type="checkbox" checked={review} onChange={(e) => setReview(e.target.checked)} className="accent-[var(--brand)]" />
-            {L("Add 1–2 review questions from earlier ideas", "पहले के विचारों से 1–2 दोहराव प्रश्न जोड़ें")}
-          </label>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={!chapters.length || status.state === "loading"} className="btn-primary rounded-pill px-7 py-3 font-bold disabled:opacity-50">
-            {status.state === "loading" ? L("Making homework…", "गृहकार्य बन रहा है…") : L("Make homework", "गृहकार्य बनाइए")}
-          </button>
-          <p className="text-sm text-muted">{L("Recall questions from easy to challenging, one real-life question and an answer key checked against the book.", "आसान से कठिन तक याद से उत्तर वाले प्रश्न, दैनिक जीवन का एक प्रश्न और पुस्तक से जाँची गई उत्तर कुंजी।")}</p>
-        </div>
-      </form>
-      <Result status={status} wait={L("Reading the chapters and writing the homework, then checking every answer against the book… about 10–30 seconds.", "अध्याय पढ़कर गृहकार्य लिखा जा रहा है, फिर हर उत्तर पुस्तक से जाँचा जा रहा है… लगभग 10–30 सेकंड।")} render={(res) => <HomeworkView key={res.meta.ms} res={res} />} />
-    </div>
   );
 }
 

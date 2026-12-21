@@ -8,7 +8,6 @@ import { ThemeToggle } from "./theme-toggle";
 const LINKS = [
   { href: "/", label: "Workspace", hi: "कार्यक्षेत्र" },
   { href: "/plan", label: "Planner", hi: "कक्षा योजना" },
-  { href: "/homework", label: "Homework generator", hi: "गृहकार्य निर्माता" },
   { href: "/test", label: "Test generator", hi: "परीक्षा निर्माता" },
   { href: "/syllabus", label: "Syllabus", hi: "पाठ्यक्रम" },
   { href: "/history", label: "History", hi: "इतिहास" },

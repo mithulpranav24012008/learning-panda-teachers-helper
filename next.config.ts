@@ -51,6 +51,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Native modules (SQLite, ONNX runtime for local embeddings): load from node_modules at runtime instead of bundling.
   serverExternalPackages: ["better-sqlite3", "@huggingface/transformers", "onnxruntime-node"],
+  // The Homework generator page was merged into the Class planner (homework for the planned topics).
+  async redirects() {
+    return [{ source: "/homework", destination: "/plan", permanent: false }];
+  },
   async headers() {
     return [
       // Every page except /embed/*: no framing at all.
