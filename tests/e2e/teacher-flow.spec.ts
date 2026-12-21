@@ -94,14 +94,19 @@ test("an English kit for a picked chapter, with every tab and sources", async ()
   await expect(sources).toContainText("Chapter 9");
 });
 
-test("switching the language remakes the kit on screen in that language", async () => {
-  const heading = page.getByRole("article").getByRole("heading", { level: 2 });
-  await expect(heading).not.toHaveText(/[ऀ-ॿ]/);
-  await page.getByRole("button", { name: "In Hindi" }).click();
-  await expect(heading).toHaveText(/[ऀ-ॿ]/, { timeout: 90_000 });
-});
+/** The kit language is set only in Settings (and at sign-in). */
+async function setLanguage(name: "English" | "हिन्दी") {
+  await page.goto("/settings");
+  await page.getByRole("radio", { name, exact: true }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+  await page.goto("/");
+}
 
 test("a Hindi kit, with a Hindi interface", async () => {
+  // No language buttons in the workspace: the language is changed in Settings.
+  await expect(page.getByRole("button", { name: "In Hindi" })).toHaveCount(0);
+  await setLanguage("हिन्दी");
   await page.getByLabel("आप क्या पढ़ाना चाहते हैं?").fill("प्रकाश का अपवर्तन समझाइए");
   await page.getByRole("button", { name: "टीचिंग किट बनाइए" }).click();
   const tabs = page.getByRole("tablist", { name: "Kit sections" });
@@ -112,8 +117,7 @@ test("a Hindi kit, with a Hindi interface", async () => {
 });
 
 test("an off-syllabus question is refused politely", async () => {
-  // Back to English: remakes the Hindi kit on screen in English.
-  await page.getByRole("button", { name: "अंग्रेज़ी में" }).click();
+  await setLanguage("English");
   await page.getByLabel("What do you want to teach?").fill("Who won the IPL this year?");
   await page.getByRole("button", { name: "Make teaching kit" }).click();
   await expect(page.getByText("I can only help with teaching CBSE Class 10 and 12 topics")).toBeVisible();
@@ -122,10 +126,9 @@ test("an off-syllabus question is refused politely", async () => {
 test("history keeps both kits; a saved kit opens and can be deleted", async () => {
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "History" }).click();
   await expect(page).toHaveURL(/\/history$/);
-  // English kit, its Hindi version (language switch), the Hindi kit, and its English version (switching back
-  // to English on the shown Hindi kit before the off-syllabus question). The refusal is not saved.
+  // The English kit and the Hindi kit (the refusal is not saved).
   const items = page.getByRole("main").getByRole("listitem");
-  await expect(items).toHaveCount(4);
+  await expect(items).toHaveCount(2);
   await items.first().getByRole("link").click();
   await expect(page.getByRole("heading", { name: "Saved kit" })).toBeVisible();
   await expect(page.getByRole("tablist", { name: "Kit sections" })).toBeVisible();
@@ -142,7 +145,7 @@ test("history keeps both kits; a saved kit opens and can be deleted", async () =
   await page.getByRole("button", { name: "Delete from history" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page).toHaveURL(/\/history$/);
-  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
 });
 
 test("the class planner makes a timed plan for the class length and topics", async () => {

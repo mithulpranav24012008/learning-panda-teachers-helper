@@ -94,7 +94,8 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
   const [cls, setCls] = useState<10 | 12>(initial.cls);
   const [subject, setSubject] = useState(initial.subject);
   const [chapterKey, setChapterKey] = useState(initial.chapterKey); // "book_code:chapter"
-  const [language, setLanguage] = useState<OutputLanguage>(initial.language);
+  // The kit language comes from Settings (or sign-in, or a chapter link's ?lang=); there is no switch here.
+  const language: OutputLanguage = initial.language;
   const [query, setQuery] = useState(initial.query);
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const [previous, setPrevious] = useState<PreviousTurn | undefined>();
@@ -172,9 +173,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
     return f;
   };
 
-  // The last fresh question (not a follow-up) and the kit it produced in each language, so switching
-  // language shows the same question in the other language instead of keeping the old kit on screen.
-  const lastAsk = useRef<{ query: string; filters: SearchFilters } | null>(null);
+  // Kits already made in this visit, so asking the same question again shows it at once.
   const kitCache = useRef(new Map<string, AgentResponse>());
   const cacheKey = (q: string, f: SearchFilters, lang: OutputLanguage) => `${q}|${JSON.stringify(f)}|${lang}`;
 
@@ -183,7 +182,6 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
     if (!text) return;
     const lang = opts.language ?? language;
     const f = opts.filters ?? filters();
-    if (!opts.previous) lastAsk.current = { query: text, filters: f };
     const cached = !opts.previous ? kitCache.current.get(cacheKey(text, f, lang)) : undefined;
     if (cached) {
       setStatus({ state: "done", res: cached });
@@ -235,16 +233,6 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
   const followUp = (text: string) => {
     if (!previous) return;
     ask(text, { previous, filters: { classes: [cls] } });
-  };
-
-  /** Change the kit language. If a kit is on screen, show the same question in the new language. */
-  const changeLanguage = (next: OutputLanguage) => {
-    setLanguage(next);
-    if (status.state !== "done" || status.res.kind !== "kit" || !lastAsk.current) return;
-    const kits = status.res.kits;
-    const has = next === "both" ? Boolean(kits.en && kits.hi) : Boolean(kits[next]);
-    if (has) return;
-    ask(lastAsk.current.query, { filters: lastAsk.current.filters, language: next });
   };
 
   const loading = status.state === "loading";
@@ -477,15 +465,6 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
                       {f.label}
                     </button>
                   ))}
-                  {language !== "both" && (
-                    <button
-                      type="button"
-                      onClick={() => changeLanguage(language === "hi" || language === "ta" ? "en" : "hi")}
-                      className="rounded-pill border border-line bg-card px-4 py-2 text-sm hover:border-brand"
-                    >
-                      {language === "hi" || language === "ta" ? t("inEnglish", ui) : t("inHindi", ui)}
-                    </button>
-                  )}
                 </div>
               </div>
             )}

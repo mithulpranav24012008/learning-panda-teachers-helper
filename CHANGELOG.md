@@ -2,6 +2,11 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — One language setting
+
+- **The output language is set in one place:** Settings (and the sign-in card). The language pickers are gone from the Homework generator, Test generator and Class planner, and the "In Hindi / In English" button is gone from under a kit in the Workspace. Each of these pages shows the language in use with a "Change in Settings" link. (A chapter's "Make a teaching kit" link from the Hindi reader still opens a Hindi kit.)
+- E2E: the Hindi-kit and refusal tests switch the language in Settings; the separate language-switch test is gone (13 tests). History now holds the English and the Hindi kit (2). Gemini was overloaded during the final run, so the kit-making tests could not complete then.
+
 ## 21 Dec 2026 — Test generator: questions by topic
 
 - The **Time** field is removed from the test generator. `minutes` is now optional in `POST /api/test`: when given, the paper's header prints it and Gemini is told the duration; papers saved before keep showing their time.

@@ -1,12 +1,11 @@
 "use client";
 
 import { pick } from "@/lib/ui-text";
-import { LANG_NAMES } from "@/lib/lang";
+import { LanguageNote } from "./assess-forms";
 import { apiFetch, postToParent } from "@/lib/client/api";
 import { useState, type FormEvent } from "react";
 import type { PlanResponse } from "@/agent/planner";
 import { PlanView } from "./plan-view";
-import { usePageLang } from "./ui-lang";
 
 const DURATIONS = [30, 35, 40, 45, 60, 80];
 const MAX_TOPICS = 5;
@@ -32,12 +31,8 @@ export function Planner({
   const [subject, setSubject] = useState(defaults?.subject ?? "");
   const [minutes, setMinutes] = useState(40);
   const [topics, setTopics] = useState<string[]>([""]);
-  const [language, setLanguage] = useState<"en" | "hi" | "ta">(defaults?.language === "hi" || defaults?.language === "ta" ? defaults.language : "en");
-  const page = usePageLang();
-  const chooseLanguage = (l: "en" | "hi" | "ta") => {
-    setLanguage(l);
-    page?.setLang(l === "ta" ? "ta" : "en");
-  };
+  // The language comes from Settings (or sign-in); there is no picker here.
+  const language: "en" | "hi" | "ta" = defaults?.language === "hi" || defaults?.language === "ta" ? defaults.language : "en";
   const [resources, setResources] = useState<"board" | "everyday" | "lab">("board");
   const [resourcesNote, setResourcesNote] = useState("");
   const [status, setStatus] = useState<Status>({ state: "idle" });
@@ -127,16 +122,9 @@ export function Planner({
             {(minutes < 10 || minutes > 180) && <p className="mt-1 text-sm text-danger">{L("Choose between 10 and 180 minutes.", "10 से 180 मिनट के बीच चुनें।")}</p>}
           </fieldset>
 
-          <fieldset>
-            <legend className="text-sm font-semibold text-ink">{L("Plan language", "योजना की भाषा")}</legend>
-            <div className="mt-2 flex gap-2" role="radiogroup">
-              {(["en", "hi", "ta"] as const).map((l) => (
-                <button key={l} type="button" role="radio" aria-checked={language === l} onClick={() => chooseLanguage(l)} className={pill(language === l)}>
-                  {LANG_NAMES[l]}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          <div className="self-end">
+            <LanguageNote language={language} />
+          </div>
         </div>
 
         <fieldset className="mt-5">

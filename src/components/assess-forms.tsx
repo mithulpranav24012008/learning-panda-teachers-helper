@@ -9,7 +9,18 @@ import type { ChapterGroup } from "@/lib/profile";
 import { ChapterPicker } from "./chapter-picker";
 import { HomeworkView, TestView } from "./assess-view";
 import { paperBlueprint, type PaperFormat } from "@/agent/assess-schema";
-import { usePageLang } from "./ui-lang";
+
+/** The output language, set in Settings (or at sign-in); shown here with a link to change it. */
+export function LanguageNote({ language }: { language: "en" | "hi" | "ta" }) {
+  return (
+    <p className="text-sm text-muted" data-output-language={language}>
+      {pick(language, "Language", "भाषा")}: <span className="font-semibold text-ink">{LANG_NAMES[language]}</span> ·{" "}
+      <a href="/settings" className="text-brand underline underline-offset-2">
+        {pick(language, "Change in Settings", "बदलें")}
+      </a>
+    </p>
+  );
+}
 
 type Status<T> = { state: "idle" } | { state: "loading" } | { state: "done"; res: T } | { state: "message"; text: string; tone: "error" | "info" };
 
@@ -94,12 +105,8 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
   const [challenging, setChallenging] = useState(1);
   const medium = count - easy - challenging;
   const [review, setReview] = useState(true);
-  const [language, setLanguage] = useState<"en" | "hi" | "ta">(defaultLanguage);
-  const page = usePageLang();
-  const chooseLanguage = (l: "en" | "hi" | "ta") => {
-    setLanguage(l);
-    page?.setLang(l === "ta" ? "ta" : "en");
-  };
+  // The language comes from Settings (or sign-in); there is no picker here.
+  const language = defaultLanguage;
   const [status, setStatus] = useState<Status<HomeworkResponse>>({ state: "idle" });
   const L = (en: string, h: string, ta?: string) => pick(language, en, h, ta);
   if (!groups.length) return <NoSubjects lang={language} />;
@@ -148,13 +155,7 @@ export function HomeworkGenerator({ groups, defaultLanguage }: { groups: Chapter
           </Field>
         </div>
         <div className="flex flex-wrap gap-6">
-          <Field label={L("Language", "भाषा")}>
-            {(["en", "hi", "ta"] as const).map((l) => (
-              <button key={l} type="button" aria-pressed={language === l} onClick={() => chooseLanguage(l)} className={pill(language === l)}>
-                {LANG_NAMES[l]}
-              </button>
-            ))}
-          </Field>
+          <LanguageNote language={language} />
           <label className="flex items-center gap-2 self-end text-sm">
             <input type="checkbox" checked={review} onChange={(e) => setReview(e.target.checked)} className="accent-[var(--brand)]" />
             {L("Add 1–2 review questions from earlier ideas", "पहले के विचारों से 1–2 दोहराव प्रश्न जोड़ें")}
@@ -373,12 +374,8 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
   const [topics, setTopics] = useState<Record<string, string[]>>({});
   const [rows, setRows] = useState<Record<Format, Row>>(() => rowsFor(20));
   const [topicRows, setTopicRows] = useState<TopicRow[]>([]);
-  const [language, setLanguage] = useState<"en" | "hi" | "ta">(defaultLanguage);
-  const page = usePageLang();
-  const chooseLanguage = (l: "en" | "hi" | "ta") => {
-    setLanguage(l);
-    page?.setLang(l === "ta" ? "ta" : "en");
-  };
+  // The language comes from Settings (or sign-in); there is no picker here.
+  const language = defaultLanguage;
   const [status, setStatus] = useState<Status<TestResponse>>({ state: "idle" });
   const L = (en: string, h: string, ta?: string) => pick(language, en, h, ta);
   if (!groups.length) return <NoSubjects lang={language} />;
@@ -525,13 +522,7 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
         {overAssigned && <p className="-mt-3 text-sm text-danger">{L("More questions are assigned to topics than that kind has. Lower a topic's count or raise the kind's.", "किसी प्रकार के प्रश्नों से अधिक प्रश्न विषयों को दिए गए हैं। विषय की संख्या घटाएँ या उस प्रकार की बढ़ाएँ।")}</p>}
 
         <div className="flex flex-wrap gap-6">
-          <Field label={L("Language", "भाषा")}>
-            {(["en", "hi", "ta"] as const).map((l) => (
-              <button key={l} type="button" aria-pressed={language === l} onClick={() => chooseLanguage(l)} className={pill(language === l)}>
-                {LANG_NAMES[l]}
-              </button>
-            ))}
-          </Field>
+          <LanguageNote language={language} />
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" disabled={!canSubmit} className="btn-primary rounded-pill px-7 py-3 font-bold disabled:opacity-50">
