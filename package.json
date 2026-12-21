@@ -10,6 +10,7 @@
     "ingest:load": "tsx scripts/ingest/load.ts",
     "ingest:fts": "tsx scripts/ingest/build-fts.ts",
     "ingest:verify": "tsx scripts/ingest/verify.ts",
+    "ingest:urdu": "tsx --env-file-if-exists=.env.local scripts/ingest/urdu-transcribe.ts",
     "ingest": "npm run ingest:load && npm run ingest:fts && npm run ingest:verify",
     "eval:gold": "tsx scripts/eval/build-gold.ts",
     "test": "vitest run",

@@ -1,4 +1,4 @@
-export type Medium = "en" | "hi" | "sa";
+export type Medium = "en" | "hi" | "sa" | "ur";
 export type PartKind = "chapter" | "answers" | "appendix";
 export type TextQuality = "ok" | "ocr_vision" | "ocr_tesseract";
 

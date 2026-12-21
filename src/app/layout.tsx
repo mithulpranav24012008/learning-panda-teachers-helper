@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fredoka, Inter, Noto_Sans_Devanagari, Noto_Sans_Tamil } from "next/font/google";
+import { Fredoka, Inter, Noto_Nastaliq_Urdu, Noto_Sans_Devanagari, Noto_Sans_Tamil } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -7,6 +7,8 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"], weight: ["500", "600", "700"] });
 const devanagari = Noto_Sans_Devanagari({ variable: "--font-devanagari", subsets: ["devanagari"], weight: ["400", "500", "600", "700"] });
 // Tamil content (written from the English NCERT pages; there is no Tamil edition).
+// Urdu books and chapter titles (Nastaliq script).
+const urdu = Noto_Nastaliq_Urdu({ variable: "--font-urdu", subsets: ["arabic"], weight: ["400", "700"], preload: false });
 const tamil = Noto_Sans_Tamil({ variable: "--font-tamil", subsets: ["tamil"], weight: ["400", "500", "600", "700"], preload: false });
 
 export const metadata: Metadata = {
@@ -22,7 +24,7 @@ const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("ptc-theme");if
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${fredoka.variable} ${devanagari.variable} ${tamil.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${fredoka.variable} ${devanagari.variable} ${tamil.variable} ${urdu.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

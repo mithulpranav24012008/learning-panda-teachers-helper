@@ -19,6 +19,8 @@ export function pairBookCode(code: string, known: Set<string>): string | null {
   if (!candidate && /^[jl][eh]/.test(code)) {
     candidate = code[0] + (code[1] === "e" ? "h" : "e") + code.slice(2);
   }
+  // Urdu-medium editions pair with the English edition (one way: English keeps its Hindi pair).
+  if (!candidate && /^[jl]u/.test(code)) candidate = code[0] + "e" + code.slice(2);
   return candidate && known.has(candidate) ? candidate : null;
 }
 
@@ -61,12 +63,19 @@ export function cleanTitle(raw: string | null | undefined): string {
   return t;
 }
 
+/** Share of letters in Arabic script (Urdu). */
+function arabicShare(text: string): number {
+  const letters = text.match(/\p{L}/gu) ?? [];
+  return letters.length ? letters.filter((c) => /[\u0600-\u06FF]/.test(c)).length / letters.length : 0;
+}
+
 /** True when a cleaned title is clearly not a chapter title. */
 export function isBogusTitle(title: string, medium: Medium): boolean {
   if (title.length < 2) return true;
   if (title.length > 70) return true; // a sentence of body text, not a title
   if (/^[a-z]/.test(title)) return true; // starts mid-sentence
   if (BOGUS_TITLES.some((re) => re.test(title))) return true;
+  if (medium === "ur") return arabicShare(title) < 0.5; // Urdu titles come from the Gemini transcription
   if (medium !== "en" && devanagariShare(title) < 0.5) return true; // OCR junk or English in a Hindi book
   return false;
 }
@@ -90,7 +99,7 @@ export function resolveTitle(input: TitleInput, overrides: Record<string, string
   if (overrides[key]) return overrides[key];
   const cleaned = cleanTitle(input.raw);
   if (cleaned && !isBogusTitle(cleaned, input.medium)) return cleaned;
-  const label = input.medium === "en" ? "Chapter" : "अध्याय";
+  const label = input.medium === "en" ? "Chapter" : input.medium === "ur" ? "باب" : "अध्याय";
   const num = input.chapter ?? "";
   return input.pair_title ? `${label} ${num} (${input.pair_title})` : `${label} ${num}`.trim();
 }

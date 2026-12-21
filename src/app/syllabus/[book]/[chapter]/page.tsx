@@ -24,7 +24,9 @@ export default async function ChapterReader({ params }: { params: Promise<{ book
   const view = loadChapter(book, Number(chapter));
   if (!view) notFound();
 
-  const lang = view.book.medium === "en" ? "en" : "hi";
+  // Kits are written in English or Hindi from here; Urdu and Sanskrit chapters open an English kit
+  // unless the book is Hindi or Sanskrit (Devanagari).
+  const lang = view.book.medium === "hi" || view.book.medium === "sa" ? "hi" : "en";
   const kitHref = `/?class=${view.cls}&subject=${encodeURIComponent(view.subject)}&chapter=${view.book.book_code}:${view.chapter}${lang === "hi" ? "&lang=hi" : ""}`;
   // Show a page label only where the page changes.
   const labels = view.passages.map((p) => pageLabel(p.page_start, p.page_end));
@@ -62,7 +64,7 @@ export default async function ChapterReader({ params }: { params: Promise<{ book
         </a>
         {view.pair && (
           <Link href={`/syllabus/${view.pair.book_code}/${view.chapter}`} className="rounded-pill border border-line bg-card px-5 py-2.5 font-semibold hover:border-brand">
-            {view.pair.medium === "hi" ? "हिन्दी में पढ़ें" : "Read in English"}
+            {view.pair.medium === "hi" ? "हिन्दी में पढ़ें" : view.pair.medium === "ur" ? "اردو میں پڑھیں" : "Read in English"}
           </Link>
         )}
       </div>
@@ -73,7 +75,7 @@ export default async function ChapterReader({ params }: { params: Promise<{ book
         </p>
       )}
 
-      <article lang={lang} className="rounded-card border border-card-border bg-card px-5 py-4 shadow-card sm:px-8">
+      <article lang={view.book.medium} dir={view.book.medium === "ur" ? "rtl" : undefined} className="rounded-card border border-card-border bg-card px-5 py-4 shadow-card sm:px-8">
         {view.passages.length === 0 && <p className="py-6 text-muted">No text is available for this chapter. Open the NCERT PDF instead.</p>}
         {view.passages.map((p, i) => {
           const label = labels[i];

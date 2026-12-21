@@ -7,6 +7,8 @@ export interface SearchFilters {
   book_codes?: string[];
   /** Restrict to one chapter (with book_codes). */
   chapter?: number;
+  /** Include Urdu-medium books even without an Urdu filter (e.g. the question is in Urdu). */
+  includeUrdu?: boolean;
 }
 
 /** A chunk returned by search, without its full text unless asked for. */

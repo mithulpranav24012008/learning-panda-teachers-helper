@@ -53,7 +53,7 @@ export function teacherChapterGroups(teacherId: string): ChapterGroup[] {
     const subject = catalog[cls]?.find((s) => s.name === name);
     if (!subject) return [];
     return subject.books.map((b) => ({
-      label: `Class ${cls} · ${name}${b.title !== name ? ` · ${b.title}` : ""}${b.medium === "hi" ? " (हिन्दी)" : ""}`,
+      label: `Class ${cls} · ${name}${b.title !== name ? ` · ${b.title}` : ""}${b.medium === "hi" ? " (हिन्दी)" : b.medium === "ur" ? " (اردو)" : ""}`,
       medium: b.medium,
       chapters: b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, title: `${c.chapter}. ${c.title}` })),
     }));

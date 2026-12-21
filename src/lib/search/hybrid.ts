@@ -35,7 +35,11 @@ export interface SearchOptions {
 
 /** Search the syllabus. Falls back to keyword-only when embeddings are not built yet. */
 export async function search(query: string, opts: SearchOptions = {}): Promise<SearchHit[]> {
-  const { filters = {}, limit = 8, withText = false } = opts;
+  const { limit = 8, withText = false } = opts;
+  // A question typed in Urdu (Arabic script) also searches the Urdu-medium books.
+  const letters = query.match(/\p{L}/gu) ?? [];
+  const urdu = letters.length > 0 && letters.filter((c) => /[\u0600-\u06FF]/.test(c)).length / letters.length > 0.4;
+  const filters = urdu ? { ...opts.filters, includeUrdu: true } : (opts.filters ?? {});
   let mode = opts.mode ?? "hybrid";
   if (mode !== "keyword" && !vectorIndex()) mode = "keyword";
 

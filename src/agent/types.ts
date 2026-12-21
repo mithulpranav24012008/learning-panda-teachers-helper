@@ -46,7 +46,7 @@ export interface SourceRef {
   book_title: string;
   class: number;
   subject: string;
-  medium: "en" | "hi" | "sa";
+  medium: "en" | "hi" | "sa" | "ur";
   chapter: number | null;
   chapter_title: string;
   section: string | null;

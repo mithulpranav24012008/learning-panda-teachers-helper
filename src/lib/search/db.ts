@@ -43,5 +43,9 @@ export function filterSql(f: SearchFilters = {}): { where: string; params: Recor
     clauses.push("c.chapter = @chapter");
     params.chapter = f.chapter;
   }
+  // Kits are written in English, Hindi or Tamil, so Urdu-medium pages are only searched when asked for:
+  // an Urdu book, the Urdu subject, the Urdu medium, or a question typed in Urdu.
+  const asksUrdu = f.includeUrdu || f.media?.includes("ur") || f.subjects?.includes("Urdu") || f.book_codes?.some((b) => /^[jl]u/.test(b));
+  if (!asksUrdu) clauses.push("c.medium != 'ur'");
   return { where: clauses.length ? clauses.join(" AND ") : "1", params };
 }

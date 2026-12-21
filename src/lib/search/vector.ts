@@ -34,11 +34,18 @@ export function vectorIndex(): VectorIndex | null {
 }
 
 /** Rowids allowed by the filters, or null for "all". */
+const allowedCache = new Map<string, Set<number>>();
+
 function allowedRowids(filters: SearchFilters): Set<number> | null {
   const { where, params } = filterSql(filters);
   if (where === "1") return null;
+  // The default filter (everything but Urdu) is the same for most searches: compute it once.
+  const cacheable = Object.keys(params).length === 0;
+  if (cacheable && allowedCache.has(where)) return allowedCache.get(where)!;
   const rows = searchDb().prepare(`SELECT c.rowid AS rowid FROM chunks c WHERE ${where}`).all(params) as { rowid: number }[];
-  return new Set(rows.map((r) => r.rowid));
+  const set = new Set(rows.map((r) => r.rowid));
+  if (cacheable) allowedCache.set(where, set);
+  return set;
 }
 
 /** Cosine search over normalised vectors (a dot product), keeping the top `limit` with a small heap-free insert. */
