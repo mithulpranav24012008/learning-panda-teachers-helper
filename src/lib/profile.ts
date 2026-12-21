@@ -2,6 +2,7 @@ import { appDb } from "./app-db";
 import { TeacherProfile, profileDefaults, subjectsFor } from "./profile-schema";
 import { loadCatalog } from "./syllabus/catalog";
 import { uiOf, type UiLang } from "./ui-text";
+import { booksForLanguage } from "./syllabus/editions";
 
 /** The teacher's saved profile, or null if they have not been asked yet. */
 export function getProfile(teacherId: string): TeacherProfile | null {
@@ -42,7 +43,7 @@ export interface ChapterGroup {
   chapters: { key: string; title: string }[];
 }
 
-/** The chapters of the teacher's own subjects, one group per book (for the homework and test pickers). */
+/** The chapters of the teacher's own subjects, one group per book in the teacher's language (for the homework and test pickers). */
 export function teacherChapterGroups(teacherId: string): ChapterGroup[] {
   const profile = getProfile(teacherId);
   if (!profile) return [];
@@ -52,7 +53,7 @@ export function teacherChapterGroups(teacherId: string): ChapterGroup[] {
     const name = pair.slice(3);
     const subject = catalog[cls]?.find((s) => s.name === name);
     if (!subject) return [];
-    return subject.books.map((b) => ({
+    return booksForLanguage(subject.books, profile.language).map((b) => ({
       label: `Class ${cls} · ${name}${b.title !== name ? ` · ${b.title}` : ""}${b.medium === "hi" ? " (हिन्दी)" : b.medium === "ur" ? " (اردو)" : ""}`,
       medium: b.medium,
       chapters: b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, title: `${c.chapter}. ${c.title}` })),

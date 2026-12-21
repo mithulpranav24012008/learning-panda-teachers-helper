@@ -129,7 +129,8 @@ test("history keeps both kits; a saved kit opens and can be deleted", async () =
   // The English kit and the Hindi kit (the refusal is not saved).
   const items = page.getByRole("main").getByRole("listitem");
   await expect(items).toHaveCount(2);
-  await items.first().getByRole("link").click();
+  // Open the English kit (history is newest first, so the Hindi kit is on top).
+  await items.filter({ hasText: "Explain refraction of light" }).getByRole("link").first().click();
   await expect(page.getByRole("heading", { name: "Saved kit" })).toBeVisible();
   await expect(page.getByRole("tablist", { name: "Kit sections" })).toBeVisible();
 
@@ -211,7 +212,7 @@ test("the test generator makes a paper whose marks add up, with sections and a b
   await ohm.click();
   await expect(byTopic.locator("tfoot td").nth(1)).toHaveAttribute("data-left", /^\d+$/);
   await page.getByRole("button", { name: "Make the test" }).click();
-  await expect(page.getByText("Maximum marks: 11")).toBeVisible({ timeout: 150_000 });
+  await expect(page.getByText("Maximum marks: 11", { exact: true })).toBeVisible({ timeout: 150_000 });
   await expect(page.locator('[data-blueprint="topic"]')).toContainText("Ohm");
   const marks = await page.getByRole("article").locator("[data-marks]").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-marks"))));
   expect(marks.length).toBeGreaterThanOrEqual(3);

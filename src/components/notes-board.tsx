@@ -138,7 +138,7 @@ export function NotesBoard({ initial, language }: { initial: Note[]; language: L
         tone: "error",
         text:
           e.error === "not-allowed" || e.error === "service-not-allowed"
-            ? L("The microphone is blocked. Allow it for this site in the browser's address bar, then try again.", "माइक्रोफ़ोन बंद है। ब्राउज़र के पता बार में इस साइट के लिए अनुमति दें, फिर से कोशिश करें।")
+            ? L("The microphone is blocked. Allow it for this site in the browser's address bar and try again. In an app's built-in browser, open this site in Chrome, Edge or Safari instead.", "माइक्रोफ़ोन बंद है। ब्राउज़र के पता बार में इस साइट के लिए अनुमति दें और फिर से कोशिश करें। किसी ऐप के अंदर के ब्राउज़र में हों तो यह साइट Chrome, Edge या Safari में खोलें।")
             : L("Dictation stopped. Check your internet connection and try again.", "डिक्टेशन रुक गया। इंटरनेट जाँचें और फिर से कोशिश करें।"),
       });
     };
@@ -201,7 +201,7 @@ export function NotesBoard({ initial, language }: { initial: Note[]; language: L
     } catch {
       setMessage({
         tone: "error",
-        text: L("Could not use the microphone. Allow it for this site in the browser's address bar, then try again.", "माइक्रोफ़ोन नहीं चल सका। ब्राउज़र के पता बार में इस साइट के लिए अनुमति दें, फिर से कोशिश करें।"),
+        text: L("Could not use the microphone. Allow it for this site in the browser's address bar and try again. In an app's built-in browser, open this site in Chrome, Edge or Safari instead.", "माइक्रोफ़ोन नहीं चल सका। ब्राउज़र के पता बार में इस साइट के लिए अनुमति दें और फिर से कोशिश करें। किसी ऐप के अंदर के ब्राउज़र में हों तो यह साइट Chrome, Edge या Safari में खोलें।"),
       });
     }
   };

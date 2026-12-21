@@ -2,11 +2,17 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — One edition per book; microphone fix
+
+- **Chapter pickers show one edition**: the Homework and Test generators and the Workspace list only the edition in the Settings language (Hindi → Hindi edition; English, Tamil or both → English edition). A book with no counterpart in that language (e.g. Computerised Accounting, the Hindi and Sanskrit language books, French) is still shown; a chapter opened from the syllabus reader stays available. Shared rule in `src/lib/syllabus/editions.ts` (+3 unit tests).
+- **Dictation and voice notes could not use the microphone** when Notes was opened from the menu: the microphone was allowed only on `/notes`, but the browser fixes that policy when a page first loads, and the menu changes pages without a reload. Now `microphone=(self)` is sent on every page (still this site only). The error message also says to use Chrome, Edge or Safari when inside an app's built-in browser, which blocks microphones.
+- E2E: the history test opens the English kit by its question (the Hindi kit is newest); the test-paper check matches the header exactly (Gemini may repeat "Maximum Marks" in the instructions).
+
 ## 21 Dec 2026 — Notes
 
 - New **Notes** tab: a teacher can **type** a note, **dictate** one (the browser's speech recognition turns speech into text in the Settings language: en-IN, hi-IN or ta-IN; only the text is saved; Chrome uses Google's speech service, which the page says) or record a **voice note** (up to 5 minutes; the audio is stored and plays back). Notes have an optional title, can be searched, edited and deleted (with a confirm step).
 - Storage: a `notes` table in `data/app.db` (audio as a BLOB). API: `GET/POST /api/notes`, `PATCH/DELETE /api/notes/:id`, `GET /api/notes/:id/audio`. Every query is scoped to the owner; same-origin check, rate limit (30/min), 500 notes per teacher, 20,000 characters, 10 MB audio; the audio's declared type must be webm/ogg/mp4/mpeg/wav and its first bytes must match that format; audio is served `private, no-store` with `nosniff`.
-- Security headers: the microphone is allowed only on `/notes` (`microphone=(self)`); every other page still blocks it. CSP gains `media-src 'self' blob:` to play recordings.
+- Security headers: `microphone=(self)` (this site only; other sites and embeds get no microphone). It is set on every page: the browser fixes the policy when a page loads, so a `/notes`-only rule blocked the microphone whenever Notes was opened from the menu. CSP gains `media-src 'self' blob:` to play recordings. Note: the Claude app's built-in browser pane blocks microphones entirely; use Chrome, Edge or Safari for dictation and voice notes.
 - Tests: +3 unit tests (owner scoping, limits, audio checks); a new e2e test types, edits, records a voice note from Chromium's fake microphone, plays it back from the server and deletes it.
 
 ## 21 Dec 2026 — One language setting

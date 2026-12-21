@@ -39,7 +39,9 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  // microphone=(self): this site only, for dictation and voice notes on /notes. It has to be allowed on every
+  // page: the policy is fixed when a document loads, and opening Notes from the menu does not reload the page.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
@@ -53,8 +55,6 @@ const nextConfig: NextConfig = {
     return [
       // Every page except /embed/*: no framing at all.
       { source: "/:path((?!embed(?:/|$)).*)", headers: securityHeaders },
-      // The Notes page records voice notes and dictation, so it alone may use the microphone (this site only).
-      { source: "/notes", headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=()" }] },
       // /embed/*: the same headers, but LearningPanda's origins may show it in an iframe.
       {
         source: "/embed/:path*",

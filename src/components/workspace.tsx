@@ -14,6 +14,7 @@ import { BrandMark, SiteNav } from "./site-nav";
 import { SiteFooter } from "./site-footer";
 import { KitRatingForm } from "./kit-rating";
 import { LANG_NAMES } from "@/lib/lang";
+import { booksForLanguage } from "@/lib/syllabus/editions";
 
 type Status =
   | { state: "idle" }
@@ -132,22 +133,25 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
     [mine],
   );
   const profileMode = myPairs.length > 0;
+  // A chapter opened from the syllabus reader stays offered even if it is in the other edition.
+  const linkedChapter = initial.chapterKey;
   const myChapters = useMemo(() => {
     if (!catalog) return [];
-    const preferHi = language === "hi";
     // A chapter linked from the syllabus that is outside the teacher's subjects is still offered.
     const pairs = subject && !myPairs.some((p) => p.cls === cls && p.subject === subject) ? [...myPairs, { cls, subject }] : myPairs;
     return pairs.flatMap((p) => {
       const s = catalog[String(p.cls) as "10" | "12"]?.find((x) => x.name === p.subject);
       if (!s) return [];
-      const books = [...s.books].sort((a, b) => Number(b.medium === (preferHi ? "hi" : "en")) - Number(a.medium === (preferHi ? "hi" : "en")));
+      // Only the edition in the kit language (plus a chapter opened from the syllabus in the other edition).
+      const shown = booksForLanguage(s.books, language);
+      const books = shown.concat(s.books.filter((b) => linkedChapter.startsWith(`${b.book_code}:`) && !shown.includes(b)));
       return books.map((b) => ({
         group: `${t("class", ui)} ${p.cls} · ${p.subject}${b.title !== p.subject ? ` · ${b.title}` : ""}`,
         medium: b.medium,
         options: b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, label: `${c.chapter}. ${c.title}`, cls: p.cls, subject: p.subject, title: c.title, altTitle: c.pair_title })),
       }));
     });
-  }, [catalog, myPairs, language, cls, subject, ui]);
+  }, [catalog, myPairs, language, cls, subject, ui, linkedChapter]);
 
   // Example questions about the teacher's own chapters (for the question box and "Try one").
   const myExamples = useMemo(() => subjectExamples(myChapters, ui), [myChapters, ui]);

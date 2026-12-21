@@ -410,11 +410,11 @@ export const TA: Record<string, string> = {
   Notes: "குறிப்புகள்",
   "Type a note, dictate one, or record a voice note. Your notes are saved to your account.":
     "குறிப்பைத் தட்டச்சு செய்யுங்கள், பேசிப் பதிவு செய்யுங்கள், அல்லது குரல் குறிப்பைப் பதிவு செய்யுங்கள். உங்கள் குறிப்புகள் உங்கள் கணக்கில் சேமிக்கப்படும்.",
-  "The microphone is blocked. Allow it for this site in the browser's address bar, then try again.":
-    "மைக்ரோஃபோன் தடுக்கப்பட்டுள்ளது. உலாவியின் முகவரிப் பட்டையில் இந்தத் தளத்துக்கு அனுமதி தந்து மீண்டும் முயலுங்கள்.",
+  "The microphone is blocked. Allow it for this site in the browser's address bar and try again. In an app's built-in browser, open this site in Chrome, Edge or Safari instead.":
+    "மைக்ரோஃபோன் தடுக்கப்பட்டுள்ளது. உலாவியின் முகவரிப் பட்டையில் இந்தத் தளத்துக்கு அனுமதி தந்து மீண்டும் முயலுங்கள். ஒரு செயலியின் உள்ளமைந்த உலாவியில் இருந்தால், இந்தத் தளத்தை Chrome, Edge அல்லது Safari-இல் திறங்கள்.",
   "Dictation stopped. Check your internet connection and try again.": "பேச்சுப் பதிவு நின்றது. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்.",
-  "Could not use the microphone. Allow it for this site in the browser's address bar, then try again.":
-    "மைக்ரோஃபோனைப் பயன்படுத்த முடியவில்லை. உலாவியின் முகவரிப் பட்டையில் இந்தத் தளத்துக்கு அனுமதி தந்து மீண்டும் முயலுங்கள்.",
+  "Could not use the microphone. Allow it for this site in the browser's address bar and try again. In an app's built-in browser, open this site in Chrome, Edge or Safari instead.":
+    "மைக்ரோஃபோனைப் பயன்படுத்த முடியவில்லை. உலாவியின் முகவரிப் பட்டையில் இந்தத் தளத்துக்கு அனுமதி தந்து மீண்டும் முயலுங்கள். ஒரு செயலியின் உள்ளமைந்த உலாவியில் இருந்தால், இந்தத் தளத்தை Chrome, Edge அல்லது Safari-இல் திறங்கள்.",
   "Could not save the note.": "குறிப்பைச் சேமிக்க முடியவில்லை.",
   "Note saved.": "குறிப்பு சேமிக்கப்பட்டது.",
   "New note": "புதிய குறிப்பு",
