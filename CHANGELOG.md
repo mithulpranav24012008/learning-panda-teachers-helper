@@ -6,7 +6,7 @@ Each entry notes the evaluation metric it moved, once the eval harness exists (D
 
 - **Topic box with suggestions**: each topic field offers the teacher's chapters and numbered topics/subtopics (from their subjects, in their language's edition) as a type-ahead list (`<datalist>`), e.g. "Ohm’s Law · 11.4 · Electricity"; typing anything still works. Matching ignores case, spacing and apostrophe style.
 - **Homework for this lesson**: after a plan is made, a card under it sets homework on the planned topics: number of questions and the easy/challenging split, then "Make homework". It uses the chapters and topics picked from the list, or else the chapters the plan's facts came from (at most 4), and shows the homework sheet with its answer key below; it is saved to History like other homework.
-- E2E: the planner test checks the suggestion list and makes the homework (Gemini was overloaded during the final run, so the plan and homework steps could not complete then).
+- E2E: the planner test checks the suggestion list, makes a 35-minute plan for Ohm's law and resistors in series, then makes the homework for it (passes, about 50 s).
 
 ## 21 Dec 2026 — Hindi only in Hindi mode
 
