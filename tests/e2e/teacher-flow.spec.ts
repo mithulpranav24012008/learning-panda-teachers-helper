@@ -22,6 +22,11 @@ test("signed-out visitors are sent to sign-in", async () => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  // The kit language is picked on the sign-in card, and the card follows it.
+  await page.getByRole("radio", { name: "தமிழ்" }).click();
+  await expect(page.getByRole("heading", { name: "உள்நுழை" })).toBeVisible();
+  await page.getByRole("radio", { name: "English" }).click();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
 
 test("a teacher signs in with the demo login and says once what they teach", async () => {
@@ -65,7 +70,8 @@ test("pages send security headers", async () => {
 });
 
 test("an English kit for a picked chapter, with every tab and sources", async () => {
-  await page.getByRole("radio", { name: "English" }).click();
+  // No language switch in the header: kits use the language from sign-in / Settings.
+  await expect(page.getByRole("radiogroup", { name: "Kit language" })).toHaveCount(0);
   await page.getByLabel("Chapter").selectOption("jesc1:9");
   await page.getByLabel("What do you want to teach?").fill("Explain refraction of light");
   await page.getByRole("button", { name: "Make teaching kit" }).click();
@@ -91,7 +97,7 @@ test("an English kit for a picked chapter, with every tab and sources", async ()
 test("switching the language remakes the kit on screen in that language", async () => {
   const heading = page.getByRole("article").getByRole("heading", { level: 2 });
   await expect(heading).not.toHaveText(/[ऀ-ॿ]/);
-  await page.getByRole("radio", { name: "हिन्दी" }).click();
+  await page.getByRole("button", { name: "In Hindi" }).click();
   await expect(heading).toHaveText(/[ऀ-ॿ]/, { timeout: 90_000 });
 });
 
@@ -106,7 +112,8 @@ test("a Hindi kit, with a Hindi interface", async () => {
 });
 
 test("an off-syllabus question is refused politely", async () => {
-  await page.getByRole("radio", { name: "English" }).click();
+  // Back to English: remakes the Hindi kit on screen in English.
+  await page.getByRole("button", { name: "अंग्रेज़ी में" }).click();
   await page.getByLabel("What do you want to teach?").fill("Who won the IPL this year?");
   await page.getByRole("button", { name: "Make teaching kit" }).click();
   await expect(page.getByText("I can only help with teaching CBSE Class 10 and 12 topics")).toBeVisible();

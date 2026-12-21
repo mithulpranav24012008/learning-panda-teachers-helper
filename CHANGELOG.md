@@ -2,6 +2,12 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Language choice moved to sign-in and Settings
+
+- The kit-language switch is gone from the Workspace header. The language is chosen on the **sign-in card** (English · हिन्दी · தமிழ் · Both; the card's own text follows it) and changed in **Settings**. A returning teacher's profile takes the sign-in choice at once; a new teacher finds it already picked on the first-sign-in question (a short-lived `ptc_lang` cookie).
+- The Workspace sidebar shows the language in use next to the class and subject ("Class 10 Mathematics · English · Change in Settings"). The "In Hindi / In English" button under a kit still remakes that kit in the other language.
+- E2E: the sign-in test picks தமிழ் and checks the card switches; the language tests use the button under the kit (14/14).
+
 ## 21 Dec 2026 — French (Class 10)
 
 - **CBSE's French textbook *Entre Jeunes* (Class X)** is in the library: 12 lessons plus the reviews and self-evaluations, the grammar summary and conjugation tables, and the glossary (102 passages). NCERT publishes no French book; CBSE prescribes its own and hosts it free on cbseacademic.nic.in. Book code `jcfr1` (j = Class 10, c = CBSE).

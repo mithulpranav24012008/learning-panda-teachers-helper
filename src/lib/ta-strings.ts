@@ -378,4 +378,17 @@ export const TA: Record<string, string> = {
   "The classes, subjects and language your kits and class plans start with.": "உங்கள் தொகுப்புகளும் வகுப்புத் திட்டங்களும் தொடங்கும் வகுப்புகள், பாடங்கள், மொழி.",
   "Every NCERT book for Class # in our library (English and Hindi medium): # subjects, # chapters. Pick a chapter to read it and make a teaching kit for it.":
     "எங்கள் நூலகத்தில் உள்ள வகுப்பு # இன் எல்லா NCERT நூல்களும் (ஆங்கிலம், இந்தி வழி): # பாடங்கள், # அத்தியாயங்கள். ஒரு அத்தியாயத்தைத் தேர்ந்தெடுத்துப் படித்து, அதற்குக் கற்பித்தல் தொகுப்பை உருவாக்குங்கள்.",
+
+  // Sign-in card
+  "Sign in": "உள்நுழை",
+  "Could not sign in.": "உள்நுழைய முடியவில்லை.",
+  "Start planning in under a minute. Your saved kits stay in this browser.": "ஒரு நிமிடத்துக்குள் திட்டமிடத் தொடங்குங்கள். சேமித்த தொகுப்புகள் இந்த உலாவியிலேயே இருக்கும்.",
+  "You can change it any time in Settings.": "அமைப்புகளில் எப்போது வேண்டுமானாலும் மாற்றலாம்.",
+  "Your name": "உங்கள் பெயர்",
+  "(optional, shown only to you)": "(விருப்பம், உங்களுக்கு மட்டும் காட்டப்படும்)",
+  "e.g. Mrs. Sharma": "எ.கா. திருமதி சர்மா",
+  "Signing in…": "உள்நுழைகிறது…",
+  "Continue as demo teacher": "டெமோ ஆசிரியராகத் தொடருங்கள்",
+  "Demo sign-in has no password and is meant for running the project locally and for judging. Only your name is stored, on this computer, tied to this browser. No student data is collected.":
+    "டெமோ உள்நுழைவுக்குக் கடவுச்சொல் இல்லை; இது திட்டத்தை உங்கள் கணினியில் இயக்கவும் மதிப்பீட்டுக்கும் உரியது. உங்கள் பெயர் மட்டும் இந்தக் கணினியில், இந்த உலாவியுடன் இணைத்துச் சேமிக்கப்படும். மாணவர் தரவு எதுவும் சேகரிக்கப்படுவதில்லை.",
 };

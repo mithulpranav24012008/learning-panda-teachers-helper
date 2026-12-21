@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { clientKey, rateLimit } from "@/lib/api/rate-limit";
 import { crossSiteBlocked } from "@/lib/api/same-origin";
+import { LANG_COOKIE, getProfile, saveProfile } from "@/lib/profile";
 import {
   DEVICE_COOKIE,
   SESSION_COOKIE,
@@ -13,7 +14,7 @@ import {
   validDeviceId,
 } from "@/lib/auth/session";
 
-const Body = z.object({ name: z.string().max(60).optional() }).strict();
+const Body = z.object({ name: z.string().max(60).optional(), language: z.enum(["en", "hi", "ta", "both"]).optional() }).strict();
 
 /** POST /api/auth/demo — sign in as a demo teacher (for local use and judges). Disabled when DEMO_LOGIN=false. */
 export async function POST(request: Request) {
@@ -37,5 +38,13 @@ export async function POST(request: Request) {
   }
   const session = createTeacherSession(parsed.data.name ?? "", device);
   store.set(SESSION_COOKIE, encodeSession(session), cookieOptions);
+  // The language picked on the sign-in page: a returning teacher's profile takes it at once; a new teacher
+  // sees it already chosen on the first-sign-in question.
+  const language = parsed.data.language;
+  if (language) {
+    const profile = getProfile(session.id);
+    if (profile) saveProfile(session.id, { ...profile, language });
+    else store.set(LANG_COOKIE, language, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 86_400 });
+  }
   return Response.json({ ok: true, name: session.name });
 }

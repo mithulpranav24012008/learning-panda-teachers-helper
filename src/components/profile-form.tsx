@@ -11,11 +11,11 @@ type Subjects = Record<"10" | "12", string[]>;
  * What the teacher teaches: classes, subjects for each class, kit language.
  * Shown once after the first sign-in (mode "welcome") and in Settings (mode "settings").
  */
-export function ProfileForm({ initial, subjects, mode, next = "/" }: { initial: TeacherProfile | null; subjects: Subjects; mode: "welcome" | "settings"; next?: string }) {
+export function ProfileForm({ initial, defaultLanguage, subjects, mode, next = "/" }: { initial: TeacherProfile | null; defaultLanguage?: "en" | "hi" | "ta" | "both"; subjects: Subjects; mode: "welcome" | "settings"; next?: string }) {
   const router = useRouter();
   const [classes, setClasses] = useState<(10 | 12)[]>(initial?.classes ?? []);
   const [picked, setPicked] = useState<Set<string>>(new Set(initial?.subjects ?? []));
-  const [language, setLanguage] = useState<"en" | "hi" | "ta" | "both">(initial?.language ?? "en");
+  const [language, setLanguage] = useState<"en" | "hi" | "ta" | "both">(initial?.language ?? defaultLanguage ?? "en");
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [message, setMessage] = useState("");
 

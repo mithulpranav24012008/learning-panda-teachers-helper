@@ -13,38 +13,13 @@ import { KitView } from "./kit-view";
 import { BrandMark, SiteNav } from "./site-nav";
 import { SiteFooter } from "./site-footer";
 import { KitRatingForm } from "./kit-rating";
+import { LANG_NAMES } from "@/lib/lang";
 
 type Status =
   | { state: "idle" }
   | { state: "loading"; id: number }
   | { state: "done"; res: AgentResponse }
   | { state: "error"; message: string; retry: () => void };
-
-const LANG_OPTIONS: { value: OutputLanguage; label: string }[] = [
-  { value: "en", label: "English" },
-  { value: "hi", label: "हिन्दी" },
-  { value: "ta", label: "தமிழ்" },
-  { value: "both", label: "Both · दोनों" },
-];
-
-function LanguageSwitch({ value, onChange, ui }: { value: OutputLanguage; onChange: (v: OutputLanguage) => void; ui: UiLang }) {
-  return (
-    <div role="radiogroup" aria-label={t("outputLanguage", ui)} className="flex rounded-pill border border-line bg-card p-1">
-      {LANG_OPTIONS.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={`rounded-pill px-3 py-1.5 text-sm font-semibold transition-colors ${value === o.value ? "bg-brand text-on-brand" : "text-ink hover:bg-brand-tint"}`}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function LoadingSteps({ ui }: { ui: UiLang }) {
   // Counts its own time from mount (the parent remounts it for each question).
@@ -281,7 +256,6 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
           {/* Inside LearningPanda (embedded) its own header and navigation are already on screen. */}
           {embedded ? <span className="font-display text-base font-extrabold text-ink">Panda Teacher Companion</span> : <BrandMark lang={ui} />}
           {!embedded && <SiteNav teacher={teacher} lang={ui} />}
-          <LanguageSwitch value={language} onChange={changeLanguage} ui={ui} />
         </div>
       </header>
 
@@ -317,6 +291,8 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
                 </select>
                 <span className="mt-1 text-xs font-normal text-muted">
                   {myPairs.map((p) => `${t("class", ui)} ${p.cls} ${p.subject}`).join(" · ")}
+                  {" · "}
+                  <span data-kit-language={language}>{language === "both" ? "English + हिन्दी" : LANG_NAMES[language]}</span>
                   {!embedded && (
                     <>
                       {" · "}

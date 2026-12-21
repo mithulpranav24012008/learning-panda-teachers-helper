@@ -64,3 +64,10 @@ export function teacherChapterGroups(teacherId: string): ChapterGroup[] {
 export function teacherLang(teacherId: string): UiLang {
   return uiOf(getProfile(teacherId)?.language);
 }
+
+/** The kit language picked on the sign-in page, kept until the first-sign-in question uses it. */
+export const LANG_COOKIE = "ptc_lang";
+
+export function signInLanguage(value: string | undefined): "en" | "hi" | "ta" | "both" | undefined {
+  return value === "en" || value === "hi" || value === "ta" || value === "both" ? value : undefined;
+}

@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { requireSignedIn } from "@/lib/auth/current";
 import { safeNext } from "@/lib/integration/learningpanda";
-import { getProfile } from "@/lib/profile";
 import { loadCatalog } from "@/lib/syllabus/catalog";
 import { ProfileForm } from "@/components/profile-form";
+import { cookies } from "next/headers";
+import { LANG_COOKIE, getProfile, signInLanguage } from "@/lib/profile";
 import { BrandMark } from "@/components/site-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -19,6 +20,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   const teacher = await requireSignedIn();
   await connection();
   const next = safeNext((await searchParams).next);
+  const language = signInLanguage((await cookies()).get(LANG_COOKIE)?.value);
   // Already answered: this page is not shown again (changes go through Settings).
   if (getProfile(teacher.id)) redirect(next);
   const catalog = loadCatalog();
@@ -37,7 +39,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
             One quick question so kits and class plans start with your class and subject. <span lang="hi">आप क्या पढ़ाते हैं?</span>
           </p>
         </div>
-        <ProfileForm initial={null} subjects={subjects} mode="welcome" next={next} />
+        <ProfileForm initial={null} defaultLanguage={language} subjects={subjects} mode="welcome" next={next} />
       </main>
     </>
   );
