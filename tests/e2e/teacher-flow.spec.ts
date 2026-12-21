@@ -181,7 +181,8 @@ test("the class planner makes a timed plan for the class length and topics", asy
   await expect(page.getByText("Attention may slip").first()).toBeVisible();
 
   // Homework on the planned topics, made from the plan.
-  const hw = page.getByRole("region", { name: "Homework for this lesson" });
+  // Inside the planner's own card (the form), not a separate section.
+  const hw = page.getByRole("form", { name: "Plan a class" }).getByRole("region", { name: "Homework for this lesson" });
   await expect(hw).toContainText("Resistors in Series (Electricity)");
   await hw.getByRole("button", { name: "Generate homework" }).click();
   await expect(page.getByRole("button", { name: "Show answer key" })).toBeVisible({ timeout: 150_000 });

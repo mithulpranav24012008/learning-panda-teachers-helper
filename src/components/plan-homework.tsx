@@ -16,7 +16,19 @@ type State = { state: "idle" } | { state: "loading" } | { state: "done"; res: Ho
  * Uses the chapters and topics ticked for the plan; a plan saved before those were kept falls back to the
  * chapters its facts came from. At most 4 chapters (the homework limit).
  */
-export function PlanHomework({ plan, language }: { plan: PlanResponse; language: "en" | "hi" | "ta" }) {
+export function PlanHomework({
+  plan,
+  language,
+  inline = false,
+  onResult,
+}: {
+  plan: PlanResponse;
+  language: "en" | "hi" | "ta";
+  /** Inside the planner's own card (no card of its own). */
+  inline?: boolean;
+  /** When given, the homework sheet is handed to the parent to show (e.g. below the plan) instead of here. */
+  onResult?: (res: HomeworkResponse) => void;
+}) {
   const L = (en: string, hi: string) => pick(language, en, hi);
   const [count, setCount] = useState(6);
   const [easy, setEasy] = useState(2);
@@ -42,7 +54,10 @@ export function PlanHomework({ plan, language }: { plan: PlanResponse; language:
         signal: AbortSignal.timeout(180_000),
       });
       const data = await r.json().catch(() => null);
-      if (r.ok && data?.kind === "homework") return setHw({ state: "done", res: data as HomeworkResponse });
+      if (r.ok && data?.kind === "homework") {
+        onResult?.(data as HomeworkResponse);
+        return setHw({ state: "done", res: data as HomeworkResponse });
+      }
       setHw({ state: "message", text: data?.message ?? L("Something went wrong. Please try again.", "कुछ गड़बड़ हुई। फिर से कोशिश करें।") });
     } catch {
       setHw({ state: "message", text: L("The request took too long. Please try again.", "अनुरोध में बहुत समय लगा। फिर से कोशिश करें।") });
@@ -57,7 +72,10 @@ export function PlanHomework({ plan, language }: { plan: PlanResponse; language:
 
   return (
     <>
-      <section aria-label={L("Homework for this lesson", "इस पाठ का गृहकार्य")} className="flex flex-col gap-4 rounded-card border border-card-border bg-card p-5 shadow-card sm:p-6 print:hidden">
+      <section
+        aria-label={L("Homework for this lesson", "इस पाठ का गृहकार्य")}
+        className={`flex flex-col gap-4 print:hidden ${inline ? "mt-6 border-t border-line pt-6" : "rounded-card border border-card-border bg-card p-5 shadow-card sm:p-6"}`}
+      >
         <div>
           <h2 className="font-display text-xl font-extrabold">{L("Homework for this lesson", "इस पाठ का गृहकार्य")}</h2>
           <p className="mt-1 text-sm text-muted">
@@ -85,13 +103,18 @@ export function PlanHomework({ plan, language }: { plan: PlanResponse; language:
             {hw.state === "loading" ? L("Generating homework…", "गृहकार्य बन रहा है…") : L("Generate homework", "गृहकार्य बनाइए")}
           </button>
         </div>
+        {hw.state === "done" && onResult && (
+          <p role="status" className="text-sm text-success">
+            {L("Homework ready: it is below the plan.", "गृहकार्य तैयार है: योजना के नीचे देखें।")}
+          </p>
+        )}
         {hw.state === "message" && (
           <p role="alert" className="text-sm text-danger">
             {hw.text}
           </p>
         )}
       </section>
-      {hw.state === "done" && <HomeworkView key={hw.res.meta.ms} res={hw.res} />}
+      {hw.state === "done" && !onResult && <HomeworkView key={hw.res.meta.ms} res={hw.res} />}
     </>
   );
 }

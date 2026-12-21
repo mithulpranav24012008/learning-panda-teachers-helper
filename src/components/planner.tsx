@@ -9,6 +9,8 @@ import type { ChapterGroup } from "@/lib/profile";
 import { ChapterPicker } from "./chapter-picker";
 import { chosenTopics, useChapterTopics } from "./assess-forms";
 import { PlanHomework } from "./plan-homework";
+import { HomeworkView } from "./assess-view";
+import type { HomeworkResponse } from "@/agent/assess";
 
 /** Quick picks; any other length (10–180 minutes) is typed in the box next to them. */
 const DURATIONS = [30, 45, 60];
@@ -62,6 +64,7 @@ export function Planner({
   const [resources, setResources] = useState<"board" | "everyday" | "lab">("board");
   const [resourcesNote, setResourcesNote] = useState("");
   const [status, setStatus] = useState<Status>({ state: "idle" });
+  const [homeworkRes, setHomeworkRes] = useState<HomeworkResponse | null>(null);
   const L = (en: string, h: string, ta?: string) => pick(language, en, h, ta);
 
   const canSubmit = planned.length > 0 && !tooMany && minutes >= 10 && minutes <= 180 && status.state !== "loading";
@@ -71,6 +74,7 @@ export function Planner({
     e.preventDefault();
     if (!canSubmit) return;
     setStatus({ state: "loading" });
+    setHomeworkRes(null);
     try {
       const r = await apiFetch("/api/plan", {
         method: "POST",
@@ -210,6 +214,8 @@ export function Planner({
             {L("Every part keeps students doing something, with hooks, checks and where attention may slip.", "हर भाग में विद्यार्थी कुछ करते हैं: जिज्ञासा, जाँच, और कहाँ ध्यान भटक सकता है।")}
           </p>
         </div>
+        {/* After a plan is made: homework for its topics, in this same card. */}
+        {status.state === "done" && <PlanHomework inline key={status.res.meta.ms} plan={status.res} language={language} onResult={setHomeworkRes} />}
       </form>
 
       {status.state === "loading" && (
@@ -226,7 +232,7 @@ export function Planner({
         </p>
       )}
       {status.state === "done" && <PlanView key={status.res.meta.ms} res={status.res} />}
-      {status.state === "done" && <PlanHomework key={status.res.meta.ms} plan={status.res} language={language} />}
+      {status.state === "done" && homeworkRes && <HomeworkView key={homeworkRes.meta.ms} res={homeworkRes} />}
     </div>
   );
 }

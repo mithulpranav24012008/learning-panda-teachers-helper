@@ -487,4 +487,5 @@ export const TA: Record<string, string> = {
   "Plan at most 5 topics in one class. Untick some.": "ஒரு வகுப்பில் அதிகபட்சம் 5 தலைப்புகள். சிலவற்றை நீக்குங்கள்.",
   "Generate homework": "வீட்டுப்பாடம் உருவாக்கு",
   "Generating homework…": "வீட்டுப்பாடம் உருவாகிறது…",
+  "Homework ready: it is below the plan.": "வீட்டுப்பாடம் தயார்: திட்டத்தின் கீழே உள்ளது.",
 };

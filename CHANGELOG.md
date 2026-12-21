@@ -5,6 +5,7 @@ Each entry notes the evaluation metric it moved, once the eval harness exists (D
 ## 21 Dec 2026 — Planner: "Generate homework", also after the class
 
 - The homework card under a plan ("Homework for this lesson": number of questions, easy, challenging, medium shown) has a **Generate homework** button and is now its own component (`src/components/plan-homework.tsx`).
+- On the Class planner the homework controls now sit **inside the planner's own card**, under "Plan my class" (they appear once a plan is made); the homework sheet shows below the plan. A plan opened from History keeps it as a card under the plan.
 - The plan now keeps the ticked chapters and topics (`chapters`, `topic_ids` in `POST /api/plan`, echoed in `meta`), so **a plan opened from History has the same card**: after taking the class, the teacher opens the plan and generates homework for exactly the planned topics. Plans saved earlier fall back to the chapters their facts came from.
 - E2E: the planner test generates the homework, then opens the saved plan from History and finds the card.
 
