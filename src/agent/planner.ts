@@ -27,6 +27,8 @@ export interface PlanRequest {
   minutes: number;
   cls: 10 | 12;
   subject?: string;
+  /** The teacher's subjects for this class (from Settings), used when no single subject is given. */
+  subjects?: string[];
   language: "en" | "hi" | "ta";
   /** What the teacher has in class; defaults to the blackboard only. */
   resources?: ResourceLevel;
@@ -73,7 +75,7 @@ export function buildPlanMessage(req: PlanRequest, sources: SearchHit[], finding
   const lines = [
     `CLASS LENGTH: ${req.minutes} minutes (the segments must run from minute 0 to minute ${req.minutes})`,
     `TODAY'S TOPICS, in the teacher's order: ${req.topics.map((t, i) => `${i + 1}. ${t}`).join("  ")}`,
-    `CLASS: ${req.cls}${req.subject ? ` · SUBJECT: ${req.subject}` : ""}`,
+    `CLASS: ${req.cls}${req.subject ? ` · SUBJECT: ${req.subject}` : req.subjects?.length ? ` · SUBJECTS: ${req.subjects.join(", ")}` : ""}`,
     `OUTPUT LANGUAGE: ${outputLanguageLine(req.language)}`,
     `CLASSROOM RESOURCES: ${RESOURCE_TEXT[req.resources ?? "board"]}${req.resources_note ? ` The teacher also has: ${req.resources_note}.` : ""}`,
   ];
@@ -154,7 +156,8 @@ export async function runPlanner(req: PlanRequest): Promise<PlanResponse | Refus
   }
 
   // 2. Textbook sources for every topic, within the chosen class (and subject).
-  const base = { classes: [req.cls], ...(req.subject ? { subjects: [req.subject] } : {}) };
+  const scope = req.subject ? [req.subject] : (req.subjects ?? []);
+  const base = { classes: [req.cls], ...(scope.length ? { subjects: scope } : {}) };
   const perTopic = await Promise.all(req.topics.map(async (topic) => (await retrieve(topic, understand(topic), base, 5)).hits));
   const missing = req.topics.filter((_, i) => perTopic[i].length === 0);
   if (missing.length) {

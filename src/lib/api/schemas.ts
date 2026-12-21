@@ -41,6 +41,8 @@ export const PlanRequestBody = z
     minutes: z.number().int().min(10, "A class needs at least 10 minutes.").max(180, "Plan at most 180 minutes."),
     cls: z.union([z.literal(10), z.literal(12)]),
     subject: z.string().max(60).optional(),
+    /** The teacher's subjects for this class (from Settings); topics are looked for only in these. */
+    subjects: z.array(z.string().max(60)).max(20).optional(),
     language: z.enum(["en", "hi", "ta"]),
     resources: z.enum(["board", "everyday", "lab"]).default("board"),
     resources_note: z.string().trim().max(120, "Keep the list of things you have under 120 characters.").optional(),

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { encodeSession } from "@/lib/auth/session";
 import { consumeLpToken, lpConfig, sessionForLpUser } from "@/lib/integration/learningpanda";
-import { loadCatalog } from "@/lib/syllabus/catalog";
 import { EmbedExpired } from "@/components/embed-expired";
 import { EmbedShell } from "@/components/embed-shell";
 import { Planner } from "@/components/planner";
@@ -20,14 +19,12 @@ export default async function EmbedPlan({ searchParams }: { searchParams: Promis
   const result = consumeLpToken(sp.token);
   if (!result.ok) return <EmbedExpired reason={result.error} />;
   const session = sessionForLpUser(result.claims.sub, result.claims.name);
-  const catalog = loadCatalog();
-  const subjects = { "10": catalog["10"].map((s) => s.name), "12": catalog["12"].map((s) => s.name) };
   return (
     <EmbedShell session={encodeSession(session)} origins={lpConfig().embedOrigins} page="plan">
       <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
         <h1 className="font-display text-2xl font-extrabold">Class planner</h1>
         <p className="mb-5 mt-1 text-muted">How long is your class, and what will you teach today?</p>
-        <Planner subjects={subjects} defaults={plannerDefaults(session.id)} />
+        <Planner defaults={plannerDefaults(session.id)} />
       </main>
     </EmbedShell>
   );

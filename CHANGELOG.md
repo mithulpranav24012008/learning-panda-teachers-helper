@@ -2,6 +2,11 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Planner: no subject picker
+
+- The Class planner no longer has a subject dropdown. Subjects (and classes) are set only at sign-in and in Settings: the planner shows "Your subjects: … · Change in Settings", offers only the teacher's classes (a single class is shown as text), and looks for the topics only in the teacher's subjects for that class (`subjects` in `POST /api/plan`; a single `subject` is still accepted for the partner API).
+- E2E: the planner tests check there is no subject picker and that the saved subject is used.
+
 ## 21 Dec 2026 — One edition per book; microphone fix
 
 - **Chapter pickers show one edition**: the Homework and Test generators and the Workspace list only the edition in the Settings language (Hindi → Hindi edition; English, Tamil or both → English edition). A book with no counterpart in that language (e.g. Computerised Accounting, the Hindi and Sanskrit language books, French) is still shown; a chapter opened from the syllabus reader stays available. Shared rule in `src/lib/syllabus/editions.ts` (+3 unit tests).

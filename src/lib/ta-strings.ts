@@ -457,4 +457,5 @@ export const TA: Record<string, string> = {
   Title: "தலைப்பு",
   Save: "சேமி",
   Cancel: "ரத்து செய்",
+  "Your subjects": "உங்கள் பாடங்கள்",
 };

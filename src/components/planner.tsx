@@ -18,17 +18,17 @@ type Status =
 
 /** Class planner: how long the class is and today's topics → a full interactive session plan. */
 export function Planner({
-  subjects,
   defaults,
 }: {
-  subjects: Record<"10" | "12", string[]>;
   /** From the teacher's profile: their first class, subject (if one) and language, and their subjects per class. */
   defaults?: { cls: 10 | 12; subject: string; language: "en" | "hi" | "ta" | "both"; mySubjects: Record<"10" | "12", string[]> };
 }) {
+  // Classes and subjects come from Settings (or the first sign-in); the planner searches only those subjects.
   const mine = defaults?.mySubjects;
-  const mySubjectFor = (c: 10 | 12) => (mine?.[String(c) as "10" | "12"]?.length === 1 ? mine[String(c) as "10" | "12"][0] : "");
-  const [cls, setCls] = useState<10 | 12>(defaults?.cls ?? 10);
-  const [subject, setSubject] = useState(defaults?.subject ?? "");
+  const myClasses = ([10, 12] as const).filter((c) => (mine?.[String(c) as "10" | "12"]?.length ?? 0) > 0);
+  const classes: (10 | 12)[] = myClasses.length ? [...myClasses] : [10, 12];
+  const [cls, setCls] = useState<10 | 12>(defaults?.cls && classes.includes(defaults.cls) ? defaults.cls : classes[0]);
+  const mySubjects = mine?.[String(cls) as "10" | "12"] ?? [];
   const [minutes, setMinutes] = useState(40);
   const [topics, setTopics] = useState<string[]>([""]);
   // The language comes from Settings (or sign-in); there is no picker here.
@@ -53,7 +53,7 @@ export function Planner({
       const r = await apiFetch("/api/plan", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ topics: filled, minutes, cls, language, resources, ...(subject ? { subject } : {}), ...(resourcesNote.trim() ? { resources_note: resourcesNote.trim() } : {}) }),
+        body: JSON.stringify({ topics: filled, minutes, cls, language, resources, ...(mySubjects.length ? { subjects: mySubjects } : {}), ...(resourcesNote.trim() ? { resources_note: resourcesNote.trim() } : {}) }),
         signal: AbortSignal.timeout(150_000),
       });
       const data = await r.json().catch(() => null);
@@ -77,25 +77,27 @@ export function Planner({
         <div className="grid gap-5 md:grid-cols-2">
           <fieldset>
             <legend className="text-sm font-semibold text-ink">{L("Class", "कक्षा")}</legend>
-            <div className="mt-2 flex gap-2" role="radiogroup">
-              {([10, 12] as const).map((c) => (
-                <button key={c} type="button" role="radio" aria-checked={cls === c} onClick={() => (setCls(c), setSubject(mySubjectFor(c)))} className={pill(cls === c)}>
-                  {c}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <label className="flex flex-col gap-2 text-sm font-semibold text-ink">
-            {L("Subject (optional)", "विषय (वैकल्पिक)")}
-            <select value={subject} onChange={(e) => setSubject(e.target.value)} className="rounded-pill border border-line bg-surface px-4 py-2.5 font-normal">
-              <option value="">{L("Any subject", "कोई भी विषय")}</option>
-              {[...subjects[String(cls) as "10" | "12"]]
-                .sort((a, z) => Number(Boolean(mine?.[String(cls) as "10" | "12"]?.includes(z))) - Number(Boolean(mine?.[String(cls) as "10" | "12"]?.includes(a))))
-                .map((s) => (
-                  <option key={s} value={s}>{s}{mine?.[String(cls) as "10" | "12"]?.includes(s) ? " ★" : ""}</option>
+            {classes.length > 1 ? (
+              <div className="mt-2 flex gap-2" role="radiogroup">
+                {classes.map((c) => (
+                  <button key={c} type="button" role="radio" aria-checked={cls === c} onClick={() => setCls(c)} className={pill(cls === c)}>
+                    {c}
+                  </button>
                 ))}
-            </select>
-          </label>
+              </div>
+            ) : (
+              <p className="mt-2 font-semibold">{cls}</p>
+            )}
+          </fieldset>
+          <div className="flex flex-col gap-2 text-sm">
+            <span className="font-semibold text-ink">{L("Your subjects", "आपके विषय")}</span>
+            <p data-plan-subjects={mySubjects.join("|")}>
+              <span className="font-semibold">{mySubjects.length ? mySubjects.join(", ") : L("Any subject", "कोई भी विषय")}</span> ·{" "}
+              <a href="/settings" className="text-brand underline underline-offset-2">
+                {L("Change in Settings", "बदलें")}
+              </a>
+            </p>
+          </div>
 
           <fieldset>
             <legend className="text-sm font-semibold text-ink">{L("How long is the class?", "कक्षा कितनी देर की है?")}</legend>
