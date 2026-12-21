@@ -373,7 +373,6 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
   const [topics, setTopics] = useState<Record<string, string[]>>({});
   const [rows, setRows] = useState<Record<Format, Row>>(() => rowsFor(20));
   const [topicRows, setTopicRows] = useState<TopicRow[]>([]);
-  const [minutes, setMinutes] = useState(40);
   const [language, setLanguage] = useState<"en" | "hi" | "ta">(defaultLanguage);
   const page = usePageLang();
   const chooseLanguage = (l: "en" | "hi" | "ta") => {
@@ -397,7 +396,7 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
   // Questions by topic, for the chosen chapters and the kinds that are on.
   const plan = topicRows.filter((r) => chapters.includes(r.chapter));
   const overAssigned = chosen.some(([f, r]) => plan.reduce((n, t) => n + (t.counts[f] ?? 0), 0) > r.count);
-  const canSubmit = chapters.length > 0 && chosen.length > 0 && total <= 100 && minutes >= 10 && !overAssigned && status.state !== "loading";
+  const canSubmit = chapters.length > 0 && chosen.length > 0 && total <= 100 && !overAssigned && status.state !== "loading";
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -407,7 +406,7 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
       const topics = plan.filter((t) => (t.counts[format] ?? 0) > 0).map((t) => ({ chapter: t.chapter, ...(t.topic ? { topic: t.topic } : {}), count: t.counts[format]! }));
       return { format, count: r.count, marks: r.marks, easy: r.easy, challenging: r.challenging, ...(topics.length ? { topics } : {}) };
     });
-    setStatus(await post<TestResponse>("/api/test", { chapters, sections, minutes, topics: chosenTopics(topics, chapters), language }, language, "test"));
+    setStatus(await post<TestResponse>("/api/test", { chapters, sections, topics: chosenTopics(topics, chapters), language }, language, "test"));
   };
 
   const th = "px-1 py-2 text-center text-xs font-bold uppercase tracking-wide text-muted";
@@ -429,10 +428,7 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
               <button
                 key={m}
                 type="button"
-                onClick={() => {
-                  setRows((rs) => rowsFor(m, rs));
-                  setMinutes(m <= 10 ? 20 : m <= 25 ? 45 : m <= 40 ? 90 : 180);
-                }}
+                onClick={() => setRows((rs) => rowsFor(m, rs))}
                 className={pill(false)}
               >
                 {m} {L("marks", "अंक")}
@@ -529,12 +525,6 @@ export function TestGenerator({ groups, defaultLanguage }: { groups: ChapterGrou
         {overAssigned && <p className="-mt-3 text-sm text-danger">{L("More questions are assigned to topics than that kind has. Lower a topic's count or raise the kind's.", "किसी प्रकार के प्रश्नों से अधिक प्रश्न विषयों को दिए गए हैं। विषय की संख्या घटाएँ या उस प्रकार की बढ़ाएँ।")}</p>}
 
         <div className="flex flex-wrap gap-6">
-          <Field label={L("Time", "समय")}>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="number" min={10} max={180} value={minutes} onChange={(e) => setMinutes(Math.round(Number(e.target.value) || 0))} className="w-20 rounded-pill border border-line bg-surface px-3 py-2 text-center" aria-label={L("Test time in minutes", "परीक्षा का समय (मिनट)")} />
-              {L("minutes", "मिनट")}
-            </label>
-          </Field>
           <Field label={L("Language", "भाषा")}>
             {(["en", "hi", "ta"] as const).map((l) => (
               <button key={l} type="button" aria-pressed={language === l} onClick={() => chooseLanguage(l)} className={pill(language === l)}>

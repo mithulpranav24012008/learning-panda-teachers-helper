@@ -47,7 +47,8 @@ export interface TestRequest {
   chapters: string[];
   /** The kinds of question, in paper order: how many, marks each, and the easy/challenging split (the rest medium). */
   sections: TestSectionRequest[];
-  minutes: number;
+  /** Optional: printed in the paper's header when given. */
+  minutes?: number;
   topics?: Record<string, string[]>;
   language: "en" | "hi" | "ta";
 }
@@ -415,7 +416,7 @@ export async function runTest(req: TestRequest): Promise<TestResponse | AssessEr
     `CHAPTERS: ${chapterList(sources, req.chapters).map((c) => `${c.title} (Class ${c.class} ${c.subject})${topicNames(c.key, req.topics?.[c.key]) ? ` — ONLY these topics: ${topicNames(c.key, req.topics?.[c.key])}` : ""}`).join("; ")}`,
     ...(Object.values(req.topics ?? {}).some((t) => t.length) ? ["Set questions only on the topics listed for each chapter (the whole chapter where none are listed)."] : []),
     `TOTAL MARKS: ${total}`,
-    `DURATION: ${req.minutes} minutes`,
+    ...(req.minutes ? [`DURATION: ${req.minutes} minutes`] : []),
     `PAPER STRUCTURE (follow exactly: one section per line, in this order, with exactly this many questions and exactly this difficulty split; label each question's difficulty; the marks are set from this):`,
     ...sections.map(
       (s, i) =>

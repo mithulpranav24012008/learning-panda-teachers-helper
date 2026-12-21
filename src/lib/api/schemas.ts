@@ -100,7 +100,8 @@ export const TestRequestBody = z
       .min(1, "Pick at least one kind of question.")
       .max(6)
       .refine((ss) => ss.reduce((a, x) => a + x.count * x.marks, 0) <= 100, { message: "Keep the paper at 100 marks or less." }),
-    minutes: z.number().int().min(10).max(180),
+    /** Optional: the paper's duration, printed in its header when given. */
+    minutes: z.number().int().min(10).max(180).optional(),
     topics: TopicChoice,
     language: z.enum(["en", "hi", "ta"]),
   })

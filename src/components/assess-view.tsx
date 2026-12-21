@@ -189,7 +189,7 @@ export function TestView({ res }: { res: TestResponse }) {
   const text = () => {
     let k = 0;
     return [
-      `${t.title}\nClass ${cls} · ${subject} · ${res.request.minutes} min · Max. marks ${total}`,
+      `${t.title}\nClass ${cls} · ${subject}${res.request.minutes ? ` · ${res.request.minutes} min` : ""} · Max. marks ${total}`,
       ...t.general_instructions.map((g) => `• ${g}`),
       ...t.sections.flatMap((s) => [
         `\n${s.name}: ${s.title}`,
@@ -216,7 +216,13 @@ export function TestView({ res }: { res: TestResponse }) {
             {L(ui, "Class", "कक्षा")} {cls} · {subject}
           </p>
           <div className="mt-2 flex justify-between text-sm font-semibold">
-            <span>{L(ui, "Time", "समय")}: {res.request.minutes} {L(ui, "minutes", "मिनट")}</span>
+            {res.request.minutes ? (
+              <span>
+                {L(ui, "Time", "समय")}: {res.request.minutes} {L(ui, "minutes", "मिनट")}
+              </span>
+            ) : (
+              <span />
+            )}
             <span>{L(ui, "Maximum marks", "पूर्णांक")}: {total}</span>
           </div>
         </header>
