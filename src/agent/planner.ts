@@ -28,6 +28,8 @@ export interface PlanRequest {
   cls: 10 | 12;
   subject?: string;
   /** The teacher's subjects for this class (from Settings), used when no single subject is given. */
+  chapters?: string[];
+  topic_ids?: Record<string, string[]>;
   subjects?: string[];
   language: "en" | "hi" | "ta";
   /** What the teacher has in class; defaults to the blackboard only. */
@@ -54,6 +56,9 @@ export interface PlanResponse {
     ms: number;
     minutes: number;
     topics: string[];
+    /** The ticked chapters and topics, when the plan was made from the picker (used for its homework). */
+    chapters?: string[];
+    topic_ids?: Record<string, string[]>;
     resources?: ResourceLevel;
     grounding: { claims: number; unsupported: number | null };
   };
@@ -237,6 +242,8 @@ export async function runPlanner(req: PlanRequest): Promise<PlanResponse | Refus
       ms: Date.now() - t0,
       minutes: req.minutes,
       topics: req.topics,
+      ...(req.chapters?.length ? { chapters: req.chapters } : {}),
+      ...(req.topic_ids && Object.keys(req.topic_ids).length ? { topic_ids: req.topic_ids } : {}),
       resources: req.resources ?? "board",
       grounding: { claims: check.claims.length, unsupported: check.skipped ? null : check.unsupported.length },
     },

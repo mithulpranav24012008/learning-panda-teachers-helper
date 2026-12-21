@@ -485,4 +485,6 @@ export const TA: Record<string, string> = {
   "Today, in this order": "இன்று, இந்த வரிசையில்",
   "Today's topics": "இன்றைய தலைப்புகள்",
   "Plan at most 5 topics in one class. Untick some.": "ஒரு வகுப்பில் அதிகபட்சம் 5 தலைப்புகள். சிலவற்றை நீக்குங்கள்.",
+  "Generate homework": "வீட்டுப்பாடம் உருவாக்கு",
+  "Generating homework…": "வீட்டுப்பாடம் உருவாகிறது…",
 };

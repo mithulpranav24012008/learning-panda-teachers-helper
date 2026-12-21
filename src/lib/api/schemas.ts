@@ -46,6 +46,9 @@ export const PlanRequestBody = z
     language: z.enum(["en", "hi", "ta"]),
     resources: z.enum(["board", "everyday", "lab"]).default("board"),
     resources_note: z.string().trim().max(120, "Keep the list of things you have under 120 characters.").optional(),
+    /** The chapters and topics the teacher ticked (kept with the plan, for its homework). */
+    chapters: z.array(z.string().regex(/^[a-z]{4,5}\d:\d{1,2}$/)).max(5).optional(),
+    topic_ids: z.record(z.string().regex(/^[a-z]{4,5}\d:\d{1,2}$/), z.array(z.string().regex(/^\d{1,2}(\.\d{1,2}){0,2}$/)).max(30)).optional(),
   })
   .strict();
 

@@ -183,8 +183,14 @@ test("the class planner makes a timed plan for the class length and topics", asy
   // Homework on the planned topics, made from the plan.
   const hw = page.getByRole("region", { name: "Homework for this lesson" });
   await expect(hw).toContainText("Resistors in Series (Electricity)");
-  await hw.getByRole("button", { name: "Make homework" }).click();
+  await hw.getByRole("button", { name: "Generate homework" }).click();
   await expect(page.getByRole("button", { name: "Show answer key" })).toBeVisible({ timeout: 150_000 });
+
+  // After the class: the plan saved in History has the same homework card.
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "History" }).click();
+  await page.getByRole("main").getByRole("listitem").filter({ hasText: "35 min:" }).first().getByRole("link").first().click();
+  await expect(page.getByRole("heading", { name: "Saved class plan" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Homework for this lesson" }).getByRole("button", { name: "Generate homework" })).toBeVisible();
 });
 
 test("the homework generator makes a sheet with an answer key for the teacher's chapters", async () => {

@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { KitResponse } from "@/agent/types";
 import type { PlanResponse } from "@/agent/planner";
 import { PlanView } from "./plan-view";
+import { PlanHomework } from "./plan-homework";
 import type { HomeworkResponse, TestResponse } from "@/agent/assess";
 import { HomeworkView, TestView } from "./assess-view";
 import { KitView } from "./kit-view";
@@ -31,7 +32,11 @@ export function SavedKit({ id, res, rating, query }: { id: string; res: KitRespo
   return (
     <div className="flex flex-col gap-4">
       {res.kind === "plan" ? (
-        <PlanView res={res} />
+        <>
+          <PlanView res={res} />
+          {/* After the class: homework on the planned topics. */}
+          <PlanHomework plan={res} language={res.plan.language} />
+        </>
       ) : res.kind === "homework" ? (
         <HomeworkView res={res} />
       ) : res.kind === "test" ? (

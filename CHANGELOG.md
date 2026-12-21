@@ -2,6 +2,12 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 21 Dec 2026 — Planner: "Generate homework", also after the class
+
+- The homework card under a plan ("Homework for this lesson": number of questions, easy, challenging, medium shown) has a **Generate homework** button and is now its own component (`src/components/plan-homework.tsx`).
+- The plan now keeps the ticked chapters and topics (`chapters`, `topic_ids` in `POST /api/plan`, echoed in `meta`), so **a plan opened from History has the same card**: after taking the class, the teacher opens the plan and generates homework for exactly the planned topics. Plans saved earlier fall back to the chapters their facts came from.
+- E2E: the planner test generates the homework, then opens the saved plan from History and finds the card.
+
 ## 21 Dec 2026 — Planner: tick topics instead of typing
 
 - Today's topics are now **ticked**, not typed: the same chapter picker as the Homework and Test generators (chapters of the teacher's subjects for the class, then "Choose topics" to tick topics and subtopics; a chapter with nothing ticked is planned as a whole). Up to 5; a "Today, in this order" list shows what the plan is for, e.g. "Ohm’s Law (Electricity)". The type-ahead suggestion box is gone.
