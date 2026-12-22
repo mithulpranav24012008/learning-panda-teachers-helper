@@ -22,7 +22,7 @@ const DIR = path.join(process.cwd(), "data", "answers", "out");
 const Answer = z.object({
   id: z.string().regex(/^[a-z]{4,5}\d-\d{2}-[xe]\d{3}$/),
   language: z.enum(["en", "hi", "ta"]),
-  steps: z.array(z.object({ part: z.string().max(160), lines: z.array(z.string().min(1).max(1500)).min(1).max(40) })).min(1).max(30),
+  steps: z.array(z.object({ part: z.string().max(160), lines: z.array(z.string().min(1).max(1500)).min(1).max(60) })).min(1).max(80),
   final_answer: z.string().min(1).max(3000),
   status: z.enum(["matches_book", "verified", "needs_review"]),
   note: z.string().max(600).optional().default(""),
