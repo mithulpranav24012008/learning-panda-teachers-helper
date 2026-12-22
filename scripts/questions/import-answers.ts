@@ -13,6 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { appDb } from "../../src/lib/app-db";
 import { getQuestion, saveSolution } from "../../src/lib/questions/store";
 import { pick } from "../../src/lib/ui-text";
 
@@ -69,6 +70,17 @@ function normalise(raw: unknown): unknown {
 }
 
 function main() {
+  appDb().exec("BEGIN");
+  try {
+    run();
+    appDb().exec("COMMIT");
+  } catch (e) {
+    appDb().exec("ROLLBACK");
+    throw e;
+  }
+}
+
+function run() {
   if (!fs.existsSync(DIR)) throw new Error(`No answers yet in ${DIR}`);
   let ok = 0;
   const bad: string[] = [];
