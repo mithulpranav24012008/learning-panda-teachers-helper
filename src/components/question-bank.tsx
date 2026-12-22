@@ -108,25 +108,9 @@ export function QuestionBank({ groups, language, initial }: { groups: ChapterGro
 
 function QuestionCard({ item, language }: { item: Item; language: Lang }) {
   const L = (en: string, hi: string) => pick(language, en, hi);
-  const [solution, setSolution] = useState<Solution | null>(item.solution);
-  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
-  const [error, setError] = useState("");
+  const solution = item.solution;
   const pdf = item.page ? chapterPdfUrl(item.book_code, item.chapter, item.page) : chapterPdfUrl(item.book_code, item.chapter);
   const label = item.kind === "example" ? pick(language, `Example ${item.number}`, `उदाहरण ${item.number}`) : `${item.exercise} · ${pick(language, `Q${item.number}`, `प्रश्न ${item.number}`)}`;
-
-  const solve = async () => {
-    setState("loading");
-    setError("");
-    const r = await apiFetch(`/api/questions/${item.id}/solve`, { method: "POST", signal: AbortSignal.timeout(180_000) }).catch(() => null);
-    const d = r ? await r.json().catch(() => null) : null;
-    if (r?.ok && d?.solution) {
-      setSolution(d.solution);
-      setState("idle");
-    } else {
-      setError(d?.message ?? L("The solution could not be made. Please try again.", "हल नहीं बन सका। फिर से कोशिश करें।"));
-      setState("error");
-    }
-  };
 
   return (
     <li className="rounded-card border border-card-border bg-card p-5 shadow-card" aria-label={label} data-question-id={item.id}>
@@ -155,21 +139,9 @@ function QuestionCard({ item, language }: { item: Item; language: Lang }) {
       {solution ? (
         <SolutionView solution={solution} language={language} />
       ) : (
-        // Answers are prepared in advance (npm run questions:solve); a question not reached yet can be solved now.
-        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-line px-4 py-3">
-          <span className="text-sm text-muted" data-solution-pending>
-            {L("The answer is being prepared.", "उत्तर तैयार किया जा रहा है।")}
-          </span>
-          <button type="button" onClick={solve} disabled={state === "loading"} className="rounded-pill border border-line bg-card px-4 py-1.5 text-sm font-semibold hover:border-brand disabled:opacity-50">
-            {state === "loading" ? L("Solving and checking…", "हल और जाँच हो रही है…") : L("Solve it now", "अभी हल करें")}
-          </button>
-          {state === "loading" && <span className="text-xs text-muted">{L("Reading the page, solving, then checking with a second solution… about 10–30 seconds.", "पृष्ठ पढ़कर हल, फिर दूसरे हल से जाँच… लगभग 10–30 सेकंड।")}</span>}
-          {state === "error" && (
-            <span role="alert" className="text-sm text-danger">
-              {error}
-            </span>
-          )}
-        </div>
+        <p className="mt-3 rounded-xl border border-dashed border-line px-4 py-3 text-sm text-muted" data-solution-pending>
+          {L("The answer to this question is not added yet.", "इस प्रश्न का उत्तर अभी जोड़ा नहीं गया है।")}
+        </p>
       )}
     </li>
   );

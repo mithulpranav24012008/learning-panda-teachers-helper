@@ -491,8 +491,8 @@ export const TA: Record<string, string> = {
 
   // Book questions
   "Book questions": "நூல் வினாக்கள்",
-  "The exercise questions and worked examples of your chapters, each with its step-by-step answer: written from the book page, checked by a second solution and against the book's answer where it prints one.":
-    "உங்கள் அத்தியாயங்களின் பயிற்சி வினாக்களும் தீர்க்கப்பட்ட எடுத்துக்காட்டுகளும், ஒவ்வொன்றும் படிப்படியான விடையுடன்: நூலின் பக்கத்திலிருந்து எழுதப்பட்டு, இரண்டாவது தீர்வாலும், நூல் விடை தரும் இடங்களில் அதனுடனும் சரிபார்க்கப்பட்டது.",
+  "The exercise questions and worked examples of your chapters, each with its step-by-step answer, checked against the book's own answer where it prints one.":
+    "உங்கள் அத்தியாயங்களின் பயிற்சி வினாக்களும் தீர்க்கப்பட்ட எடுத்துக்காட்டுகளும், ஒவ்வொன்றும் படிப்படியான விடையுடன்; நூல் விடை தரும் இடங்களில் அதனுடன் சரிபார்க்கப்பட்டது.",
   "Search the book questions": "நூல் வினாக்களைத் தேடு",
   "e.g. resistors in parallel, quadratic zeroes, Exercise 2.2": "எ.கா. பக்க இணைப்பில் மின்தடையங்கள், இருபடி பூஜ்யங்கள், பயிற்சி 2.2",
   "All my chapters": "என் எல்லா அத்தியாயங்களும்",
@@ -525,4 +525,5 @@ export const TA: Record<string, string> = {
   "an independent solution got": "தனித் தீர்வின் விடை",
   "The answer is being prepared.": "விடை தயாராகிறது.",
   "Solve it now": "இப்போதே தீர்",
+  "The answer to this question is not added yet.": "இந்த வினாவின் விடை இன்னும் சேர்க்கப்படவில்லை.",
 };

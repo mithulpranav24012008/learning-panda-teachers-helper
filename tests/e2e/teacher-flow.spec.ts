@@ -208,10 +208,9 @@ test("book questions: search the exercises and open a checked step-by-step solut
   const card = page.locator('[data-question-id="jesc1-11-x006"]');
   await expect(card).toBeVisible();
   await expect(card.getByRole("link", { name: /Open page \d+/ })).toHaveAttribute("href", /jesc111\.pdf#page=\d+/);
-  const existing = card.locator("[data-solution-status]");
-  // Answers are prepared in advance; one not reached yet can be solved on the spot.
-  if (!(await existing.count())) await card.getByRole("button", { name: "Solve it now" }).click();
-  await expect(card.locator("[data-solution-status]")).toHaveAttribute("data-solution-status", /matches_book|verified/, { timeout: 150_000 });
+  // The answer is written in advance and shown directly (no generating on the page).
+  await expect(card.getByRole("button", { name: /Solve/ })).toHaveCount(0);
+  await expect(card.locator("[data-solution-status]")).toHaveAttribute("data-solution-status", /matches_book|verified/);
   await expect(card.getByRole("region", { name: "Step-by-step solution" })).toContainText("4");
   // Worked examples show the book's own solution.
   await page.getByLabel("Search the book questions").fill("");
