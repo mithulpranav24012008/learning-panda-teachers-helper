@@ -21,7 +21,7 @@ const DIR = path.join(process.cwd(), "data", "answers", "out");
 const Answer = z.object({
   id: z.string().regex(/^[a-z]{4,5}\d-\d{2}-[xe]\d{3}$/),
   language: z.enum(["en", "hi", "ta"]),
-  steps: z.array(z.object({ part: z.string().max(40), lines: z.array(z.string().min(1).max(1500)).min(1).max(40) })).min(1).max(30),
+  steps: z.array(z.object({ part: z.string().max(160), lines: z.array(z.string().min(1).max(1500)).min(1).max(40) })).min(1).max(30),
   final_answer: z.string().min(1).max(3000),
   status: z.enum(["matches_book", "verified", "needs_review"]),
   note: z.string().max(600).optional().default(""),
@@ -36,16 +36,47 @@ function defaultNote(status: string, kind: string, language: string): string {
   return pick(language, "Check before use.", "उपयोग से पहले जाँचें।");
 }
 
+/** Answers, one JSON object each; an object that runs over several lines is joined. */
+function records(text: string): unknown[] {
+  const out: unknown[] = [];
+  let buf = "";
+  for (const line of text.split("\n")) {
+    if (!line.trim() && !buf) continue;
+    buf = buf ? `${buf}\n${line}` : line;
+    try {
+      out.push(JSON.parse(buf));
+      buf = "";
+    } catch {
+      /* keep joining */
+    }
+  }
+  if (buf.trim()) out.push(buf); // left over: reported as invalid
+  return out;
+}
+
+/** Parts written inside a step's lines as [label, [lines]] become steps of their own. */
+function normalise(raw: unknown): unknown {
+  const r = raw as { steps?: { part?: string; lines?: unknown[] }[] };
+  if (!r || typeof r !== "object" || !Array.isArray(r.steps)) return raw;
+  const steps: { part: string; lines: string[] }[] = [];
+  for (const s of r.steps) {
+    const flat = (s.lines ?? []).filter((x): x is string => typeof x === "string");
+    if (flat.length) steps.push({ part: s.part ?? "", lines: flat });
+    for (const x of s.lines ?? [])
+      if (Array.isArray(x) && x.length === 2 && Array.isArray(x[1])) steps.push({ part: String(x[0]), lines: x[1].map(String) });
+  }
+  return { ...r, steps };
+}
+
 function main() {
   if (!fs.existsSync(DIR)) throw new Error(`No answers yet in ${DIR}`);
   let ok = 0;
   const bad: string[] = [];
   for (const f of fs.readdirSync(DIR).filter((n) => n.endsWith(".jsonl")).sort()) {
-    const lines = fs.readFileSync(path.join(DIR, f), "utf8").split("\n").filter((l) => l.trim());
-    for (const [i, line] of lines.entries()) {
+    for (const [i, raw] of records(fs.readFileSync(path.join(DIR, f), "utf8")).entries()) {
       let a: z.infer<typeof Answer>;
       try {
-        a = Answer.parse(JSON.parse(line));
+        a = Answer.parse(normalise(raw));
       } catch (e) {
         bad.push(`${f}:${i + 1} ${(e as Error).message.slice(0, 120).replace(/\s+/g, " ")}`);
         continue;

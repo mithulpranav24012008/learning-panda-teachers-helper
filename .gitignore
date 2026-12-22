@@ -44,7 +44,11 @@ next-env.d.ts
 !.env.example
 
 # generated data and indexes (rebuilt with `npm run ingest`)
-/data/
+/data/*
+!/data/answers/
+/data/answers/*
+!/data/answers/out/
+!/data/answers/INSTRUCTIONS.md
 
 # local agent runs
 /eval/runs/
