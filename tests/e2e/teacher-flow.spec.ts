@@ -201,6 +201,23 @@ test("the class planner makes a timed plan for the class length and topics", asy
   await expect(page.getByRole("region", { name: "Homework for this lesson" }).getByRole("button", { name: "Generate homework" })).toBeVisible();
 });
 
+test("book questions: search the exercises and open a checked step-by-step solution", async () => {
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Book questions" }).click();
+  await expect(page).toHaveURL(/\/questions$/);
+  await page.getByLabel("Search the book questions").fill("176 resistors");
+  const card = page.locator('[data-question-id="jesc1-11-x006"]');
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("link", { name: /Open page \d+/ })).toHaveAttribute("href", /jesc111\.pdf#page=\d+/);
+  const existing = card.locator("[data-solution-status]");
+  if (!(await existing.count())) await card.getByRole("button", { name: "Step-by-step solution" }).click();
+  await expect(card.locator("[data-solution-status]")).toHaveAttribute("data-solution-status", /matches_book|verified/, { timeout: 150_000 });
+  await expect(card.getByRole("region", { name: "Step-by-step solution" })).toContainText("4");
+  // Worked examples show the book's own solution.
+  await page.getByLabel("Search the book questions").fill("");
+  await page.getByRole("button", { name: "Worked examples" }).click();
+  await expect(page.locator("[data-question-id]").first().getByText("Solution from the book")).toBeVisible();
+});
+
 test("the old Homework generator link opens the planner, which makes the homework now", async () => {
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Homework generator" })).toHaveCount(0);
   await page.goto("/homework");

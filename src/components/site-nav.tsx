@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/plan", label: "Planner", hi: "कक्षा योजना" },
   { href: "/test", label: "Test generator", hi: "परीक्षा निर्माता" },
   { href: "/syllabus", label: "Syllabus", hi: "पाठ्यक्रम" },
+  { href: "/questions", label: "Book questions", hi: "पुस्तक के प्रश्न" },
   { href: "/history", label: "History", hi: "इतिहास" },
   { href: "/notes", label: "Notes", hi: "नोट्स" },
   { href: "/about", label: "About", hi: "परिचय" },

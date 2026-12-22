@@ -2,6 +2,14 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 22 Dec 2026 — Book questions with checked step-by-step solutions
+
+- **Book questions** tab (`/questions`): every book-back question and worked example of the teacher's chapters, with a search bar (keyword index over the question, the book's solution, chapter and exercise), a chapter filter and Exercises / Worked examples. Each card shows the exercise and number, the chapter, and a link that opens the PDF at the question's page.
+- **Index** (`npm run ingest:questions`): `scripts/ingest/questions.py` finds questions in each chapter's text from exercise headings (EXERCISE 2.1, Exercises, Intext Questions, Understanding the Text, अभ्यास, प्रश्नावली…, also when they appear inline), from the block after a summary (Science's end-of-chapter exercises) and from in-text question boxes; splits them by number (Devanagari digits too); and takes worked examples ("Example 2 :", "Example 1.1", "उदाहरण 3 :") with the book's solution. `build-questions.ts` adds a `questions` table and `questions_fts` to the search database. 3,854 exercise questions and 908 worked examples from 426 of 721 chapters.
+- **Solutions** (`src/lib/questions/solve.ts`, `POST /api/questions/:id/solve`): Gemini gets the chapter PDF (local copy or a cached download from NCERT/CBSE) and the question's page, exercise, number and first words, and writes the solution part by part (prompts/system/solve.md). A second, different model solves it independently and compares (prompts/system/check-solution.md), also against NCERT's printed answers section or the example's book solution; on disagreement the solution is rewritten once with the problem, then checked again. Status: verified and matches the book / verified / check before use (with what was wrong). Saved per question and language (`question_solutions` in app.db) and shared; 20 new solutions per teacher per 10 minutes.
+- Live checks: Science "How many 176 Ω resistors…" → 4 (matches NCERT's answer); Maths Exercise 2.2 Q1 all six parts (match the printed answers); a worked example (matches the book's solution); a Physical Education question (verified; no printed answer).
+- Tests: +4 unit tests (215); e2e searches "176 resistors", opens the checked solution and a worked example's book solution.
+
 ## 21 Dec 2026 — Homework generator merged into the planner
 
 - The separate **Homework generator** tab and page are gone: homework is made in the Class planner (for the ticked topics, right after the plan or later from the saved plan in History). `/homework` redirects to `/plan`; `POST /api/homework` is unchanged (the planner uses it).
