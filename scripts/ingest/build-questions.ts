@@ -12,11 +12,27 @@ import { FTS_DB, PROCESSED_DIR } from "./paths";
 import { FTS_TOKENIZER } from "../../src/lib/search/fts-schema";
 
 const FILE = path.join(PROCESSED_DIR, "questions.jsonl");
+/** Entries that are not questions or repeat another (data/answers/exclude.json), and corrected question text where the extracted text was wrong (data/answers/question-fixes.json). */
+const EXCLUDE = path.join(process.cwd(), "data", "answers", "exclude.json");
+const FIXES = path.join(process.cwd(), "data", "answers", "question-fixes.json");
+
+function readJson<T>(file: string, fallback: T): T {
+  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as T) : fallback;
+}
 
 function main() {
   if (!fs.existsSync(FILE)) throw new Error("Run `python3 -I scripts/ingest/questions.py` first.");
   if (!fs.existsSync(FTS_DB)) throw new Error("Run `npm run ingest:fts` first.");
-  const rows = fs.readFileSync(FILE, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  const ex = readJson<{ not_a_question?: string[]; duplicate?: string[] }>(EXCLUDE, {});
+  const skip = new Set([...(ex.not_a_question ?? []), ...(ex.duplicate ?? [])]);
+  const fixes = readJson<Record<string, string>>(FIXES, {});
+  const rows = fs
+    .readFileSync(FILE, "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => JSON.parse(l))
+    .filter((r) => !skip.has(r.id))
+    .map((r) => (typeof fixes[r.id] === "string" && fixes[r.id].trim() ? { ...r, text: fixes[r.id].trim() } : r));
   const db = new Database(FTS_DB);
   db.exec(`
     DROP TABLE IF EXISTS questions_fts;

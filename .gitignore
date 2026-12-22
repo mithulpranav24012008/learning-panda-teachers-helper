@@ -49,6 +49,8 @@ next-env.d.ts
 /data/answers/*
 !/data/answers/out/
 !/data/answers/INSTRUCTIONS.md
+!/data/answers/exclude.json
+!/data/answers/question-fixes.json
 
 # local agent runs
 /eval/runs/

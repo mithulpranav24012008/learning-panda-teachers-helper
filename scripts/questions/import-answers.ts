@@ -18,6 +18,7 @@ import { getQuestion, saveSolution } from "../../src/lib/questions/store";
 import { pick } from "../../src/lib/ui-text";
 
 const DIR = path.join(process.cwd(), "data", "answers", "out");
+const EXCLUDE = path.join(process.cwd(), "data", "answers", "exclude.json");
 
 const Answer = z.object({
   id: z.string().regex(/^[a-z]{4,5}\d-\d{2}-[xe]\d{3}$/),
@@ -33,7 +34,7 @@ function defaultNote(status: string, kind: string, language: string): string {
     return kind === "example"
       ? pick(language, "Checked: matches the book's own solution.", "जाँचा गया: पुस्तक के अपने हल से मेल खाता है।")
       : pick(language, "Checked: matches NCERT's printed answer.", "जाँचा गया: NCERT के छपे उत्तर से मेल खाता है।");
-  if (status === "verified") return pick(language, "Checked by working it out again (the book prints no answer for this question).", "दोबारा हल करके जाँचा गया (पुस्तक में इस प्रश्न का उत्तर नहीं छपा है)।");
+  if (status === "verified") return pick(language, "Checked against the chapter text (the book prints no answer for this question).", "अध्याय के पाठ से जाँचा गया (पुस्तक में इस प्रश्न का उत्तर नहीं छपा है)।");
   return pick(language, "Check before use.", "उपयोग से पहले जाँचें।");
 }
 
@@ -84,6 +85,11 @@ function run() {
   if (!fs.existsSync(DIR)) throw new Error(`No answers yet in ${DIR}`);
   let ok = 0;
   const bad: string[] = [];
+  // Entries left out of the question bank (not questions, or repeats): skip them and drop any old answers.
+  const ex = fs.existsSync(EXCLUDE) ? (JSON.parse(fs.readFileSync(EXCLUDE, "utf8")) as { not_a_question?: string[]; duplicate?: string[] }) : {};
+  const skip = new Set([...(ex.not_a_question ?? []), ...(ex.duplicate ?? [])]);
+  const drop = appDb().prepare("DELETE FROM question_solutions WHERE question_id = ?");
+  for (const id of skip) drop.run(id);
   for (const f of fs.readdirSync(DIR).filter((n) => n.endsWith(".jsonl")).sort()) {
     for (const [i, raw] of records(fs.readFileSync(path.join(DIR, f), "utf8")).entries()) {
       let a: z.infer<typeof Answer>;
@@ -93,6 +99,7 @@ function run() {
         bad.push(`${f}:${i + 1} ${(e as Error).message.slice(0, 120).replace(/\s+/g, " ")}`);
         continue;
       }
+      if (skip.has(a.id)) continue;
       const q = getQuestion(a.id);
       if (!q) {
         bad.push(`${f}:${i + 1} unknown id ${a.id}`);

@@ -2,6 +2,14 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 23 Dec 2026 — Every book question now has its answer
+
+- **All 4,614 questions and worked examples in the bank have a written answer**, shown directly on the Book questions page: 1,753 match the book's own answer (NCERT's printed answers or the worked example's solution), 2,755 are verified against the chapter text (numbers recomputed), and 106 are marked "Check before use" with the reason (usually a misprint in the book, a figure that could not be read, or a fact the chapter does not give).
+- Written by Claude subagents chunk by chunk (96 chunks of up to 80 questions) following `data/answers/INSTRUCTIONS.md`, which now requires reading the chapter text first (the readable `content.md` is used for Hindi books whose PDF font is garbled). Chunks first written without the chapter text (Class 10 Hindi Kshitij and Kritika, Class 12 Biotechnology) were re-checked against it and corrected.
+- **Clean-up:** the extractor had picked up 110 entries that are not questions (chapter summaries, headings, table rows, author introductions) and 38 repeated entries. They are listed in `data/answers/exclude.json` and left out of the question bank by `scripts/ingest/build-questions.ts`; the importer skips them and removes any old answers. 15 entries whose stored text was a reference list or a summary sentence get the book's question text from `data/answers/question-fixes.json`.
+- `scripts/questions/import-answers.ts` accepts answers that span several lines or put parts inside steps, runs in one transaction (under a second), and allows up to 80 parts for merged questions. `scripts/questions/export-tasks.py` rebuilds the task files.
+- Verified answers now say "Checked against the chapter text" instead of "Checked by working it out again".
+
 ## 22 Dec 2026 — Book question answers: Hindi-medium Class 12 Maths and Physics
 
 - Added 504 answers written by Claude for the seven chunks that had none yet: Ganit Part I (lhmh1-1, 1-2, 1-3), Ganit Part II (lhmh2-1, 2-2, 2-3) and Bhautiki Part I worked examples (lhph1-1). All in Hindi, numbers recomputed with Python.
