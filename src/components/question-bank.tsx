@@ -155,13 +155,13 @@ function QuestionCard({ item, language }: { item: Item; language: Lang }) {
       {solution ? (
         <SolutionView solution={solution} language={language} />
       ) : (
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={solve} disabled={state === "loading"} className="btn-primary rounded-pill px-5 py-2 text-sm font-bold disabled:opacity-50">
-            {state === "loading"
-              ? L("Solving and checking…", "हल और जाँच हो रही है…")
-              : item.kind === "example"
-                ? L("Explain step by step", "चरणबद्ध समझाइए")
-                : L("Step-by-step solution", "चरणबद्ध हल")}
+        // Answers are prepared in advance (npm run questions:solve); a question not reached yet can be solved now.
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-line px-4 py-3">
+          <span className="text-sm text-muted" data-solution-pending>
+            {L("The answer is being prepared.", "उत्तर तैयार किया जा रहा है।")}
+          </span>
+          <button type="button" onClick={solve} disabled={state === "loading"} className="rounded-pill border border-line bg-card px-4 py-1.5 text-sm font-semibold hover:border-brand disabled:opacity-50">
+            {state === "loading" ? L("Solving and checking…", "हल और जाँच हो रही है…") : L("Solve it now", "अभी हल करें")}
           </button>
           {state === "loading" && <span className="text-xs text-muted">{L("Reading the page, solving, then checking with a second solution… about 10–30 seconds.", "पृष्ठ पढ़कर हल, फिर दूसरे हल से जाँच… लगभग 10–30 सेकंड।")}</span>}
           {state === "error" && (

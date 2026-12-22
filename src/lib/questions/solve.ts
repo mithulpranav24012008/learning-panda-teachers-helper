@@ -107,38 +107,21 @@ async function either<T>(first: string, second: string, run: (model: string) => 
 
 export class SolveError extends Error {}
 
-export async function solveQuestion(id: string, language: "en" | "hi" | "ta"): Promise<Solution> {
-  const cached = savedSolution(id, language);
-  if (cached) return cached;
-  const q = getQuestion(id);
-  if (!q) throw new SolveError("This question is not in the library.");
-  const pdf = await chapterPdf(q);
-  if (!pdf) throw new SolveError("The chapter's PDF could not be loaded from NCERT. Please try again later.");
-  const file = await pdfPart(pdf);
-  const reference = q.kind === "example" ? `The book's own worked solution (extracted text):\n${q.book_solution ?? ""}` : bookAnswers(q.book_code) ? `NCERT's printed answers section for this book (extracted text; find this chapter and question if listed):\n${bookAnswers(q.book_code)}` : "";
+type Solved = z.infer<typeof Steps>;
+type Checked = z.infer<typeof Check>;
 
-  const solveParts = (feedback?: string) => [
-    file,
-    { text: `${where(q)}\nOUTPUT LANGUAGE: ${LANG[language]}${feedback ? `\n\nA checker found a problem with your earlier solution: ${feedback}\nWrite a corrected solution.` : ""}` },
-  ];
-  const checkParts = (s: z.infer<typeof Steps>) => [
-    file,
-    { text: `${where(q)}\n\nPROPOSED SOLUTION:\n${s.steps.map((p) => `${p.part ? `${p.part} ` : ""}${p.lines.join(" | ")}`).join("\n")}\nFINAL ANSWER: ${s.final_answer}\n\n${reference || "No book answer is available for this question."}` },
-  ];
+/** The book's answer to compare with: the example's own solution, or the book's printed answers section. */
+function referenceFor(q: BookQuestion): string {
+  if (q.kind === "example") return `The book's own worked solution (extracted text):\n${q.book_solution ?? ""}`;
+  const answers = bookAnswers(q.book_code);
+  return answers ? `NCERT's printed answers section for this book (extracted text; find this chapter and question if listed):\n${answers}` : "";
+}
 
-  // Solve with the main model; check with the other one, so the check is independent.
-  let solved = await either(models.generate, models.fallback, (m) => ask(m, prompt("solve"), solveParts(), Steps));
-  if (!solved.out.found) throw new SolveError("The question could not be found on its page in the PDF. Open the page to see it.");
-  const checker = solved.model === models.generate ? models.fallback : models.generate;
-  let check = await either(checker, solved.model, (m) => ask(m, prompt("check-solution"), checkParts(solved.out), Check));
-  if (!check.out.agrees || (check.out.book_answer_found && !check.out.matches_book)) {
-    const fix = check.out.problem || `An independent solution got: ${check.out.my_answer}`;
-    solved = await either(solved.model, checker, (m) => ask(m, prompt("solve"), solveParts(fix), Steps));
-    check = await either(checker, solved.model, (m) => ask(m, prompt("check-solution"), checkParts(solved.out), Check));
-  }
+const solutionText = (s: Solved) => `${s.steps.map((p) => `${p.part ? `${p.part} ` : ""}${p.lines.join(" | ")}`).join("\n")}\nFINAL ANSWER: ${s.final_answer}`;
+const bad = (c: Checked) => !c.agrees || (c.book_answer_found && !c.matches_book);
 
-  const c = check.out;
-  const status = c.book_answer_found && c.matches_book && c.agrees ? "matches_book" : c.agrees && !(c.book_answer_found && !c.matches_book) ? "verified" : "needs_review";
+function save(q: BookQuestion, language: "en" | "hi" | "ta", solved: Solved, c: Checked, models_: string): Solution {
+  const status = c.book_answer_found && c.matches_book && c.agrees ? "matches_book" : !bad(c) ? "verified" : "needs_review";
   const note =
     status === "matches_book"
       ? q.kind === "example"
@@ -147,15 +130,90 @@ export async function solveQuestion(id: string, language: "en" | "hi" | "ta"): P
       : status === "verified"
         ? pick(language, "Checked by a second independent solution (the book prints no answer for this question).", "दूसरे स्वतंत्र हल से जाँचा गया (पुस्तक में इस प्रश्न का उत्तर नहीं छपा है)।")
         : `${pick(language, "Needs review", "जाँच ज़रूरी")}: ${c.problem || `${pick(language, "an independent solution got", "स्वतंत्र हल का उत्तर")} ${c.my_answer}`}`;
-  const solution: Omit<Solution, "created_at"> = {
-    question_id: q.id,
-    language,
-    steps: solved.out.steps,
-    final_answer: solved.out.final_answer,
-    status,
-    check_note: note,
-    model: `${solved.model} (checked by ${check.model})`,
-  };
-  saveSolution(solution);
+  saveSolution({ question_id: q.id, language, steps: solved.steps, final_answer: solved.final_answer, status, check_note: note, model: models_ });
   return savedSolution(q.id, language)!;
+}
+
+/** Solve one question (with the checker's feedback if given), check it, retry once if the check fails, save. */
+async function solveOne(q: BookQuestion, language: "en" | "hi" | "ta", file: object, feedback?: string): Promise<Solution> {
+  const reference = referenceFor(q);
+  const solveParts = (fb?: string) => [file, { text: `${where(q)}\nOUTPUT LANGUAGE: ${LANG[language]}${fb ? `\n\nA checker found a problem with an earlier solution: ${fb}\nWrite a corrected solution.` : ""}` }];
+  const checkParts = (sv: Solved) => [file, { text: `${where(q)}\n\nPROPOSED SOLUTION:\n${solutionText(sv)}\n\n${reference || "No book answer is available for this question."}` }];
+  let solved = await either(models.generate, models.fallback, (m) => ask(m, prompt("solve"), solveParts(feedback), Steps));
+  if (!solved.out.found) throw new SolveError("The question could not be found on its page in the PDF. Open the page to see it.");
+  const checker = solved.model === models.generate ? models.fallback : models.generate;
+  let check = await either(checker, solved.model, (m) => ask(m, prompt("check-solution"), checkParts(solved.out), Check));
+  if (bad(check.out) && !feedback) {
+    solved = await either(solved.model, checker, (m) => ask(m, prompt("solve"), solveParts(check.out.problem || `An independent solution got: ${check.out.my_answer}`), Steps));
+    check = await either(checker, solved.model, (m) => ask(m, prompt("check-solution"), checkParts(solved.out), Check));
+  }
+  return save(q, language, solved.out, check.out, `${solved.model} (checked by ${check.model})`);
+}
+
+async function fileFor(q: BookQuestion) {
+  const pdf = await chapterPdf(q);
+  if (!pdf) throw new SolveError("The chapter's PDF could not be loaded from NCERT. Please try again later.");
+  return pdfPart(pdf);
+}
+
+/** On demand (a question not solved in advance yet). */
+export async function solveQuestion(id: string, language: "en" | "hi" | "ta"): Promise<Solution> {
+  const cached = savedSolution(id, language);
+  if (cached) return cached;
+  const q = getQuestion(id);
+  if (!q) throw new SolveError("This question is not in the library.");
+  return solveOne(q, language, await fileFor(q));
+}
+
+const BatchSolved = z.object({ solutions: z.array(Steps.extend({ n: z.number().int() })) });
+const BatchChecked = z.object({ checks: z.array(Check.extend({ n: z.number().int() })) });
+
+/**
+ * Solve in advance: up to 8 questions of one chapter in one request, checked together in one request; the
+ * ones the check flags are solved again on their own with the problem pointed out. Returns counts.
+ */
+export async function solveBatch(qs: BookQuestion[], language: "en" | "hi" | "ta"): Promise<{ saved: number; flagged: number; failed: number }> {
+  const todo = qs.filter((q) => !savedSolution(q.id, language));
+  if (!todo.length) return { saved: 0, flagged: 0, failed: 0 };
+  const file = await fileFor(todo[0]);
+  const list = todo.map((q, i) => `Q${i + 1}. ${where(q)}`).join("\n\n");
+  const solved = await either(models.generate, models.fallback, (m) =>
+    ask(m, `${prompt("solve")}\n\nThere are several questions: solve each one separately and return them in "solutions", each with "n" = its Q number.`, [file, { text: `${list}\n\nOUTPUT LANGUAGE: ${LANG[language]}` }], BatchSolved),
+  );
+  const byN = new Map(solved.out.solutions.map((x) => [x.n, x]));
+  const refs = [...new Set(todo.map((q) => referenceFor(q)).filter((r) => r.startsWith("NCERT")))].join("\n");
+  const proposals = todo
+    .map((q, i) => {
+      const sv = byN.get(i + 1);
+      const own = q.kind === "example" ? `\n${referenceFor(q)}` : "";
+      return sv?.found ? `Q${i + 1}. ${where(q)}\nPROPOSED SOLUTION:\n${solutionText(sv)}${own}` : null;
+    })
+    .filter(Boolean)
+    .join("\n\n---\n\n");
+  const checker = solved.model === models.generate ? models.fallback : models.generate;
+  const checks = proposals
+    ? await either(checker, solved.model, (m) =>
+        ask(m, `${prompt("check-solution")}\n\nThere are several questions: check each one separately and return them in "checks", each with "n" = its Q number.`, [file, { text: `${proposals}\n\n${refs || "No printed answers section for this book."}` }], BatchChecked),
+      )
+    : { out: { checks: [] }, model: checker };
+  const checkByN = new Map(checks.out.checks.map((x) => [x.n, x]));
+  let saved = 0;
+  let flagged = 0;
+  let failed = 0;
+  for (const [i, q] of todo.entries()) {
+    const sv = byN.get(i + 1);
+    const c = checkByN.get(i + 1);
+    try {
+      if (sv?.found && c && !bad(c)) {
+        save(q, language, sv, c, `${solved.model} (checked by ${checks.model}; batch)`);
+      } else {
+        flagged++;
+        await solveOne(q, language, file, c?.problem || (c ? `An independent solution got: ${c.my_answer}` : undefined));
+      }
+      saved++;
+    } catch {
+      failed++;
+    }
+  }
+  return { saved, flagged, failed };
 }

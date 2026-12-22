@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { sessionFromRequest } from "@/lib/auth/session";
 import { teacherChapterGroups, teacherLang } from "@/lib/profile";
-import { savedSolution, searchQuestions } from "@/lib/questions/store";
+import { readySolution, searchQuestions } from "@/lib/questions/store";
 
 /**
  * GET /api/questions?q=&chapter=&kind=&offset= — book-back questions and worked examples in the teacher's
@@ -24,5 +24,5 @@ export async function GET(request: Request) {
     offset: Math.max(0, Math.min(5000, Number(sp.get("offset")) || 0)),
     limit: 20,
   });
-  return Response.json({ total, items: items.map((q) => ({ ...q, solution: savedSolution(q.id, lang) })) });
+  return Response.json({ total, items: items.map((q) => ({ ...q, solution: readySolution(q, lang) })) });
 }

@@ -109,6 +109,11 @@ export function saveSolution(s: Omit<Solution, "created_at">): void {
   table().prepare("INSERT OR REPLACE INTO question_solutions (question_id, language, solution) VALUES (?, ?, ?)").run(s.question_id, s.language, JSON.stringify(s));
 }
 
+/** The answer to show: in the teacher's language, else in the book's language (prepared in advance). */
+export function readySolution(q: Pick<BookQuestion, "id" | "medium">, language: string): Solution | null {
+  return savedSolution(q.id, language) ?? savedSolution(q.id, q.medium === "hi" || q.medium === "sa" ? "hi" : "en");
+}
+
 /** Which of these questions already have a saved solution in this language. */
 export function solvedIds(ids: string[], language: string): Set<string> {
   if (!ids.length) return new Set();

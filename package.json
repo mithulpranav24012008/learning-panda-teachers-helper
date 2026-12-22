@@ -24,6 +24,7 @@
     "test:e2e": "playwright test",
     "eval:ratings": "tsx scripts/eval/ratings.ts",
     "research:check": "tsx scripts/research/check-quotes.ts",
+    "questions:solve": "tsx --env-file-if-exists=.env.local scripts/questions/solve-all.ts",
     "lp:token": "tsx --env-file-if-exists=.env.local scripts/integration/sign-token.ts"
   },
   "dependencies": {

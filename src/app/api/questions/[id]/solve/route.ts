@@ -4,7 +4,7 @@ import { crossSiteBlocked } from "@/lib/api/same-origin";
 import { rateLimit } from "@/lib/api/rate-limit";
 import { teacherLang } from "@/lib/profile";
 import { SolveError, solveQuestion } from "@/lib/questions/solve";
-import { savedSolution } from "@/lib/questions/store";
+import { getQuestion, readySolution } from "@/lib/questions/store";
 import { errorStatus } from "@/lib/gemini/client";
 
 /** POST /api/questions/:id/solve — the step-by-step solution (made and checked once, then saved). */
@@ -17,7 +17,8 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params;
   if (!/^[a-z]{4,5}\d-\d{2}-[xe]\d{3}$/.test(id)) return Response.json({ error: "bad_request", message: "Unknown question." }, { status: 400 });
   const lang = teacherLang(s.id);
-  const cached = savedSolution(id, lang);
+  const q = getQuestion(id);
+  const cached = q ? readySolution(q, lang) : null;
   if (cached) return Response.json({ solution: cached });
   const limit = rateLimit(`solve:${s.id}`, 20, 10 * 60_000);
   if (!limit.ok) return Response.json({ error: "too_many_requests", message: `Too many new solutions at once. Try again in ${limit.retryAfterS} seconds.` }, { status: 429 });

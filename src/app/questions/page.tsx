@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { requireTeacher } from "@/lib/auth/current";
 import { teacherChapterGroups, teacherLang } from "@/lib/profile";
-import { savedSolution, searchQuestions } from "@/lib/questions/store";
+import { readySolution, searchQuestions } from "@/lib/questions/store";
 import { PageShell } from "@/components/page-shell";
 import { QuestionBank } from "@/components/question-bank";
 
@@ -17,15 +17,15 @@ export default async function QuestionsPage() {
   const lang = teacherLang(teacher.id);
   const groups = teacherChapterGroups(teacher.id);
   const first = searchQuestions({ chapters: groups.flatMap((g) => g.chapters.map((c) => c.key)), limit: 20 });
-  const initial = { total: first.total, items: first.items.map((q) => ({ ...q, solution: savedSolution(q.id, lang) })) };
+  const initial = { total: first.total, items: first.items.map((q) => ({ ...q, solution: readySolution(q, lang) })) };
   return (
     <PageShell
       lang={lang}
       teacher={teacher.name}
       title="Book questions"
       titleHi="पुस्तक के प्रश्न"
-      intro="The exercise questions and worked examples of your chapters. Open any one for a step-by-step solution, written from the book page and checked by a second solution and against the book's answer where it prints one."
-      introHi="आपके अध्यायों के अभ्यास प्रश्न और हल किए गए उदाहरण। किसी भी प्रश्न का चरणबद्ध हल देखें: पुस्तक के पृष्ठ से लिखा गया, दूसरे हल से और जहाँ पुस्तक उत्तर देती है वहाँ उससे जाँचा गया।"
+      intro="The exercise questions and worked examples of your chapters, each with its step-by-step answer: written from the book page, checked by a second solution and against the book's answer where it prints one."
+      introHi="आपके अध्यायों के अभ्यास प्रश्न और हल किए गए उदाहरण, हर एक अपने चरणबद्ध उत्तर के साथ: पुस्तक के पृष्ठ से लिखा गया, दूसरे हल से और जहाँ पुस्तक उत्तर देती है वहाँ उससे जाँचा गया।"
     >
       <QuestionBank groups={groups} language={lang} initial={initial} />
     </PageShell>

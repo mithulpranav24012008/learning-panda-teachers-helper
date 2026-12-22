@@ -2,6 +2,12 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 22 Dec 2026 — Book question answers prepared in advance
+
+- Answers are now **ready when a question is opened**, not generated on click. `npm run questions:solve` (`scripts/questions/solve-all.ts`) solves every question and worked example in advance, chapter by chapter: up to 8 questions per request from the chapter PDF, checked together by the second model in one request; flagged ones are solved again on their own with the problem pointed out (`solveBatch` in `src/lib/questions/solve.ts`). Answers are in the book's language; Tamil teachers see the English-book answers. Resumable after a daily-quota stop.
+- The page shows each answer with its verification under the question; a question the run has not reached yet says "The answer is being prepared" with a small "Solve it now" button.
+- First batches: 46 answers before the full run (12 match the book's printed answer, 34 verified by the second solution, none flagged); the full run over 4,762 questions continues in the background.
+
 ## 22 Dec 2026 — Book questions with checked step-by-step solutions
 
 - **Book questions** tab (`/questions`): every book-back question and worked example of the teacher's chapters, with a search bar (keyword index over the question, the book's solution, chapter and exercise), a chapter filter and Exercises / Worked examples. Each card shows the exercise and number, the chapter, and a link that opens the PDF at the question's page.
