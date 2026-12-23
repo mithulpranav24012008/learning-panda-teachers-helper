@@ -75,7 +75,7 @@ test("pages send security headers", async () => {
 
 test("an English kit for a picked chapter, with every tab and sources", async () => {
   // No language switch in the header: kits use the language from sign-in / Settings.
-  await expect(page.getByRole("radiogroup", { name: "Kit language" })).toHaveCount(0);
+  await expect(page.getByRole("radiogroup", { name: "Language" })).toHaveCount(0);
   await page.getByLabel("Chapter").selectOption("jesc1:9");
   await page.getByLabel("What do you want to teach?").fill("Explain refraction of light");
   await page.getByRole("button", { name: "Make teaching kit" }).click();
