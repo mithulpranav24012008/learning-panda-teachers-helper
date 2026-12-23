@@ -2,11 +2,11 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
-## 23 Dec 2026 — Early answers re-checked against the chapter text (18 of 30 chunks)
+## 23 Dec 2026 — Early answers re-checked against the chapter text (all 29 chunks)
 
-- The 30 chunks written before the "read the chapter text first" rule are being re-checked with `data/answers/RECHECK.md`: every answer compared with the chapter text, the printed answers or the worked example's solution, numbers recomputed, invented or unsupported details removed. A backup of each original is kept outside the repo.
-- Done (18): Class 10 Science (both chunks), Maths (all five), Physical Education (both), Political Science, Geography, Economics, First Flight, Words and Expressions, Hindi-medium Science and Political Science; Class 12 Biotechnology (first chunk) and Chemistry Part 2 (second chunk). Most corrections were details the chapter does not give (in Science, Physical Education and Social Science especially); a few wrong figures (e.g. Sonchuri sacred grove 1,200 ha, banks' cash reserve about 5%), one misread figure in Similar Triangles, and several statuses corrected.
-- Still to re-check (12, after the weekly usage limit resets on 27 Dec): Class 10 Hindi-medium Maths (jhmh1-1 to 1-4), Class 12 Biology (lebo1-1, 1-2), Business Studies (lebs1-1, lebs2-1), Biotechnology (lebt1-2), Accountancy (leac2-1), Chemistry Part 1 (lech1-2).
+- The 29 chunks written before the "read the chapter text first" rule were re-checked with `data/answers/RECHECK.md`: every answer compared with the chapter text, the printed answers or the worked example's solution, numbers recomputed, invented or unsupported details removed. Backups of the originals are kept outside the repo.
+- Re-checked: Class 10 Science, Maths, Physical Education, Political Science, Geography, Economics, First Flight, Words and Expressions, and Hindi-medium Science, Political Science and Maths; Class 12 Biology, Business Studies (both parts), Biotechnology (first two chunks), Accountancy, Chemistry Part 1 and Part 2.
+- Maths answers were almost all right (a few garbled working lines, one wrong final line, one misread figure). Text subjects had many details the chapter does not give, now removed, and some real errors: e.g. nucellus placed in the ovary, wrong logistic-curve phases, bioreactor size, titanium complex colour, Sonchuri grove area, banks' cash reserve, a reversed point on advertising vs personal selling, and the debenture-discount balance-sheet line. Statuses were corrected where the book does or does not print the answer; answers the chapter cannot settle are marked "Check before use".
 
 ## 23 Dec 2026 — Every book question now has its answer
 
