@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/client/api";
 import { pick } from "@/lib/ui-text";
 import { chapterPdfUrl } from "@/lib/syllabus/pdf";
+import { printedChapter } from "@/lib/syllabus/printed-chapter";
 import type { ChapterGroup } from "@/lib/profile";
 import type { BookQuestion, Solution } from "@/lib/questions/store";
 import { MathText } from "./assess-view";
@@ -110,9 +111,10 @@ function QuestionCard({ item, language }: { item: Item; language: Lang }) {
   const L = (en: string, hi: string) => pick(language, en, hi);
   const solution = item.solution;
   const pdf = item.page ? chapterPdfUrl(item.book_code, item.chapter, item.page) : chapterPdfUrl(item.book_code, item.chapter);
-  // Examples are numbered chapter.question ("Example 3.12"), using the chapter number shown on the card.
-  // Some books already print "9.4"; the part after the dot is the question number.
-  const exampleNo = `${item.chapter}.${item.number.split(".").pop()}`;
+  // Chapters show the number printed in the book (Physics Part II starts at 9), and examples are
+  // numbered chapter.question ("Example 9.7"). Some books store "9.7"; the part after the dot is the question.
+  const chapterNo = printedChapter(item.book_code, item.chapter);
+  const exampleNo = `${chapterNo}.${item.number.split(".").pop()}`;
   const label = item.kind === "example" ? pick(language, `Example ${exampleNo}`, `उदाहरण ${exampleNo}`) : `${item.exercise} · ${pick(language, `Q${item.number}`, `प्रश्न ${item.number}`)}`;
 
   return (
@@ -120,7 +122,7 @@ function QuestionCard({ item, language }: { item: Item; language: Lang }) {
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span>
           <span className={`chip py-0.5 ${item.kind === "example" ? "chip-gold" : "chip-green"}`}>{label}</span> {pick(language, `Class ${item.class}`, `कक्षा ${item.class}`)} · {item.subject} ·{" "}
-          {item.chapter}. {item.chapter_title}
+          {chapterNo}. {item.chapter_title}
         </span>
         <a href={pdf} target="_blank" rel="noreferrer" className="text-brand underline underline-offset-2">
           {item.page ? pick(language, `Open page ${item.page} ↗`, `पृष्ठ ${item.page} खोलें ↗`) : L("Open the PDF ↗", "PDF खोलें ↗")}

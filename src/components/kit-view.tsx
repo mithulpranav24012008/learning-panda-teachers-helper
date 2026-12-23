@@ -1,6 +1,7 @@
 "use client";
 
 import { pick, lbl } from "@/lib/ui-text";
+import { printedChapter } from "@/lib/syllabus/printed-chapter";
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Kit } from "@/agent/schema";
 import { BLOOM_LEVELS, type BloomLevel, type HookKind, type QuestionFormat, type ResetKind } from "@/lib/pedagogy/levels";
@@ -667,7 +668,7 @@ export function SourceList({ sources, ui }: { sources: SourceRef[]; ui: UiLang }
             <span className="min-w-0">
               <span className="font-semibold text-ink">Class {s.class} · {s.subject}{s.book_title && s.book_title !== s.subject ? ` · ${s.book_title}` : ""}</span>
               <span className="block text-muted">
-                {s.chapter != null ? `${t("chapter", ui)} ${s.chapter}: ` : ""}
+                {s.chapter != null ? `${t("chapter", ui)} ${printedChapter(s.book_code, s.chapter)}: ` : ""}
                 {s.chapter_title}
                 {s.pages ? ` · ${t("pages", ui)} ${s.pages}` : ""}
                 {s.quality !== "ok" ? " · OCR" : ""}

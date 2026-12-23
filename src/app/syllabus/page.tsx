@@ -7,6 +7,7 @@ import { PageShell } from "@/components/page-shell";
 import { getProfile, teacherLang } from "@/lib/profile";
 import { subjectsFor } from "@/lib/profile-schema";
 import { booksForLanguage } from "@/lib/syllabus/editions";
+import { printedChapter } from "@/lib/syllabus/printed-chapter";
 
 export const metadata: Metadata = { title: "Syllabus · Panda Teacher Companion" };
 
@@ -81,7 +82,7 @@ export default async function SyllabusPage({ searchParams }: { searchParams: Sea
                           href={`/syllabus/${b.book_code}/${c.chapter}`}
                           className="flex gap-2 rounded-lg px-2 py-1 text-sm hover:bg-brand-tint"
                         >
-                          <span className="w-6 shrink-0 text-right text-muted">{c.chapter}</span>
+                          <span className="w-6 shrink-0 text-right text-muted">{printedChapter(b.book_code, c.chapter)}</span>
                           <span className="min-w-0">{c.title}</span>
                         </Link>
                       </li>

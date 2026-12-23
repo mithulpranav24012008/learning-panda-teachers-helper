@@ -8,6 +8,7 @@ import { PageShell } from "@/components/page-shell";
 import { BookText } from "@/components/book-text";
 import { teacherLang } from "@/lib/profile";
 import { pick } from "@/lib/ui-text";
+import { printedChapter } from "@/lib/syllabus/printed-chapter";
 
 export const metadata: Metadata = { title: "Chapter · Panda Teacher Companion" };
 
@@ -49,7 +50,7 @@ export default async function ChapterReader({ params }: { params: Promise<{ book
     <PageShell
       lang={ui}
       teacher={teacher.name}
-      title={`${view.chapter}. ${view.title}`}
+      title={`${printedChapter(view.book.book_code, view.chapter)}. ${view.title}`}
       intro={
         <>
           {T("Class", "कक्षा")} {view.cls} · {view.subject}{view.book.title !== view.subject ? ` · ${view.book.title}` : ""} ·{" "}

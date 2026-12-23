@@ -1,6 +1,7 @@
 "use client";
 
 import { pick, uiOf } from "@/lib/ui-text";
+import { printedChapter } from "@/lib/syllabus/printed-chapter";
 import { apiFetch, postToParent } from "@/lib/client/api";
 import { chapterPlaceholder, chapterTitle, subjectExamples, type Example } from "./subject-examples";
 import { useRouter } from "next/navigation";
@@ -124,7 +125,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
     // One entry per book and chapter; show the edition in the kit's language first.
     const preferHi = language === "hi";
     const books = [...s.books].sort((a, b) => Number(b.medium === (preferHi ? "hi" : "en")) - Number(a.medium === (preferHi ? "hi" : "en")));
-    return books.flatMap((b) => b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, label: `${c.chapter}. ${c.title}`, book: b.title, medium: b.medium })));
+    return books.flatMap((b) => b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, label: `${printedChapter(b.book_code, c.chapter)}. ${c.title}`, book: b.title, medium: b.medium })));
   }, [subjects, subject, language]);
 
   // With a profile (Settings), the sidebar shows only a chapter picker built from the teacher's own subjects.
@@ -148,7 +149,7 @@ export function Workspace({ teacher, initial, embedded = false }: { teacher: str
       return books.map((b) => ({
         group: `${t("class", ui)} ${p.cls} · ${p.subject}${b.title !== p.subject ? ` · ${b.title}` : ""}`,
         medium: b.medium,
-        options: b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, label: `${c.chapter}. ${c.title}`, cls: p.cls, subject: p.subject, title: c.title, altTitle: c.pair_title })),
+        options: b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, label: `${printedChapter(b.book_code, c.chapter)}. ${c.title}`, cls: p.cls, subject: p.subject, title: c.title, altTitle: c.pair_title })),
       }));
     });
   }, [catalog, myPairs, language, cls, subject, ui, linkedChapter]);

@@ -1,3 +1,4 @@
+import { printedChapter } from "./syllabus/printed-chapter";
 import { changed, one } from "./db";
 import { TeacherProfile, profileDefaults, subjectsFor } from "./profile-schema";
 import { loadCatalog } from "./syllabus/catalog";
@@ -56,7 +57,7 @@ export async function teacherChapterGroups(teacherId: string): Promise<ChapterGr
     return booksForLanguage(subject.books, profile.language).map((b) => ({
       label: `Class ${cls} · ${name}${b.title !== name ? ` · ${b.title}` : ""}${b.medium === "hi" ? " (हिन्दी)" : b.medium === "ur" ? " (اردو)" : ""}`,
       medium: b.medium,
-      chapters: b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, title: `${c.chapter}. ${c.title}` })),
+      chapters: b.chapters.map((c) => ({ key: `${b.book_code}:${c.chapter}`, title: `${printedChapter(b.book_code, c.chapter)}. ${c.title}` })),
     }));
   });
 }
