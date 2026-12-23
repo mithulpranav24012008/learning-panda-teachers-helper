@@ -110,7 +110,10 @@ function QuestionCard({ item, language }: { item: Item; language: Lang }) {
   const L = (en: string, hi: string) => pick(language, en, hi);
   const solution = item.solution;
   const pdf = item.page ? chapterPdfUrl(item.book_code, item.chapter, item.page) : chapterPdfUrl(item.book_code, item.chapter);
-  const label = item.kind === "example" ? pick(language, `Example ${item.number}`, `उदाहरण ${item.number}`) : `${item.exercise} · ${pick(language, `Q${item.number}`, `प्रश्न ${item.number}`)}`;
+  // Examples are numbered chapter.question ("Example 3.12"), using the chapter number shown on the card.
+  // Some books already print "9.4"; the part after the dot is the question number.
+  const exampleNo = `${item.chapter}.${item.number.split(".").pop()}`;
+  const label = item.kind === "example" ? pick(language, `Example ${exampleNo}`, `उदाहरण ${exampleNo}`) : `${item.exercise} · ${pick(language, `Q${item.number}`, `प्रश्न ${item.number}`)}`;
 
   return (
     <li className="rounded-card border border-card-border bg-card p-5 shadow-card" aria-label={label} data-question-id={item.id}>
