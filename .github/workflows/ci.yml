@@ -18,7 +18,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # The ONNX runtime's CPU build ships in the package; skip its optional GPU download.
       - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip
       - run: npx next typegen
       - run: npm run typecheck
       - run: npm run lint
