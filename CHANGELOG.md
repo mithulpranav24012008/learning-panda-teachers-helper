@@ -2,6 +2,12 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 23 Dec 2026 — Early answers re-checked against the chapter text (18 of 30 chunks)
+
+- The 30 chunks written before the "read the chapter text first" rule are being re-checked with `data/answers/RECHECK.md`: every answer compared with the chapter text, the printed answers or the worked example's solution, numbers recomputed, invented or unsupported details removed. A backup of each original is kept outside the repo.
+- Done (18): Class 10 Science (both chunks), Maths (all five), Physical Education (both), Political Science, Geography, Economics, First Flight, Words and Expressions, Hindi-medium Science and Political Science; Class 12 Biotechnology (first chunk) and Chemistry Part 2 (second chunk). Most corrections were details the chapter does not give (in Science, Physical Education and Social Science especially); a few wrong figures (e.g. Sonchuri sacred grove 1,200 ha, banks' cash reserve about 5%), one misread figure in Similar Triangles, and several statuses corrected.
+- Still to re-check (12, after the weekly usage limit resets on 27 Dec): Class 10 Hindi-medium Maths (jhmh1-1 to 1-4), Class 12 Biology (lebo1-1, 1-2), Business Studies (lebs1-1, lebs2-1), Biotechnology (lebt1-2), Accountancy (leac2-1), Chemistry Part 1 (lech1-2).
+
 ## 23 Dec 2026 — Every book question now has its answer
 
 - **All 4,614 questions and worked examples in the bank have a written answer**, shown directly on the Book questions page: 1,753 match the book's own answer (NCERT's printed answers or the worked example's solution), 2,755 are verified against the chapter text (numbers recomputed), and 106 are marked "Check before use" with the reason (usually a misprint in the book, a figure that could not be read, or a fact the chapter does not give).
