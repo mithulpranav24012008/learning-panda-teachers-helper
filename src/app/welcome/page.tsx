@@ -22,8 +22,8 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   const next = safeNext((await searchParams).next);
   const language = signInLanguage((await cookies()).get(LANG_COOKIE)?.value);
   // Already answered: this page is not shown again (changes go through Settings).
-  if (getProfile(teacher.id)) redirect(next);
-  const catalog = loadCatalog();
+  if (await getProfile(teacher.id)) redirect(next);
+  const catalog = await loadCatalog();
   const subjects = { "10": catalog["10"].map((s) => s.name), "12": catalog["12"].map((s) => s.name) };
   return (
     <>

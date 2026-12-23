@@ -16,11 +16,11 @@ export const instant = false;
 export default async function SettingsPage() {
   const teacher = await requireTeacher("/settings");
   await connection();
-  const catalog = loadCatalog();
+  const catalog = await loadCatalog();
   const subjects = { "10": catalog["10"].map((s) => s.name), "12": catalog["12"].map((s) => s.name) };
   return (
-    <PageShell lang={teacherLang(teacher.id)} teacher={teacher.name} title="Settings" titleHi="सेटिंग्स" introHi="वे कक्षाएँ, विषय और भाषा जिनसे आपकी किट और कक्षा योजनाएँ शुरू होती हैं।" intro="The classes, subjects and language your kits and class plans start with.">
-      <ProfileForm initial={getProfile(teacher.id)} subjects={subjects} mode="settings" />
+    <PageShell lang={await teacherLang(teacher.id)} teacher={teacher.name} title="Settings" titleHi="सेटिंग्स" introHi="वे कक्षाएँ, विषय और भाषा जिनसे आपकी किट और कक्षा योजनाएँ शुरू होती हैं।" intro="The classes, subjects and language your kits and class plans start with.">
+      <ProfileForm initial={await getProfile(teacher.id)} subjects={subjects} mode="settings" />
     </PageShell>
   );
 }

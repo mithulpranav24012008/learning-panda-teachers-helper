@@ -72,6 +72,22 @@ export function ftsMatch(text: string): string | null {
 }
 
 /**
+ * Postgres tsquery text (for to_tsquery('simple', …)) with the same meaning as ftsMatch: terms OR-ed, English
+ * terms of 5+ letters also match as prefixes, "ohms" also finds "ohm", and two-word phrases match as phrases.
+ */
+export function tsQuery(text: string): string | null {
+  const terms = queryTerms(text);
+  if (terms.length === 0) return null;
+  const quote = (w: string) => `'${w.replace(/['\\]/g, "")}'`;
+  const parts = terms.map((t) => {
+    const q = /^[a-z]{5,}$/.test(t) ? `${quote(t)}:*` : quote(t);
+    return /^[a-z]{3,4}s$/.test(t) && !/ss$/.test(t) ? `${q} | ${quote(t.slice(0, -1))}` : q;
+  });
+  for (const p of queryPhrases(text)) parts.push(`(${p.split(" ").map(quote).join(" <-> ")})`);
+  return parts.join(" | ");
+}
+
+/**
  * Two-word phrases from the query (adjacent content words), added to the match so BM25 rewards chunks where
  * the words appear together. "प्रकाश संश्लेषण" (photosynthesis) otherwise ranks the Light chapter first,
  * because "प्रकाश" (light) is far more frequent there than in Life Processes.

@@ -133,7 +133,7 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
 
   await Promise.all(
     languages.map(async (lang) => {
-      const sources = addPairLanguage(retrieved.hits, editionFor(lang));
+      const sources = await addPairLanguage(retrieved.hits, editionFor(lang));
       sources.forEach((s) => usedSources.set(s.id, s));
       const input = { query: req.query, intent, language: lang, classLevel, requestedClass, followUp: u.followUp, previousTopic: req.previous?.topic, sources };
       let gen = await generateKit(input);

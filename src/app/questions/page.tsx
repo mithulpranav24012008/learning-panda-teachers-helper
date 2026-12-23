@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { requireTeacher } from "@/lib/auth/current";
 import { teacherChapterGroups, teacherLang } from "@/lib/profile";
-import { readySolution, searchQuestions } from "@/lib/questions/store";
+import { readySolutions, searchQuestions } from "@/lib/questions/store";
 import { PageShell } from "@/components/page-shell";
 import { QuestionBank } from "@/components/question-bank";
 
@@ -14,10 +14,11 @@ export const instant = false;
 export default async function QuestionsPage() {
   const teacher = await requireTeacher("/questions");
   await connection();
-  const lang = teacherLang(teacher.id);
-  const groups = teacherChapterGroups(teacher.id);
-  const first = searchQuestions({ chapters: groups.flatMap((g) => g.chapters.map((c) => c.key)), limit: 20 });
-  const initial = { total: first.total, items: first.items.map((q) => ({ ...q, solution: readySolution(q, lang) })) };
+  const lang = await teacherLang(teacher.id);
+  const groups = await teacherChapterGroups(teacher.id);
+  const first = await searchQuestions({ chapters: groups.flatMap((g) => g.chapters.map((c) => c.key)), limit: 20 });
+  const solutions = await readySolutions(first.items, lang);
+  const initial = { total: first.total, items: first.items.map((q) => ({ ...q, solution: solutions.get(q.id) ?? null })) };
   return (
     <PageShell
       lang={lang}

@@ -6,7 +6,7 @@ export async function GET(request: Request) {
   await connection();
   const cls = new URL(request.url).searchParams.get("class");
   try {
-    const catalog = loadCatalog();
+    const catalog = await loadCatalog();
     if (cls === "10" || cls === "12") return Response.json({ [cls]: catalog[cls] });
     return Response.json(catalog);
   } catch {

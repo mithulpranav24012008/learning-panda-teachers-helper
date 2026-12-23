@@ -25,6 +25,6 @@ export async function requireSignedIn(): Promise<Session> {
  */
 export async function requireTeacher(next = "/"): Promise<Session> {
   const s = await requireSignedIn();
-  if (!getProfile(s.id)) redirect(`/welcome?next=${encodeURIComponent(next)}`);
+  if (!await getProfile(s.id)) redirect(`/welcome?next=${encodeURIComponent(next)}`);
   return s;
 }

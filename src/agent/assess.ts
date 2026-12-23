@@ -1,3 +1,4 @@
+import { many } from "../lib/db";
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -5,10 +6,9 @@ import { errorStatus, gemini, models, withRetry } from "../lib/gemini/client";
 import type { SearchHit } from "../lib/search/types";
 import { HomeworkSchema, TestSchema, homeworkClaims, testClaims, totalMarks, type BlueprintRow, type Homework, type TestPaper } from "./assess-schema";
 import { sourceBlocks, spreadChunks, toSourceRef } from "./retrieve";
-import { chapterTopics } from "../lib/syllabus/topics";
+import { cachedTopics, chapterTopics } from "../lib/syllabus/topics";
 import { editionFor, outputLanguageLine } from "../lib/lang";
 import { pick, taIf } from "../lib/ui-text";
-import { searchDb } from "../lib/search/db";
 import type { SourceRef, Warning } from "./types";
 import { checkGrounding, dropBadIds } from "./verify";
 
@@ -93,27 +93,26 @@ export interface AssessError {
 }
 
 /** The passages of the chosen topics of a chapter (with their subtopics), spread evenly if there are more than `limit`. */
-function topicChunks(key: string, topicIds: string[], limit: number): SearchHit[] {
-  const ids = chapterTopics(key)
+async function topicChunks(key: string, topicIds: string[], limit: number): Promise<SearchHit[]> {
+  const ids = (await chapterTopics(key))
     .filter((t) => topicIds.some((id) => t.id === id || t.id.startsWith(`${id}.`)))
     .flatMap((t) => t.chunkIds);
   const unique = [...new Set(ids)];
   if (!unique.length) return [];
   const pick = unique.length <= limit ? unique : Array.from({ length: limit }, (_, i) => unique[Math.round((i * (unique.length - 1)) / (limit - 1))]);
-  const rows = searchDb()
-    .prepare(
-      `SELECT id, book_code, class, subject, medium, part, chapter, chapter_title, section, page_start, page_end,
-              quality, pair_book_code, text
-       FROM chunks WHERE id IN (${pick.map(() => "?").join(",")}) ORDER BY id`,
-    )
-    .all(...pick) as Omit<SearchHit, "score" | "ranks">[];
+  const rows = await many<Omit<SearchHit, "score" | "ranks">>(
+    `SELECT id, book_code, class, subject, medium, part, chapter, chapter_title, section, page_start, page_end,
+            quality, pair_book_code, text
+     FROM chunks WHERE id = ANY($1::text[]) ORDER BY id`,
+    [pick],
+  );
   return rows.map((r) => ({ ...r, score: 0, ranks: {} }));
 }
 
 /** "11.4 Ohm's Law; 11.6.1 Resistors in Series" for the chosen topics of a chapter, or "" for the whole chapter. */
 export function topicNames(key: string, topicIds: string[] | undefined): string {
   if (!topicIds?.length) return "";
-  return chapterTopics(key)
+  return cachedTopics(key)
     .filter((t) => topicIds.includes(t.id))
     .map((t) => `${t.id} ${t.title}`)
     .join("; ");
@@ -123,16 +122,16 @@ export function topicNames(key: string, topicIds: string[] | undefined): string 
  * Chunks for each chosen chapter: only the chosen topics' pages when topics are picked, otherwise spread
  * through the whole chapter; plus a few from the other-language edition for Hindi output.
  */
-export function chapterSources(keys: string[], language: "en" | "hi" | "ta", perChapter: number, topics: Record<string, string[]> = {}): SearchHit[] {
+export async function chapterSources(keys: string[], language: "en" | "hi" | "ta", perChapter: number, topics: Record<string, string[]> = {}): Promise<SearchHit[]> {
   const out: SearchHit[] = [];
   for (const key of keys) {
     const [book, ch] = key.split(":");
-    const chosen = topics[key]?.length ? topicChunks(key, topics[key], perChapter + 2) : [];
-    const hits = chosen.length ? chosen : spreadChunks(book, Number(ch), perChapter);
+    const chosen = topics[key]?.length ? await topicChunks(key, topics[key], perChapter + 2) : [];
+    const hits = chosen.length ? chosen : await spreadChunks(book, Number(ch), perChapter);
     out.push(...hits);
     const pair = hits[0]?.pair_book_code;
     const wrongMedium = hits[0] && hits[0].medium !== editionFor(language);
-    if (pair && wrongMedium) out.push(...spreadChunks(pair, Number(ch), Math.ceil(perChapter / 2)));
+    if (pair && wrongMedium) out.push(...(await spreadChunks(pair, Number(ch), Math.ceil(perChapter / 2))));
   }
   return out;
 }
@@ -312,7 +311,8 @@ export function difficultyCounts(h: Homework) {
 
 export async function runHomework(req: HomeworkRequest): Promise<HomeworkResponse | AssessError> {
   const t0 = Date.now();
-  const sources = chapterSources(req.chapters, req.language, req.chapters.length > 2 ? 5 : 7, req.topics);
+  await Promise.all(req.chapters.map((k) => chapterTopics(k))); // topic names for the prompt and the result
+  const sources = await chapterSources(req.chapters, req.language, req.chapters.length > 2 ? 5 : 7, req.topics);
   if (!sources.length) return { kind: "not_found", message: taIf(req.language, "Those chapters are not in the books.") };
   const message = [
     `CHAPTERS: ${chapterList(sources, req.chapters).map((c) => `${c.title} (Class ${c.class} ${c.subject})${topicNames(c.key, req.topics?.[c.key]) ? ` — ONLY these topics: ${topicNames(c.key, req.topics?.[c.key])}` : ""}`).join("; ")}`,
@@ -366,7 +366,7 @@ export function applyBlueprint(t: TestPaper, plan: BlueprintRow[]): { test: Test
 /** "Chemical Reactions and Equations — 1.2 Types of Chemical Reactions" (or the chapter title alone). */
 export function topicLabel(key: string, topic: string | undefined, chapterTitle: string): string {
   if (!topic) return chapterTitle;
-  const t = chapterTopics(key).find((x) => x.id === topic);
+  const t = cachedTopics(key).find((x) => x.id === topic);
   return t ? `${t.id} ${t.title}` : chapterTitle;
 }
 
@@ -393,16 +393,17 @@ export function topicMismatches(t: TestPaper, sections: TestSectionRequest[], la
 
 export async function runTest(req: TestRequest): Promise<TestResponse | AssessError> {
   const t0 = Date.now();
+  await Promise.all(req.chapters.map((k) => chapterTopics(k))); // topic names for the prompt and the result
   const order: TestSectionRequest["format"][] = ["mcq", "assertion_reason", "short_answer", "long_answer", "case_based"];
   const sections = [...req.sections].sort((a, b) => order.indexOf(a.format) - order.indexOf(b.format));
   const plan: BlueprintRow[] = sections.map((s) => ({ format: s.format, count: s.count, marks: s.marks }));
   const total = requestMarks(req);
-  const base = chapterSources(req.chapters, req.language, req.chapters.length > 3 ? 5 : 8, req.topics);
+  const base = await chapterSources(req.chapters, req.language, req.chapters.length > 3 ? 5 : 8, req.topics);
   // Make sure every topic a question is assigned to has its own pages among the sources.
   const seen = new Set(base.map((h) => h.id));
   const sources = [...base];
   for (const a of sections.flatMap((s) => s.topics ?? [])) {
-    const extra = a.topic ? topicChunks(a.chapter, [a.topic], 4) : [];
+    const extra = a.topic ? await topicChunks(a.chapter, [a.topic], 4) : [];
     for (const h of extra) {
       if (seen.has(h.id)) continue;
       seen.add(h.id);

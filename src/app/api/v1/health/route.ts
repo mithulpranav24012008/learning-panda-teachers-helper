@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { searchDb } from "@/lib/search/db";
+import { one } from "@/lib/db";
 import { API_VERSION } from "@/lib/integration/partner";
 
 /** GET /api/v1/health — is the service ready (no key needed, no details). */
@@ -7,7 +7,7 @@ export async function GET() {
   await connection();
   let ready = false;
   try {
-    ready = (searchDb().prepare("SELECT COUNT(*) AS n FROM chunks").get() as { n: number }).n > 0 && Boolean(process.env.GEMINI_API_KEY);
+    ready = (await one<{ n: number }>("SELECT COUNT(*)::int AS n FROM chunks"))!.n > 0 && Boolean(process.env.GEMINI_API_KEY);
   } catch {
     /* index missing */
   }

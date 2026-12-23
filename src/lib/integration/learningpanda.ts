@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { appDb } from "../app-db";
+import { changed, many, one } from "../db";
 import type { Session } from "../auth/session";
 import { SESSION_DAYS } from "../auth/session";
 
@@ -90,29 +90,27 @@ export function verifyLpToken(token: string, secret: string | null, nowMs = Date
 }
 
 /** Mark a token's jti as used, so the same link cannot sign anyone in twice. False if already used. */
-export function consumeJti(jti: string, exp: number, nowMs = Date.now()): boolean {
-  const db = appDb();
-  db.prepare("DELETE FROM lp_token_jti WHERE exp < ?").run(Math.floor(nowMs / 1000));
-  return db.prepare("INSERT OR IGNORE INTO lp_token_jti (jti, exp) VALUES (?, ?)").run(jti, exp).changes === 1;
+export async function consumeJti(jti: string, exp: number, nowMs = Date.now()): Promise<boolean> {
+  await many("DELETE FROM lp_token_jti WHERE exp < $1", [Math.floor(nowMs / 1000)]);
+  return (await changed("INSERT INTO lp_token_jti (jti, exp) VALUES ($1, $2) ON CONFLICT (jti) DO NOTHING RETURNING 1", [jti, exp])) === 1;
 }
 
 /** Verify and use up a token in one step. */
-export function consumeLpToken(token: string | null | undefined): { ok: true; claims: LpClaims } | { ok: false; error: TokenError } {
+export async function consumeLpToken(token: string | null | undefined): Promise<{ ok: true; claims: LpClaims } | { ok: false; error: TokenError }> {
   if (!token) return { ok: false, error: "malformed" };
   const v = verifyLpToken(token, lpConfig().sharedSecret);
   if (!v.ok) return v;
-  if (!consumeJti(v.claims.jti, v.claims.exp)) return { ok: false, error: "used" };
+  if (!(await consumeJti(v.claims.jti, v.claims.exp))) return { ok: false, error: "used" };
   return v;
 }
 
 /** The teacher record for a LearningPanda user (created on first sign-in), as a session. */
-export function sessionForLpUser(sub: string, name: string): Session {
-  const db = appDb();
+export async function sessionForLpUser(sub: string, name: string): Promise<Session> {
   const externalId = `lp:${sub}`;
-  const row = db.prepare("SELECT id FROM teachers WHERE external_id = ?").get(externalId) as { id: string } | undefined;
+  const row = await one<{ id: string }>("SELECT id FROM teachers WHERE external_id = $1", [externalId]);
   const id = row?.id ?? crypto.randomUUID();
-  if (row) db.prepare("UPDATE teachers SET name = ? WHERE id = ?").run(name, id);
-  else db.prepare("INSERT INTO teachers (id, name, external_id) VALUES (?, ?, ?)").run(id, name, externalId);
+  if (row) await many("UPDATE teachers SET name = $1 WHERE id = $2", [name, id]);
+  else await many("INSERT INTO teachers (id, name, external_id) VALUES ($1, $2, $3)", [id, name, externalId]);
   return { id, name, role: "teacher", exp: Date.now() + SESSION_DAYS * 86_400_000 };
 }
 

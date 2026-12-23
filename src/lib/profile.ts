@@ -1,22 +1,22 @@
-import { appDb } from "./app-db";
+import { changed, one } from "./db";
 import { TeacherProfile, profileDefaults, subjectsFor } from "./profile-schema";
 import { loadCatalog } from "./syllabus/catalog";
 import { uiOf, type UiLang } from "./ui-text";
 import { booksForLanguage } from "./syllabus/editions";
 
 /** The teacher's saved profile, or null if they have not been asked yet. */
-export function getProfile(teacherId: string): TeacherProfile | null {
-  const row = appDb().prepare("SELECT profile FROM teachers WHERE id = ?").get(teacherId) as { profile: string | null } | undefined;
+export async function getProfile(teacherId: string): Promise<TeacherProfile | null> {
+  const row = await one<{ profile: string | null }>("SELECT profile FROM teachers WHERE id = $1", [teacherId]);
   if (!row?.profile) return null;
   const parsed = TeacherProfile.safeParse(JSON.parse(row.profile));
   return parsed.success ? parsed.data : null;
 }
 
 /** Subjects that are not in the books for that class (empty when all are valid). */
-export function unknownSubjects(profile: TeacherProfile): string[] {
-  let catalog: ReturnType<typeof loadCatalog>;
+export async function unknownSubjects(profile: TeacherProfile): Promise<string[]> {
+  let catalog: Awaited<ReturnType<typeof loadCatalog>>;
   try {
-    catalog = loadCatalog();
+    catalog = await loadCatalog();
   } catch {
     return []; // index not built: nothing to check against
   }
@@ -26,14 +26,14 @@ export function unknownSubjects(profile: TeacherProfile): string[] {
   });
 }
 
-export function saveProfile(teacherId: string, profile: TeacherProfile): boolean {
+export async function saveProfile(teacherId: string, profile: TeacherProfile): Promise<boolean> {
   const clean: TeacherProfile = { ...profile, classes: [...new Set(profile.classes)].sort(), subjects: [...new Set(profile.subjects)] };
-  return appDb().prepare("UPDATE teachers SET profile = ? WHERE id = ?").run(JSON.stringify(clean), teacherId).changes > 0;
+  return (await changed("UPDATE teachers SET profile = $1 WHERE id = $2 RETURNING 1", [JSON.stringify(clean), teacherId])) > 0;
 }
 
 /** Starting values for the class planner. */
-export function plannerDefaults(teacherId: string) {
-  const profile = getProfile(teacherId);
+export async function plannerDefaults(teacherId: string) {
+  const profile = await getProfile(teacherId);
   return { ...profileDefaults(profile), mySubjects: { "10": subjectsFor(profile, 10), "12": subjectsFor(profile, 12) } };
 }
 
@@ -44,10 +44,10 @@ export interface ChapterGroup {
 }
 
 /** The chapters of the teacher's own subjects, one group per book in the teacher's language (for the homework and test pickers). */
-export function teacherChapterGroups(teacherId: string): ChapterGroup[] {
-  const profile = getProfile(teacherId);
+export async function teacherChapterGroups(teacherId: string): Promise<ChapterGroup[]> {
+  const profile = await getProfile(teacherId);
   if (!profile) return [];
-  const catalog = loadCatalog();
+  const catalog = await loadCatalog();
   return profile.subjects.flatMap((pair) => {
     const cls = pair.slice(0, 2) as "10" | "12";
     const name = pair.slice(3);
@@ -62,8 +62,8 @@ export function teacherChapterGroups(teacherId: string): ChapterGroup[] {
 }
 
 /** The teacher's saved language as an interface language (English when none is saved or it is "both"). */
-export function teacherLang(teacherId: string): UiLang {
-  return uiOf(getProfile(teacherId)?.language);
+export async function teacherLang(teacherId: string): Promise<UiLang> {
+  return uiOf((await getProfile(teacherId))?.language);
 }
 
 /** The kit language picked on the sign-in page, kept until the first-sign-in question uses it. */

@@ -1,4 +1,4 @@
-import { appDb } from "./app-db";
+import { changed, many, one } from "./db";
 
 /**
  * A teacher's notes. Three kinds: typed, dictated (the browser turns speech into text; only the text is
@@ -60,7 +60,7 @@ export function looksLikeAudio(bytes: Uint8Array, type: (typeof AUDIO_TYPES)[num
 
 const COLUMNS = "id, kind, title, body, created_at, updated_at, duration_s, (audio IS NOT NULL) AS has_audio";
 
-function row(r: Omit<Note, "has_audio"> & { has_audio: number }): Note {
+function row(r: Omit<Note, "has_audio"> & { has_audio: boolean | number }): Note {
   return { ...r, has_audio: Boolean(r.has_audio) };
 }
 
@@ -69,71 +69,67 @@ function clean(text: string, max: number): string {
   return text.replace(/\r\n?/g, "\n").replace(/\n{4,}/g, "\n\n\n").trim().slice(0, max);
 }
 
+type NoteRow = Omit<Note, "has_audio"> & { has_audio: boolean };
+
 /** The teacher's notes, newest change first; `q` filters by title or text. */
-export function listNotes(teacherId: string, q = ""): Note[] {
+export async function listNotes(teacherId: string, q = ""): Promise<Note[]> {
   const like = `%${q.trim().replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
-  const rows = appDb()
-    .prepare(
-      `SELECT ${COLUMNS} FROM notes WHERE teacher_id = ? AND (? = '' OR title LIKE ? ESCAPE '\\' OR body LIKE ? ESCAPE '\\')
-       ORDER BY updated_at DESC, created_at DESC LIMIT 200`,
-    )
-    .all(teacherId, q.trim(), like, like) as (Omit<Note, "has_audio"> & { has_audio: number })[];
+  const rows = await many<NoteRow>(
+    `SELECT ${COLUMNS} FROM notes WHERE teacher_id = $1 AND ($2 = '' OR title ILIKE $3 OR body ILIKE $3)
+     ORDER BY updated_at DESC, created_at DESC LIMIT 200`,
+    [teacherId, q.trim(), like],
+  );
   return rows.map(row);
 }
 
-export function getNote(teacherId: string, id: string): Note | null {
-  const r = appDb().prepare(`SELECT ${COLUMNS} FROM notes WHERE teacher_id = ? AND id = ?`).get(teacherId, id) as
-    | (Omit<Note, "has_audio"> & { has_audio: number })
-    | undefined;
+export async function getNote(teacherId: string, id: string): Promise<Note | null> {
+  const r = await one<NoteRow>(`SELECT ${COLUMNS} FROM notes WHERE teacher_id = $1 AND id = $2`, [teacherId, id]);
   return r ? row(r) : null;
 }
 
-export function countNotes(teacherId: string): number {
-  return (appDb().prepare("SELECT COUNT(*) AS n FROM notes WHERE teacher_id = ?").get(teacherId) as { n: number }).n;
+export async function countNotes(teacherId: string): Promise<number> {
+  return (await one<{ n: number }>("SELECT COUNT(*)::int AS n FROM notes WHERE teacher_id = $1", [teacherId]))!.n;
 }
 
-export function createNote(
+export async function createNote(
   teacherId: string,
   input: { kind: NoteKind; title?: string; body?: string; audio?: { bytes: Uint8Array; type: string; duration_s: number } },
-): Note {
+): Promise<Note> {
   const id = crypto.randomUUID();
-  appDb()
-    .prepare("INSERT INTO notes (id, teacher_id, kind, title, body, audio, audio_type, duration_s) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-    .run(
-      id,
-      teacherId,
-      input.kind,
-      clean(input.title ?? "", NOTE_LIMITS.title),
-      clean(input.body ?? "", NOTE_LIMITS.body),
-      input.audio ? Buffer.from(input.audio.bytes) : null,
-      input.audio?.type ?? null,
-      input.audio ? Math.max(0, Math.min(NOTE_LIMITS.audioSeconds, Math.round(input.audio.duration_s))) : null,
-    );
-  return getNote(teacherId, id)!;
+  await many("INSERT INTO notes (id, teacher_id, kind, title, body, audio, audio_type, duration_s) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)", [
+    id,
+    teacherId,
+    input.kind,
+    clean(input.title ?? "", NOTE_LIMITS.title),
+    clean(input.body ?? "", NOTE_LIMITS.body),
+    input.audio ? Buffer.from(input.audio.bytes) : null,
+    input.audio?.type ?? null,
+    input.audio ? Math.max(0, Math.min(NOTE_LIMITS.audioSeconds, Math.round(input.audio.duration_s))) : null,
+  ]);
+  return (await getNote(teacherId, id))!;
 }
 
 /** Change a note's title or text (the kind and any audio stay). Returns null if it is not the teacher's. */
-export function updateNote(teacherId: string, id: string, patch: { title?: string; body?: string }): Note | null {
-  const current = getNote(teacherId, id);
+export async function updateNote(teacherId: string, id: string, patch: { title?: string; body?: string }): Promise<Note | null> {
+  const current = await getNote(teacherId, id);
   if (!current) return null;
-  appDb()
-    .prepare("UPDATE notes SET title = ?, body = ?, updated_at = datetime('now') WHERE teacher_id = ? AND id = ?")
-    .run(
-      patch.title === undefined ? current.title : clean(patch.title, NOTE_LIMITS.title),
-      patch.body === undefined ? current.body : clean(patch.body, NOTE_LIMITS.body),
-      teacherId,
-      id,
-    );
-  return getNote(teacherId, id);
+  await many("UPDATE notes SET title = $1, body = $2, updated_at = public.utc_now_text() WHERE teacher_id = $3 AND id = $4", [
+    patch.title === undefined ? current.title : clean(patch.title, NOTE_LIMITS.title),
+    patch.body === undefined ? current.body : clean(patch.body, NOTE_LIMITS.body),
+    teacherId,
+    id,
+  ]);
+  return await getNote(teacherId, id);
 }
 
-export function deleteNote(teacherId: string, id: string): boolean {
-  return appDb().prepare("DELETE FROM notes WHERE teacher_id = ? AND id = ?").run(teacherId, id).changes > 0;
+export async function deleteNote(teacherId: string, id: string): Promise<boolean> {
+  return (await changed("DELETE FROM notes WHERE teacher_id = $1 AND id = $2 RETURNING 1", [teacherId, id])) > 0;
 }
 
-export function noteAudio(teacherId: string, id: string): { bytes: Buffer; type: string } | null {
-  const r = appDb().prepare("SELECT audio, audio_type FROM notes WHERE teacher_id = ? AND id = ? AND audio IS NOT NULL").get(teacherId, id) as
-    | { audio: Buffer; audio_type: string }
-    | undefined;
-  return r ? { bytes: r.audio, type: r.audio_type } : null;
+export async function noteAudio(teacherId: string, id: string): Promise<{ bytes: Buffer; type: string } | null> {
+  const r = await one<{ audio: Buffer; audio_type: string }>(
+    "SELECT audio, audio_type FROM notes WHERE teacher_id = $1 AND id = $2 AND audio IS NOT NULL",
+    [teacherId, id],
+  );
+  return r ? { bytes: Buffer.from(r.audio), type: r.audio_type } : null;
 }

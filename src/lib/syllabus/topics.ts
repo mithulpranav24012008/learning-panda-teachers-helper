@@ -1,4 +1,4 @@
-import { searchDb } from "../search/db";
+import { many, one } from "../db";
 
 /**
  * Topics inside a chapter, from its numbered headings ("11.4 OHM'S LAW", "2.1 The Aristocracy…"), so a
@@ -100,21 +100,26 @@ export function topicsFromChunks(chunks: { id: string; text: string }[], chapter
 
 const cache = new Map<string, Topic[]>();
 
+/** Topics of a chapter already loaded by chapterTopics (empty if not loaded yet). */
+export function cachedTopics(key: string): Topic[] {
+  return cache.get(key) ?? [];
+}
+
 function chunksOf(book: string, chapter: number) {
-  return searchDb().prepare("SELECT id, text FROM chunks WHERE book_code = ? AND chapter = ? ORDER BY id").all(book, chapter) as { id: string; text: string }[];
+  return many<{ id: string; text: string }>("SELECT id, text FROM chunks WHERE book_code = $1 AND chapter = $2 ORDER BY id", [book, chapter]);
 }
 
 /** Topics of a chapter ("jesc1:11"). Empty when the chapter has no numbered sections (e.g. a story or poem). */
-export function chapterTopics(key: string): Topic[] {
+export async function chapterTopics(key: string): Promise<Topic[]> {
   if (cache.has(key)) return cache.get(key)!;
   const [book, ch] = key.split(":");
   const chapter = Number(ch);
-  let topics = topicsFromChunks(chunksOf(book, chapter), chapter);
+  let topics = topicsFromChunks(await chunksOf(book, chapter), chapter);
   // Scanned editions: names run into the text. Borrow the other edition's names and passages if they are cleaner.
-  const pair = (searchDb().prepare("SELECT pair_book_code AS p FROM chunks WHERE book_code = ? AND chapter = ? LIMIT 1").get(book, chapter) as { p: string | null } | undefined)?.p;
+  const pair = (await one<{ p: string | null }>("SELECT pair_book_code AS p FROM chunks WHERE book_code = $1 AND chapter = $2 LIMIT 1", [book, chapter]))?.p;
   const looksScanned = topics.length < 2 || topics.filter((t) => t.clean === false).length * 2 > topics.length;
   if (pair && looksScanned) {
-    const fromPair = topicsFromChunks(chunksOf(pair, chapter), chapter);
+    const fromPair = topicsFromChunks(await chunksOf(pair, chapter), chapter);
     if (fromPair.length >= Math.max(2, topics.length)) {
       // Same numbering: keep this edition's passages where a topic was found here, else the pair's.
       topics = fromPair.map((p) => ({ ...p, chunkIds: topics.find((t) => t.id === p.id)?.chunkIds ?? p.chunkIds }));

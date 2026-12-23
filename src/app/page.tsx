@@ -15,7 +15,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   const teacher = await requireTeacher("/");
   const sp = await searchParams;
   // Links (syllabus, history) can set class, subject and chapter; otherwise start from what the teacher teaches.
-  const profile = getProfile(teacher.id);
+  const profile = await getProfile(teacher.id);
   const d = profileDefaults(profile);
   const cls = one(sp.class) === "12" ? 12 : one(sp.class) === "10" ? 10 : d.cls;
   const chapter = /^[a-z]{4,5}\d:\d{1,2}$/.test(one(sp.chapter)) ? one(sp.chapter) : "";

@@ -20,11 +20,11 @@ export const instant = false;
 export default async function EmbedKit({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await connection();
   const sp = await searchParams;
-  const result = consumeLpToken(sp.token);
+  const result = await consumeLpToken(sp.token);
   if (!result.ok) return <EmbedExpired reason={result.error} />;
-  const session = sessionForLpUser(result.claims.sub, result.claims.name);
+  const session = await sessionForLpUser(result.claims.sub, result.claims.name);
   // LearningPanda can pass class, subject and language; otherwise start from what the teacher teaches.
-  const profile = getProfile(session.id);
+  const profile = await getProfile(session.id);
   const d = profileDefaults(profile);
   const cls = sp.class === "12" ? 12 : sp.class === "10" ? 10 : d.cls;
   const initial: WorkspaceInitial = {

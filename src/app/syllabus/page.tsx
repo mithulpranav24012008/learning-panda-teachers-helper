@@ -23,12 +23,12 @@ export default async function SyllabusPage({ searchParams }: { searchParams: Sea
   const teacher = await requireTeacher("/syllabus");
   await connection();
   const sp = await searchParams;
-  const profile = getProfile(teacher.id);
+  const profile = await getProfile(teacher.id);
   const myClasses = (["10", "12"] as const).filter((c) => subjectsFor(profile, Number(c) as 10 | 12).length > 0);
   const classes = myClasses.length ? myClasses : (["10", "12"] as const);
   const asked = sp.class === "12" ? "12" : sp.class === "10" ? "10" : null;
   const cls = asked && (classes as readonly string[]).includes(asked) ? asked : classes[0];
-  const catalog = loadCatalog();
+  const catalog = await loadCatalog();
   const mine = subjectsFor(profile, Number(cls) as 10 | 12);
   const subjects = catalog[cls]
     .filter((s) => !mine.length || mine.includes(s.name))
@@ -37,7 +37,7 @@ export default async function SyllabusPage({ searchParams }: { searchParams: Sea
 
   return (
     <PageShell
-      lang={teacherLang(teacher.id)}
+      lang={await teacherLang(teacher.id)}
       teacher={teacher.name}
       title="Syllabus"
       titleHi="पाठ्यक्रम"

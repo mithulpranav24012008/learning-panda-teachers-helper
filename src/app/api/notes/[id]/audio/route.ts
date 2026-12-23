@@ -8,7 +8,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ id: string 
   const s = sessionFromRequest(request);
   if (!s) return Response.json({ error: "unauthorized", message: "Please sign in." }, { status: 401 });
   const { id } = await ctx.params;
-  const audio = /^[0-9a-f-]{36}$/.test(id) ? noteAudio(s.id, id) : null;
+  const audio = /^[0-9a-f-]{36}$/.test(id) ? await noteAudio(s.id, id) : null;
   if (!audio) return Response.json({ error: "not_found", message: "No recording for this note." }, { status: 404 });
   return new Response(new Uint8Array(audio.bytes), {
     headers: {

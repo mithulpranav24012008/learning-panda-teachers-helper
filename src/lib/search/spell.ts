@@ -1,4 +1,4 @@
-import { searchDb } from "./db";
+import { many } from "../db";
 import { queryTerms } from "./query-terms";
 
 /**
@@ -22,14 +22,14 @@ interface Vocab {
 
 let vocab: Vocab | null = null;
 
-/** Book vocabulary from the FTS5 vocabulary table (words that occur in at least 3 chunks). */
-function loadVocab(): Vocab {
+/** Book vocabulary (words that occur in at least 3 passages), from the chunk_vocab table. */
+async function loadVocab(): Promise<Vocab> {
   if (vocab) return vocab;
   const has = new Set<string>();
   const byLength = new Map<number, { term: string; chars: string[]; cnt: number }[]>();
   let rows: { term: string; cnt: number }[] = [];
   try {
-    rows = searchDb().prepare("SELECT term, doc AS cnt FROM chunks_vocab WHERE doc >= 3").all() as { term: string; cnt: number }[];
+    rows = await many<{ term: string; cnt: number }>("SELECT term, doc AS cnt FROM chunk_vocab WHERE doc >= 3");
   } catch {
     rows = []; // index built before the vocabulary table existed: no correction
   }
@@ -80,8 +80,8 @@ export function closestWord(word: string, v: Pick<Vocab, "has" | "byLength">): s
 }
 
 /** Extra search words for a query: spelling corrections and textbook synonyms. */
-export function expansionTerms(query: string): string[] {
-  const v = loadVocab();
+export async function expansionTerms(query: string): Promise<string[]> {
+  const v = (await loadVocab());
   if (!v.has.size) return [];
   const out = new Set<string>();
   for (const t of queryTerms(query)) {

@@ -22,8 +22,8 @@ export async function POST(request: Request) {
   const { teacher, ...req } = parsed.data;
   try {
     const res = await runAgent(req);
-    const teacherId = res.kind === "kit" ? teacherIdFor(teacher) : null;
-    const historyId = teacherId && res.kind === "kit" ? saveKit(teacherId, req.query, res) : undefined;
+    const teacherId = res.kind === "kit" ? await teacherIdFor(teacher) : null;
+    const historyId = teacherId && res.kind === "kit" ? await saveKit(teacherId, req.query, res) : undefined;
     return Response.json({ api_version: API_VERSION, data: res, ...(historyId ? { history_id: historyId } : {}) });
   } catch (err) {
     if (err instanceof QuotaExhaustedError) return apiError(503, "quota", "The AI service has reached today's limit. Try again later.");

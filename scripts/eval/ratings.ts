@@ -7,7 +7,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { appDb } from "../../src/lib/app-db";
+import { closeDb, many } from "../../src/lib/db";
 import { RUBRIC, type KitRating, type RubricKey } from "../../src/lib/pedagogy/rubric";
 
 interface Row {
@@ -29,8 +29,8 @@ function table(title: string, ratings: KitRating[]) {
   return lines.join("\n");
 }
 
-function main() {
-  const rows = appDb().prepare("SELECT subject, language, rating FROM kits WHERE rating IS NOT NULL").all() as Row[];
+async function main() {
+  const rows = await many<Row>("SELECT subject, language, rating FROM kits WHERE rating IS NOT NULL");
   const all = rows.map((r) => ({ ...r, parsed: JSON.parse(r.rating) as KitRating }));
   const out = [
     "# Teacher ratings",
@@ -50,4 +50,4 @@ function main() {
   console.log(`${all.length} rated kits → ${path.relative(process.cwd(), file)}`);
 }
 
-if (process.argv[1]?.endsWith("ratings.ts")) main();
+if (process.argv[1]?.endsWith("ratings.ts")) main().then(() => closeDb());

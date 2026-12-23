@@ -1,6 +1,6 @@
-import fs from "node:fs";
-import path from "node:path";
-import { indexDir, listBooks, searchDb } from "../lib/search/db";
+import { cachedBookTitle, loadBooks } from "../lib/syllabus/catalog";
+import { many } from "../lib/db";
+import { listBooks } from "../lib/search/db";
 import { hintsToFilters } from "../lib/search/hints";
 import { search } from "../lib/search/hybrid";
 import type { SearchFilters, SearchHit } from "../lib/search/types";
@@ -16,7 +16,7 @@ export interface Retrieved {
 
 /** Search with the teacher's picks plus hints from the question; keeps hits with their text. */
 export async function retrieve(query: string, u: Understanding, base: SearchFilters, limit = 8): Promise<Retrieved> {
-  const filters = hintsToFilters(u.hints, base, listBooks());
+  const filters = hintsToFilters(u.hints, base, await listBooks());
   // "My students get bored in X, how do I hook them?": the sentence is mostly about the lesson, which pulls
   // the meaning-based search off the topic. Search with the topic words only.
   if (CRAFT_WORDS.test(query) && u.terms.length) query = u.terms.join(" ");
@@ -29,29 +29,29 @@ export async function retrieve(query: string, u: Understanding, base: SearchFilt
 }
 
 /** Best chunks of one chapter (used to add the other-language edition, or to keep a follow-up on the same chapter). */
-export function chapterChunks(book_code: string, chapter: number, limit = 4): SearchHit[] {
-  const rows = searchDb()
-    .prepare(
-      `SELECT id, book_code, class, subject, medium, part, chapter, chapter_title, section, page_start, page_end,
-              quality, pair_book_code, text
-       FROM chunks WHERE book_code = ? AND chapter = ? ORDER BY id LIMIT ?`,
-    )
-    .all(book_code, chapter, limit) as Omit<SearchHit, "score" | "ranks">[];
+export async function chapterChunks(book_code: string, chapter: number, limit = 4): Promise<SearchHit[]> {
+  await loadBooks().catch(() => []);
+  const rows = await many<Omit<SearchHit, "score" | "ranks">>(
+    `SELECT id, book_code, class, subject, medium, part, chapter, chapter_title, section, page_start, page_end,
+            quality, pair_book_code, text
+     FROM chunks WHERE book_code = $1 AND chapter = $2 ORDER BY id LIMIT $3`,
+    [book_code, chapter, limit],
+  );
   return rows.map((r) => ({ ...r, score: 0, ranks: {} }));
 }
 
 /** `limit` chunks spread evenly through a chapter (start, middle and end), for homework and tests that cover it all. */
-export function spreadChunks(book_code: string, chapter: number, limit = 6): SearchHit[] {
-  const ids = (searchDb().prepare("SELECT id FROM chunks WHERE book_code = ? AND chapter = ? ORDER BY id").all(book_code, chapter) as { id: string }[]).map((r) => r.id);
+export async function spreadChunks(book_code: string, chapter: number, limit = 6): Promise<SearchHit[]> {
+  await loadBooks().catch(() => []);
+  const ids = (await many<{ id: string }>("SELECT id FROM chunks WHERE book_code = $1 AND chapter = $2 ORDER BY id", [book_code, chapter])).map((r) => r.id);
   if (!ids.length) return [];
   const pick = ids.length <= limit ? ids : Array.from({ length: limit }, (_, i) => ids[Math.round((i * (ids.length - 1)) / (limit - 1))]);
-  const rows = searchDb()
-    .prepare(
-      `SELECT id, book_code, class, subject, medium, part, chapter, chapter_title, section, page_start, page_end,
-              quality, pair_book_code, text
-       FROM chunks WHERE id IN (${pick.map(() => "?").join(",")}) ORDER BY id`,
-    )
-    .all(...pick) as Omit<SearchHit, "score" | "ranks">[];
+  const rows = await many<Omit<SearchHit, "score" | "ranks">>(
+    `SELECT id, book_code, class, subject, medium, part, chapter, chapter_title, section, page_start, page_end,
+            quality, pair_book_code, text
+     FROM chunks WHERE id = ANY($1::text[]) ORDER BY id`,
+    [pick],
+  );
   return rows.map((r) => ({ ...r, score: 0, ranks: {} }));
 }
 
@@ -60,11 +60,11 @@ export function spreadChunks(book_code: string, chapter: number, limit = 6): Sea
  * Target-language chunks give the right terminology; the English edition often has cleaner text
  * than the OCR'd Hindi pages, which helps grounding. Chunks in the kit's language come first.
  */
-export function addPairLanguage(hits: SearchHit[], target: "en" | "hi", max = 3): SearchHit[] {
+export async function addPairLanguage(hits: SearchHit[], target: "en" | "hi", max = 3): Promise<SearchHit[]> {
   const top = hits.find((h) => h.chapter != null);
   if (!top || !top.pair_book_code) return hits;
   const have = new Set(hits.map((h) => h.id));
-  const extra = chapterChunks(top.pair_book_code, top.chapter!, max).filter((h) => !have.has(h.id));
+  const extra = (await chapterChunks(top.pair_book_code, top.chapter!, max)).filter((h) => !have.has(h.id));
   const all = [...hits, ...extra];
   return [...all.filter((h) => h.medium === target), ...all.filter((h) => h.medium !== target)];
 }
@@ -102,20 +102,9 @@ export function toSourceRef(h: SearchHit): SourceRef {
   };
 }
 
-let titles: Record<string, string> | null = null;
-
-/** Book title from data/processed/books.json (written by ingest:load). */
+/** Book title from the catalog (loaded by search and the chunk helpers before sources are shown). */
 export function bookTitle(book_code: string): string {
-  if (!titles) {
-    try {
-      const file = path.join(indexDir(), "..", "processed", "books.json");
-      const books = JSON.parse(fs.readFileSync(file, "utf8")) as { book_code: string; title: string }[];
-      titles = Object.fromEntries(books.map((b) => [b.book_code, b.title]));
-    } catch {
-      titles = {};
-    }
-  }
-  return titles[book_code] ?? book_code;
+  return cachedBookTitle(book_code) ?? book_code;
 }
 
 /** SOURCE blocks for the prompt. */

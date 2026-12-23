@@ -8,5 +8,5 @@ export async function GET(request: Request) {
   const s = sessionFromRequest(request);
   if (!s) return Response.json({ error: "unauthorized", message: "Please sign in." }, { status: 401 });
   const q = (new URL(request.url).searchParams.get("q") ?? "").slice(0, 100);
-  return Response.json({ items: listKits(s.id, q) });
+  return Response.json({ items: await listKits(s.id, q) });
 }

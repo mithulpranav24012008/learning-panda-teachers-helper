@@ -8,5 +8,9 @@ export default defineConfig({
   test: {
     include: ["tests/unit/**/*.test.ts"],
     environment: "node",
+    setupFiles: ["tests/setup.ts"],
+    // PGlite starts a Postgres per test file; give it time on a cold start.
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
   },
 });

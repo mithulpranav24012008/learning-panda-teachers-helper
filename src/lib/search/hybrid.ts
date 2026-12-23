@@ -1,9 +1,10 @@
-import { searchDb } from "./db";
+import { loadBooks } from "../syllabus/catalog";
+import { many } from "../db";
 import { embedQuery } from "./embed-query";
 import { keywordSearch, type RankedId } from "./keyword";
 import { expansionTerms } from "./spell";
 import type { SearchFilters, SearchHit } from "./types";
-import { vectorIndex, vectorSearch } from "./vector";
+import { hasVectors, vectorSearch } from "./vector";
 
 export type SearchMode = "keyword" | "vector" | "hybrid";
 
@@ -41,24 +42,33 @@ export async function search(query: string, opts: SearchOptions = {}): Promise<S
   const urdu = letters.length > 0 && letters.filter((c) => /[\u0600-\u06FF]/.test(c)).length / letters.length > 0.4;
   const filters = urdu ? { ...opts.filters, includeUrdu: true } : (opts.filters ?? {});
   let mode = opts.mode ?? "hybrid";
-  if (mode !== "keyword" && !vectorIndex()) mode = "keyword";
+  if (mode !== "keyword" && !(await hasVectors())) mode = "keyword";
 
   // Add spelling corrections and textbook synonyms ("संघवात" → "संघवाद", "naming" → "nomenclature").
-  const extra = expansionTerms(query);
+  const extra = await expansionTerms(query);
   const expanded = extra.length ? `${query} ${extra.join(" ")}` : query;
   const lists: Record<string, RankedId[]> = {};
-  if (mode !== "vector") lists.keyword = keywordSearch(expanded, filters, 50);
-  if (mode !== "keyword") lists.vector = vectorSearch(await embedQuery(expanded), filters, 50);
+  const [kw, vec] = await Promise.all([
+    mode !== "vector" ? keywordSearch(expanded, filters, 50) : null,
+    // If the embedding model cannot load (no network, no disk), keyword search still answers.
+    mode !== "keyword"
+      ? embedQuery(expanded)
+          .then((v) => vectorSearch(v, filters, 50))
+          .catch((e) => (console.warn("vector search skipped:", (e as Error).message), null))
+      : null,
+  ]);
+  if (kw) lists.keyword = kw;
+  if (vec) lists.vector = vec;
 
   const fused = fuse(lists).slice(0, limit);
+  await loadBooks().catch(() => []); // book titles for the sources
   if (fused.length === 0) return [];
-  const rows = searchDb()
-    .prepare(
-      `SELECT rowid, id, book_code, class, subject, medium, part, chapter, chapter_title, section,
-              page_start, page_end, quality, pair_book_code ${withText ? ", text" : ""}
-       FROM chunks WHERE rowid IN (${fused.map((f) => f.rowid).join(",")})`,
-    )
-    .all() as (Omit<SearchHit, "score" | "ranks"> & { rowid: number })[];
+  const rows = await many<Omit<SearchHit, "score" | "ranks"> & { rowid: number }>(
+    `SELECT rowid, id, book_code, class, subject, medium, part, chapter, chapter_title, section,
+            page_start, page_end, quality, pair_book_code ${withText ? ", text" : ""}
+     FROM chunks WHERE rowid = ANY($1::int[])`,
+    [fused.map((f) => f.rowid)],
+  );
   const byRow = new Map(rows.map((r) => [r.rowid, r]));
   return fused.map((f) => {
     const row: Partial<typeof rows[number]> = { ...byRow.get(f.rowid)! };

@@ -3,7 +3,7 @@ import path from "node:path";
 /**
  * Local multilingual embeddings (no API, no quota, works offline).
  * Model: multilingual-e5-small (ONNX, quantised), 384 dimensions, supports Hindi and English.
- * The weights (~120 MB) download from Hugging Face on first use into data/models (git-ignored).
+ * The weights (~120 MB) download from Hugging Face on first use into data/models (git-ignored), or /tmp on Vercel.
  *
  * e5 models expect a prefix: "query: " for questions and "passage: " for documents.
  */
@@ -16,7 +16,8 @@ let extractor: Promise<Extractor> | null = null;
 async function getExtractor(): Promise<Extractor> {
   extractor ??= (async () => {
     const { pipeline, env } = await import("@huggingface/transformers");
-    env.cacheDir = process.env.MODEL_CACHE_DIR ?? path.join(process.cwd(), "data", "models");
+    // On Vercel only /tmp is writable: the model downloads there once per server instance.
+    env.cacheDir = process.env.MODEL_CACHE_DIR ?? (process.env.VERCEL ? "/tmp/models" : path.join(process.cwd(), "data", "models"));
     return (await pipeline("feature-extraction", LOCAL_EMBED_MODEL, { dtype: "q8" })) as unknown as Extractor;
   })();
   return extractor;

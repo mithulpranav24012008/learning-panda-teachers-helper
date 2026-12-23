@@ -49,8 +49,20 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  // Native modules (SQLite, ONNX runtime for local embeddings): load from node_modules at runtime instead of bundling.
-  serverExternalPackages: ["better-sqlite3", "@huggingface/transformers", "onnxruntime-node"],
+  // Native modules (ONNX runtime for local embeddings, PGlite): load from node_modules at runtime instead of bundling.
+  serverExternalPackages: ["@huggingface/transformers", "onnxruntime-node", "@electric-sql/pglite"],
+  // Server functions read the prompts at runtime. Leave out local data (the database is Supabase when deployed)
+  // and the ONNX runtime builds for other systems, so each function stays well under Vercel's size limit.
+  // The ONNX runtime is loaded with a dynamic require that tracing cannot follow, so its Linux x64 build is added by hand.
+  outputFileTracingIncludes: {
+    "/**": [
+      "./prompts/**/*",
+      "./node_modules/onnxruntime-node/package.json",
+      "./node_modules/onnxruntime-node/dist/**/*",
+      "./node_modules/onnxruntime-node/bin/*/linux/x64/**/*",
+    ],
+  },
+  outputFileTracingExcludes: { "/**": ["./data/**/*"] },
   // The Homework generator page was merged into the Class planner (homework for the planned topics).
   async redirects() {
     return [{ source: "/homework", destination: "/plan", permanent: false }];

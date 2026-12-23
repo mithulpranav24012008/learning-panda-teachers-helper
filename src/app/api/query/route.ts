@@ -41,7 +41,7 @@ export async function POST(request: Request) {
 
   try {
     const res = await runAgent(parsed.data);
-    const historyId = res.kind === "kit" ? saveKit(session.id, parsed.data.query, res) : null;
+    const historyId = res.kind === "kit" ? await saveKit(session.id, parsed.data.query, res) : null;
     // Log without the question text or anything personal.
     console.log(`[query ${requestId}] ${res.kind} in ${Date.now() - t0} ms`);
     const body = res.kind === "kit" ? { ...res, query: parsed.data.query, ...(historyId ? { history_id: historyId } : {}) } : res;

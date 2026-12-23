@@ -24,14 +24,17 @@
     "test:e2e": "playwright test",
     "eval:ratings": "tsx scripts/eval/ratings.ts",
     "research:check": "tsx scripts/research/check-quotes.ts",
-    "questions:import": "tsx scripts/questions/import-answers.ts",
-    "lp:token": "tsx --env-file-if-exists=.env.local scripts/integration/sign-token.ts"
+    "questions:import": "tsx --env-file-if-exists=.env.local scripts/questions/import-answers.ts",
+    "lp:token": "tsx --env-file-if-exists=.env.local scripts/integration/sign-token.ts",
+    "db:load": "tsx --env-file-if-exists=.env.local scripts/db/load-content.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@electric-sql/pglite-pgvector": "0.2.0",
     "@google/genai": "3.11.1",
     "@huggingface/transformers": "4.3.2",
-    "better-sqlite3": "13.2.0",
     "next": "16.5.3",
+    "postgres": "4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
@@ -43,6 +46,7 @@
     "@types/node": "24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "better-sqlite3": "13.2.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",

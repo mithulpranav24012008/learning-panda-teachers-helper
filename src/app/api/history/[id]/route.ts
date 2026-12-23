@@ -9,7 +9,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ id: string 
   const s = sessionFromRequest(request);
   if (!s) return Response.json({ error: "unauthorized", message: "Please sign in." }, { status: 401 });
   const { id } = await ctx.params;
-  const kit = getKit(s.id, id);
+  const kit = await getKit(s.id, id);
   return kit ? Response.json(kit) : Response.json({ error: "not_found", message: "This kit is not in your history." }, { status: 404 });
 }
 
@@ -21,5 +21,5 @@ export async function DELETE(request: Request, ctx: { params: Promise<{ id: stri
   const s = sessionFromRequest(request);
   if (!s) return Response.json({ error: "unauthorized", message: "Please sign in." }, { status: 401 });
   const { id } = await ctx.params;
-  return deleteKit(s.id, id) ? Response.json({ ok: true }) : Response.json({ error: "not_found", message: "This kit is not in your history." }, { status: 404 });
+  return await deleteKit(s.id, id) ? Response.json({ ok: true }) : Response.json({ error: "not_found", message: "This kit is not in your history." }, { status: 404 });
 }

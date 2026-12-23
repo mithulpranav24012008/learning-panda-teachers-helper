@@ -9,18 +9,18 @@ import { getProfile } from "@/lib/profile";
  * redirects here. We check it, sign the teacher in (their own history, keyed to their LearningPanda id)
  * and send them on to `next`. Bad, expired or reused tokens go to the sign-in page with a message.
  */
-export function GET(request: Request) {
+export async function GET(request: Request) {
   const url = new URL(request.url);
-  const result = consumeLpToken(url.searchParams.get("token"));
+  const result = await consumeLpToken(url.searchParams.get("token"));
   if (!result.ok) {
     const to = new URL("/sign-in", url);
     to.searchParams.set("lp_error", result.error);
     return NextResponse.redirect(to, { status: 303 });
   }
-  const session = sessionForLpUser(result.claims.sub, result.claims.name);
+  const session = await sessionForLpUser(result.claims.sub, result.claims.name);
   const next = safeNext(url.searchParams.get("next"));
   // First visit: ask what they teach once, then go on.
-  const to = getProfile(session.id) ? next : `/welcome?next=${encodeURIComponent(next)}`;
+  const to = await getProfile(session.id) ? next : `/welcome?next=${encodeURIComponent(next)}`;
   const res = NextResponse.redirect(new URL(to, url), { status: 303 });
   res.cookies.set(SESSION_COOKIE, encodeSession(session), cookieOptions);
   // The token was in the URL: do not let it travel on as a referrer.

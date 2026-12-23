@@ -29,7 +29,7 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "bad_request", message: "That rating could not be read." }, { status: 400 });
   const { id } = await ctx.params;
-  return rateKit(s.id, id, parsed.data)
+  return await rateKit(s.id, id, parsed.data)
     ? Response.json({ ok: true })
     : Response.json({ error: "not_found", message: "This kit is not in your history." }, { status: 404 });
 }

@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return Response.json({ error: "bad_request", message: parsed.error.issues[0]?.message ?? "Invalid request." }, { status: 400 });
   try {
     const res = await runHomework(parsed.data);
-    const historyId = res.kind === "homework" ? saveAssessment(session.id, res) : null;
+    const historyId = res.kind === "homework" ? await saveAssessment(session.id, res) : null;
     return Response.json(historyId ? { ...res, history_id: historyId } : res);
   } catch (err) {
     if (err instanceof QuotaExhaustedError) return Response.json({ error: "quota", message: "The AI service has reached today's free limit. Please try again tomorrow." }, { status: 503 });

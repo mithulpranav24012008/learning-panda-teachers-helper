@@ -78,7 +78,7 @@ async function main() {
   const rows: GoldRow[] = fs.readFileSync(GOLD, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
   // Ambiguous questions should get a clarifying question, not a search, so they are scored by the agent eval.
   const scored = rows.filter((r) => r.expected_chapters.length > 0 && r.expected_behaviour !== "CLARIFY");
-  const books = listBooks();
+  const books = await listBooks();
   const results: Result[] = [];
   for (const row of scored) {
     const expected = new Set(row.expected_chapters.map((c) => `${c.book_code}:${c.chapter}`));

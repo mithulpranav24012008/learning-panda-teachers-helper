@@ -1,6 +1,5 @@
-import { searchDb } from "../search/db";
-import { appDb } from "../app-db";
-import { ftsMatch } from "../search/query-terms";
+import { many, one } from "../db";
+import { tsQuery } from "../search/query-terms";
 
 /** A book-back question or worked example (data from scripts/ingest/questions.py + build-questions.ts). */
 export interface BookQuestion {
@@ -34,39 +33,42 @@ export interface QuestionFilters {
 const COLS = "q.id, q.kind, q.book_code, q.book_title, q.class, q.subject, q.medium, q.chapter, q.chapter_title, q.exercise, q.number, q.page, q.text, q.book_solution";
 
 /** Questions matching the filters: by relevance when there is a search, else in book order. */
-export function searchQuestions(f: QuestionFilters): { items: BookQuestion[]; total: number } {
-  const where: string[] = [];
-  const params: Record<string, unknown> = {};
+export async function searchQuestions(f: QuestionFilters): Promise<{ items: BookQuestion[]; total: number }> {
   const scope = f.chapter ? [f.chapter] : (f.chapters ?? []);
   if (!scope.length) return { items: [], total: 0 };
-  where.push(`(q.book_code || ':' || q.chapter) IN (${scope.map((_, i) => `@c${i}`).join(", ")})`);
-  scope.forEach((c, i) => (params[`c${i}`] = c));
+  const params: unknown[] = [scope];
+  const where = ["(q.book_code || ':' || q.chapter) = ANY($1::text[])"];
   if (f.kind) {
-    where.push("q.kind = @kind");
-    params.kind = f.kind;
+    params.push(f.kind);
+    where.push(`q.kind = $${params.length}`);
   }
-  const match = f.q?.trim() ? (ftsMatch(f.q.trim()) ?? "") : "";
-  const from = match ? "questions_fts f JOIN questions q ON q.rowid = f.rowid" : "questions q";
+  const match = f.q?.trim() ? (tsQuery(f.q.trim()) ?? "") : "";
+  let order = "ORDER BY q.book_code, q.chapter, q.kind DESC, q.rowid";
   if (match) {
-    where.push("questions_fts MATCH @match");
-    params.match = match;
+    params.push(match);
+    const m = `to_tsquery('simple', $${params.length})`;
+    where.push(`q.tsv @@ ${m}`);
+    // Question text weighs most, then the chapter and exercise names, then a worked example's solution.
+    order = `ORDER BY ts_rank('{0, 0.2, 0.4, 1.0}', q.tsv, ${m}) DESC, q.rowid`;
   }
-  const sql = `FROM ${from} WHERE ${where.join(" AND ")}`;
-  const order = match ? "ORDER BY bm25(questions_fts, 5.0, 1.0, 2.0, 2.0)" : "ORDER BY q.book_code, q.chapter, q.kind DESC, q.rowid";
-  const total = (searchDb().prepare(`SELECT COUNT(*) AS n ${sql}`).get(params) as { n: number }).n;
-  const items = searchDb()
-    .prepare(`SELECT ${COLS} ${sql} ${order} LIMIT @limit OFFSET @offset`)
-    .all({ ...params, limit: Math.min(f.limit ?? 20, 50), offset: f.offset ?? 0 }) as BookQuestion[];
+  const sql = `FROM questions q WHERE ${where.join(" AND ")}`;
+  const total = (await one<{ n: number }>(`SELECT COUNT(*)::int AS n ${sql}`, params))!.n;
+  const n = params.length;
+  const items = await many<BookQuestion>(`SELECT ${COLS} ${sql} ${order} LIMIT $${n + 1} OFFSET $${n + 2}`, [
+    ...params,
+    Math.min(f.limit ?? 20, 50),
+    f.offset ?? 0,
+  ]);
   return { items, total };
 }
 
-export function getQuestion(id: string): BookQuestion | null {
-  return (searchDb().prepare(`SELECT ${COLS} FROM questions q WHERE q.id = ?`).get(id) as BookQuestion | undefined) ?? null;
+export async function getQuestion(id: string): Promise<BookQuestion | null> {
+  return one<BookQuestion>(`SELECT ${COLS} FROM questions q WHERE q.id = $1`, [id]);
 }
 
 /** The printed answers section of a book (Maths, Science, Physics, Chemistry), for checking solutions. */
-export function bookAnswers(bookCode: string): string {
-  const rows = searchDb().prepare("SELECT text FROM chunks WHERE book_code = ? AND part = 'answers' ORDER BY id").all(bookCode) as { text: string }[];
+export async function bookAnswers(bookCode: string): Promise<string> {
+  const rows = await many<{ text: string }>("SELECT text FROM chunks WHERE book_code = $1 AND part = 'answers' ORDER BY id", [bookCode]);
   return rows.map((r) => r.text).join("\n").slice(0, 30_000);
 }
 
@@ -86,37 +88,49 @@ export interface Solution {
   created_at: string;
 }
 
-function table() {
-  const db = appDb();
-  db.exec(`CREATE TABLE IF NOT EXISTS question_solutions (
-    question_id TEXT NOT NULL,
-    language TEXT NOT NULL,
-    solution TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    PRIMARY KEY (question_id, language)
-  )`);
-  return db;
-}
-
-export function savedSolution(questionId: string, language: string): Solution | null {
-  const r = table().prepare("SELECT solution, created_at FROM question_solutions WHERE question_id = ? AND language = ?").get(questionId, language) as
-    | { solution: string; created_at: string }
-    | undefined;
+export async function savedSolution(questionId: string, language: string): Promise<Solution | null> {
+  const r = await one<{ solution: string; created_at: string }>(
+    "SELECT solution, created_at FROM question_solutions WHERE question_id = $1 AND language = $2",
+    [questionId, language],
+  );
   return r ? { ...(JSON.parse(r.solution) as Solution), created_at: r.created_at } : null;
 }
 
-export function saveSolution(s: Omit<Solution, "created_at">): void {
-  table().prepare("INSERT OR REPLACE INTO question_solutions (question_id, language, solution) VALUES (?, ?, ?)").run(s.question_id, s.language, JSON.stringify(s));
+export async function saveSolution(s: Omit<Solution, "created_at">): Promise<void> {
+  await many(
+    `INSERT INTO question_solutions (question_id, language, solution) VALUES ($1, $2, $3)
+     ON CONFLICT (question_id, language) DO UPDATE SET solution = excluded.solution, created_at = public.utc_now_text()`,
+    [s.question_id, s.language, JSON.stringify(s)],
+  );
 }
 
 /** The answer to show: in the teacher's language, else in the book's language (prepared in advance). */
-export function readySolution(q: Pick<BookQuestion, "id" | "medium">, language: string): Solution | null {
-  return savedSolution(q.id, language) ?? savedSolution(q.id, q.medium === "hi" || q.medium === "sa" ? "hi" : "en");
+export async function readySolution(q: Pick<BookQuestion, "id" | "medium">, language: string): Promise<Solution | null> {
+  return (await savedSolution(q.id, language)) ?? (await savedSolution(q.id, q.medium === "hi" || q.medium === "sa" ? "hi" : "en"));
+}
+
+/** Saved answers for many questions at once (the Book questions page), by question id. */
+export async function readySolutions(qs: Pick<BookQuestion, "id" | "medium">[], language: string): Promise<Map<string, Solution>> {
+  const out = new Map<string, Solution>();
+  if (!qs.length) return out;
+  const rows = await many<{ question_id: string; language: string; solution: string; created_at: string }>(
+    "SELECT question_id, language, solution, created_at FROM question_solutions WHERE question_id = ANY($1::text[])",
+    [qs.map((q) => q.id)],
+  );
+  const by = new Map(rows.map((r) => [`${r.question_id}|${r.language}`, r]));
+  for (const q of qs) {
+    const r = by.get(`${q.id}|${language}`) ?? by.get(`${q.id}|${q.medium === "hi" || q.medium === "sa" ? "hi" : "en"}`);
+    if (r) out.set(q.id, { ...(JSON.parse(r.solution) as Solution), created_at: r.created_at });
+  }
+  return out;
 }
 
 /** Which of these questions already have a saved solution in this language. */
-export function solvedIds(ids: string[], language: string): Set<string> {
+export async function solvedIds(ids: string[], language: string): Promise<Set<string>> {
   if (!ids.length) return new Set();
-  const rows = table().prepare(`SELECT question_id FROM question_solutions WHERE language = ? AND question_id IN (${ids.map(() => "?").join(",")})`).all(language, ...ids) as { question_id: string }[];
+  const rows = await many<{ question_id: string }>(
+    "SELECT question_id FROM question_solutions WHERE language = $1 AND question_id = ANY($2::text[])",
+    [language, ids],
+  );
   return new Set(rows.map((r) => r.question_id));
 }

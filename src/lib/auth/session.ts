@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { appDb, dataDir } from "../app-db";
+import { dataDir, many, one } from "../db";
 
 /**
  * Signed-cookie sessions. The cookie holds {teacher id, name, role, expiry} plus an HMAC-SHA256 signature,
@@ -23,6 +23,8 @@ let secret: Buffer | null = null;
 export function authSecret(): Buffer {
   if (secret) return secret;
   if (process.env.AUTH_SECRET) return (secret = Buffer.from(process.env.AUTH_SECRET));
+  // On a host with several server instances (Vercel), each would generate its own file: require the env var.
+  if (process.env.VERCEL) throw new Error("AUTH_SECRET is not set");
   const file = path.join(dataDir(), "auth-secret");
   if (!fs.existsSync(file)) {
     fs.mkdirSync(dataDir(), { recursive: true });
@@ -72,12 +74,11 @@ export function validDeviceId(v: string | undefined): v is string {
  * same browser with the same name returns the same teacher and their saved kits, while the same name
  * typed in another browser is a different teacher, so nobody can open someone else's history by name.
  */
-export function createTeacherSession(name: string, device: string): Session {
+export async function createTeacherSession(name: string, device: string): Promise<Session> {
   const clean = name.replace(/\s+/g, " ").trim().slice(0, 60) || "Demo Teacher";
-  const db = appDb();
-  const existing = db.prepare("SELECT id FROM teachers WHERE name = ? AND device = ? ORDER BY created_at LIMIT 1").get(clean, device) as { id: string } | undefined;
+  const existing = await one<{ id: string }>("SELECT id FROM teachers WHERE name = $1 AND device = $2 ORDER BY created_at LIMIT 1", [clean, device]);
   const id = existing?.id ?? crypto.randomUUID();
-  if (!existing) db.prepare("INSERT INTO teachers (id, name, device) VALUES (?, ?, ?)").run(id, clean, device);
+  if (!existing) await many("INSERT INTO teachers (id, name, device) VALUES ($1, $2, $3)", [id, clean, device]);
   return { id, name: clean, role: "teacher", exp: Date.now() + SESSION_DAYS * 86_400_000 };
 }
 

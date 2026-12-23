@@ -23,11 +23,11 @@ export default async function ChapterReader({ params }: { params: Promise<{ book
   await connection();
   const { book, chapter } = await params;
   if (!/^[a-z]{4,5}\d$/.test(book) || !/^\d{1,2}$/.test(chapter)) notFound();
-  const view = loadChapter(book, Number(chapter));
+  const view = await loadChapter(book, Number(chapter));
   if (!view) notFound();
 
   // The page's text and the kit follow the teacher's language from Settings (not the book's edition).
-  const ui = teacherLang(teacher.id);
+  const ui = await teacherLang(teacher.id);
   const T = (en: string, hi: string) => pick(ui, en, hi);
   const kitHref = `/?class=${view.cls}&subject=${encodeURIComponent(view.subject)}&chapter=${view.book.book_code}:${view.chapter}`;
   // Show a page label only where the page changes.

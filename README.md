@@ -22,7 +22,7 @@ A teacher preparing tomorrow's lesson needs one topic explained several ways: si
 flowchart TD
   Q[Teacher's question] --> R{Rule checks: unsafe · injection · off-syllabus}
   R -->|refuse| X[Refusal with a safe alternative]
-  R --> S[Hybrid search over 18,976 NCERT + CBSE passages<br/>keyword FTS5 + local multilingual vectors]
+  R --> S[Hybrid search over 18,976 NCERT + CBSE passages<br/>Postgres full-text + pgvector, on Supabase]
   S --> A{Ambiguous?}
   A -->|yes| C[Clarifying question]
   A -->|no| G[Gemini writes the kit as JSON<br/>every fact cites its passages]
@@ -44,10 +44,27 @@ npm install
 cp .env.example .env.local      # add GEMINI_API_KEY
 npm run ingest                  # processed chunks + keyword index (~10 s)
 npm run ingest:embed            # local embeddings (~20 min; downloads a 144 MB model once)
+npm run db:load -- --app-data   # copy books, passages, vectors and questions into the database (~1 min locally)
+npm run questions:import        # the written answers to the book questions
 npm run dev                     # http://localhost:3000 → "Continue as demo teacher"
 ```
 
 If the data repo is elsewhere, set `DATA_REPO_PATH`. Without embeddings the app still works on keyword search alone.
+
+### Database
+
+All app data (teachers, kits, notes, the book passages with their vectors, the question bank and its answers) lives in Postgres.
+
+- **Supabase (deployed):** set `DATABASE_URL` in `.env.local` to the project's *Transaction pooler* connection string (port 6543), then run `npm run db:load -- --app-data` and `npm run questions:import` once (about 5 minutes over the internet). The schema is in [`supabase/migrations/`](supabase/migrations). Row Level Security is on for every table with no policies, and the `anon`/`authenticated` roles have no access: only the app's server reaches the data, through `DATABASE_URL`.
+- **Local, no account:** leave `DATABASE_URL` empty. The app then uses [PGlite](https://pglite.dev) (Postgres in WebAssembly) in `data/pglite`, built from the same migrations. Unit tests use an in-memory PGlite.
+
+### Deploying (Vercel + Supabase)
+
+1. Import the GitHub repository at [vercel.com/new](https://vercel.com/new). Next.js is detected; [`vercel.json`](vercel.json) runs the functions in Mumbai (`bom1`), next to the Supabase database (`ap-south-1`).
+2. In the Vercel project's **Settings → Environment Variables**, add `DATABASE_URL`, `GEMINI_API_KEY`, `AUTH_SECRET` (any long random string, e.g. `openssl rand -base64 32`), and optionally `DEMO_LOGIN=true` and the `LP_*` values from `.env.example`. Never put these in the repository.
+3. Deploy. Every push to `main` deploys again; GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) type-checks, lints and runs the unit tests on each push.
+
+The search model downloads into `/tmp` on the first search after a cold start; if it cannot load, search falls back to keywords.
 
 | Command | What it does |
 |---|---|
@@ -123,7 +140,7 @@ Per-type and per-language tables: [eval/results/agent.md](eval/results/agent.md)
 ## How it answers
 
 1. **Rules first:** unsafe requests, prompt-injection attempts and questions outside the Class 10 and 12 books are refused before any search or model call (English, Hindi and Hinglish).
-2. **Search:** keyword search (SQLite FTS5 with a tokenizer that keeps Devanagari matras inside words) and vector search (local `multilingual-e5-small`) combined with reciprocal-rank fusion. Class, subject and chapter mentioned in the question become filters; misspelt words are corrected against the books' vocabulary. Short questions that match several chapters get a clarifying question.
+2. **Search:** keyword search (Postgres full-text search that keeps Hindi and Tamil words whole) and vector search (local `multilingual-e5-small`, pgvector) combined with reciprocal-rank fusion. Class, subject and chapter mentioned in the question become filters; misspelt words are corrected against the books' vocabulary. Short questions that match several chapters get a clarifying question.
 3. **Write:** Gemini writes only the sections the question needs (a full kit for a topic; a worked solution for a numerical; a timed plan for a lesson plan), as JSON matching a schema, citing the passages for every fact. Hindi kits also see the English edition of the chapter, and the reverse.
 4. **Check:** a second model call checks every factual claim against its passages. Too many unsupported claims → one rewrite; anything still unsupported is shown to the teacher as a warning.
 

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 // Throwaway data folder and known secrets for the LearningPanda integration.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ptc-lp-test-"));
-process.env.APP_DATA_DIR = tmp;
+process.env.APP_DATA_DIR = tmp; // the generated sign-in secret goes here
 process.env.LP_SHARED_SECRET = "test-shared-secret-0123456789";
 process.env.LP_API_KEYS = "key-one, key-two";
 delete process.env.LP_EMBED_ORIGINS;
@@ -20,12 +20,12 @@ const good = (extra: Record<string, unknown> = {}) =>
   lp.signLpToken({ iss: "learningpanda", aud: "panda-teacher-companion", sub: "lp-user-42", name: "Mrs. Iyer", role: "teacher", iat: now, exp: now + 300, jti: `jti-${Math.random().toString(36).slice(2)}`, ...extra }, SECRET);
 
 describe("LearningPanda tokens", () => {
-  it("accept a valid teacher token", () => {
+  it("accept a valid teacher token", async () => {
     const r = lp.verifyLpToken(good(), SECRET);
     expect(r.ok && r.claims).toMatchObject({ sub: "lp-user-42", name: "Mrs. Iyer", role: "teacher" });
   });
 
-  it("reject wrong signature, issuer, audience, role, expiry and over-long lifetime", () => {
+  it("reject wrong signature, issuer, audience, role, expiry and over-long lifetime", async () => {
     const err = (t: string) => {
       const r = lp.verifyLpToken(t, SECRET);
       return r.ok ? "ok" : r.error;
@@ -43,22 +43,22 @@ describe("LearningPanda tokens", () => {
     expect(lp.verifyLpToken(good(), null)).toEqual({ ok: false, error: "not_configured" });
   });
 
-  it("reject the 'none' algorithm", () => {
+  it("reject the 'none' algorithm", async () => {
     const [, body] = good().split(".");
     const header = Buffer.from(JSON.stringify({ alg: "none", typ: "JWT" })).toString("base64url");
     expect(lp.verifyLpToken(`${header}.${body}.AAAA`, SECRET)).toEqual({ ok: false, error: "malformed" });
   });
 
-  it("work only once", () => {
+  it("work only once", async () => {
     const t = good();
-    expect(lp.consumeLpToken(t).ok).toBe(true);
-    expect(lp.consumeLpToken(t)).toEqual({ ok: false, error: "used" });
+    expect((await lp.consumeLpToken(t)).ok).toBe(true);
+    expect(await lp.consumeLpToken(t)).toEqual({ ok: false, error: "used" });
   });
 
-  it("map a LearningPanda user to the same teacher every time, and keep users apart", () => {
-    const a1 = lp.sessionForLpUser("lp-user-1", "Mr. Rao");
-    const a2 = lp.sessionForLpUser("lp-user-1", "Mr. K. Rao");
-    const b = lp.sessionForLpUser("lp-user-2", "Mr. Rao");
+  it("map a LearningPanda user to the same teacher every time, and keep users apart", async () => {
+    const a1 = await lp.sessionForLpUser("lp-user-1", "Mr. Rao");
+    const a2 = await lp.sessionForLpUser("lp-user-1", "Mr. K. Rao");
+    const b = await lp.sessionForLpUser("lp-user-2", "Mr. Rao");
     expect(a2.id).toBe(a1.id);
     expect(a2.name).toBe("Mr. K. Rao");
     expect(b.id).not.toBe(a1.id);
@@ -68,7 +68,7 @@ describe("LearningPanda tokens", () => {
 describe("partner API keys and redirects", () => {
   const req = (auth?: string) => new Request("http://localhost/api/v1/kits", { method: "POST", headers: auth ? { authorization: auth } : {} });
 
-  it("accept only configured keys", () => {
+  it("accept only configured keys", async () => {
     expect(lp.apiKeyValid(req("Bearer key-one"))).toBe(true);
     expect(lp.apiKeyValid(req("Bearer key-two"))).toBe(true);
     expect(lp.apiKeyValid(req("Bearer key-three"))).toBe(false);
@@ -76,7 +76,7 @@ describe("partner API keys and redirects", () => {
     expect(lp.apiKeyValid(req("Bearer key-one"), [])).toBe(false);
   });
 
-  it("only redirect to paths on this site", () => {
+  it("only redirect to paths on this site", async () => {
     expect(lp.safeNext("/plan")).toBe("/plan");
     expect(lp.safeNext("/?class=10&subject=Science")).toBe("/?class=10&subject=Science");
     expect(lp.safeNext("//evil.example")).toBe("/");
@@ -85,14 +85,14 @@ describe("partner API keys and redirects", () => {
     expect(lp.safeNext(null)).toBe("/");
   });
 
-  it("default embed origins to LearningPanda", () => {
+  it("default embed origins to LearningPanda", async () => {
     expect(lp.lpConfig().embedOrigins).toEqual(["https://www.learningpanda.ai", "https://learningpanda.ai"]);
   });
 });
 
 describe("embedded sessions", () => {
-  it("are accepted from an Authorization: Session header (iframes cannot use cookies)", () => {
-    const s = lp.sessionForLpUser("lp-user-9", "Ms. Das");
+  it("are accepted from an Authorization: Session header (iframes cannot use cookies)", async () => {
+    const s = await lp.sessionForLpUser("lp-user-9", "Ms. Das");
     const value = encodeSession(s);
     const fromHeader = sessionFromRequest(new Request("http://localhost/api/plan", { headers: { authorization: `Session ${value}` } }));
     expect(fromHeader?.id).toBe(s.id);
@@ -101,7 +101,7 @@ describe("embedded sessions", () => {
 });
 
 describe("OpenAPI spec", () => {
-  it("describes every partner endpoint with request schemas from the validators", () => {
+  it("describes every partner endpoint with request schemas from the validators", async () => {
     const spec = openApiSpec("https://teacher.example");
     expect(spec.openapi).toBe("3.1.0");
     expect(Object.keys(spec.paths)).toEqual(["/api/v1/health", "/api/v1/syllabus", "/api/v1/kits", "/api/v1/plans"]);

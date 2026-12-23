@@ -1,6 +1,4 @@
-import fs from "node:fs";
-import path from "node:path";
-import { indexDir } from "../search/db";
+import { many } from "../db";
 import type { BookEntry, Medium } from "./types";
 
 export interface CatalogChapter {
@@ -24,18 +22,30 @@ export interface CatalogSubject {
 
 export type Catalog = Record<"10" | "12", CatalogSubject[]>;
 
-let cache: { mtime: number; catalog: Catalog } | null = null;
+let cache: { at: number; catalog: Catalog; books: BookEntry[] } | null = null;
+const TTL_MS = 10 * 60_000;
 
-function booksFile() {
-  return path.join(indexDir(), "..", "processed", "books.json");
+/** A book's title from the catalog once it has been loaded (null before that). */
+export function cachedBookTitle(bookCode: string): string | null {
+  return cache?.books.find((b) => b.book_code === bookCode)?.title ?? null;
 }
 
-/** Classes → subjects → books → chapters, from data/processed/books.json (written by `npm run ingest`). */
-export function loadCatalog(): Catalog {
-  const file = booksFile();
-  const mtime = fs.statSync(file).mtimeMs;
-  if (cache?.mtime === mtime) return cache.catalog;
-  const books = JSON.parse(fs.readFileSync(file, "utf8")) as BookEntry[];
+/** Every book entry as in data/processed/books.json, from the catalog_books table (cached for 10 minutes). */
+export async function loadBooks(): Promise<BookEntry[]> {
+  return (await load()).books;
+}
+
+/** Classes → subjects → books → chapters, from the catalog_books table (loaded by scripts/db/load-content.ts). */
+export async function loadCatalog(): Promise<Catalog> {
+  return (await load()).catalog;
+}
+
+async function load(): Promise<{ catalog: Catalog; books: BookEntry[] }> {
+  if (cache && Date.now() - cache.at < TTL_MS) return cache;
+  const books = (await many<{ entry: BookEntry | string }>("SELECT entry FROM catalog_books ORDER BY sort")).map((r) =>
+    typeof r.entry === "string" ? (JSON.parse(r.entry) as BookEntry) : r.entry,
+  );
+  if (!books.length) throw new Error("The book catalog is empty: run `npm run db:load`.");
   const catalog: Catalog = { "10": [], "12": [] };
   for (const cls of ["10", "12"] as const) {
     const subjects = new Map<string, CatalogBook[]>();
@@ -53,6 +63,6 @@ export function loadCatalog(): Catalog {
       .map(([name, list]) => ({ name, books: list.sort((a, z) => a.medium.localeCompare(z.medium) || a.book_code.localeCompare(z.book_code)) }))
       .sort((a, z) => a.name.localeCompare(z.name));
   }
-  cache = { mtime, catalog };
-  return catalog;
+  cache = { at: Date.now(), catalog, books };
+  return cache;
 }

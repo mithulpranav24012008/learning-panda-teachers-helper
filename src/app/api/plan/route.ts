@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
   try {
     const res = await runPlanner(parsed.data);
-    const historyId = res.kind === "plan" ? savePlan(session.id, res) : null;
+    const historyId = res.kind === "plan" ? await savePlan(session.id, res) : null;
     console.log(`[plan ${requestId}] ${res.kind} in ${Date.now() - t0} ms`);
     return Response.json(historyId ? { ...res, history_id: historyId } : res, { headers: { "X-Request-Id": requestId } });
   } catch (err) {

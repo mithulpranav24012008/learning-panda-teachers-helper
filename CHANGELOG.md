@@ -2,6 +2,14 @@
 
 Each entry notes the evaluation metric it moved, once the eval harness exists (Day 2+).
 
+## 23 Dec 2026 — The whole app runs on Supabase Postgres
+
+- **Database moved from SQLite files to Postgres** (Supabase project `panda-teacher-companion`, Mumbai). Teachers, sessions' one-time tokens, kits, notes (with voice recordings), the 94-book catalog, 18,976 passages with their 384-number search vectors, the spelling vocabulary, 4,614 book questions and their answers are all tables in [`supabase/migrations/`](supabase/migrations). Row Level Security is on for every table and the public API roles have no access; only the app's server connects, with `DATABASE_URL`.
+- Search is now Postgres full-text search (weighted: chapter title, section, text) plus pgvector (HNSW, cosine), fused as before. Hindi and Tamil words are matched whole; English words of 5+ letters also match their longer forms.
+- Without `DATABASE_URL` the app uses PGlite (Postgres in WebAssembly) in `data/pglite`, so it still runs with no account; unit tests use an in-memory PGlite.
+- `npm run db:load [-- --app-data]` copies the content (and optionally the old SQLite app data) into the database; `npm run questions:import` writes the answers there.
+- Ready for Vercel: prompts are bundled with the server functions, the search model downloads into `/tmp`, search falls back to keywords if the model cannot load, functions run in Mumbai, and `AUTH_SECRET` is required when deployed. GitHub Actions checks types, lint and unit tests on every push.
+
 ## 23 Dec 2026 — Early answers re-checked against the chapter text (all 29 chunks)
 
 - The 29 chunks written before the "read the chapter text first" rule were re-checked with `data/answers/RECHECK.md`: every answer compared with the chapter text, the printed answers or the worked example's solution, numbers recomputed, invented or unsupported details removed. Backups of the originals are kept outside the repo.

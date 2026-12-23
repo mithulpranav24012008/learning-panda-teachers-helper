@@ -36,14 +36,14 @@ export async function POST(request: Request) {
     device = newDeviceId();
     store.set(DEVICE_COOKIE, device, deviceCookieOptions);
   }
-  const session = createTeacherSession(parsed.data.name ?? "", device);
+  const session = await createTeacherSession(parsed.data.name ?? "", device);
   store.set(SESSION_COOKIE, encodeSession(session), cookieOptions);
   // The language picked on the sign-in page: a returning teacher's profile takes it at once; a new teacher
   // sees it already chosen on the first-sign-in question.
   const language = parsed.data.language;
   if (language) {
-    const profile = getProfile(session.id);
-    if (profile) saveProfile(session.id, { ...profile, language });
+    const profile = await getProfile(session.id);
+    if (profile) await saveProfile(session.id, { ...profile, language });
     else store.set(LANG_COOKIE, language, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 86_400 });
   }
   return Response.json({ ok: true, name: session.name });

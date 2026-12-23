@@ -35,8 +35,8 @@ export function guardPartner(request: Request): Response | null {
 }
 
 /** The internal teacher id for a LearningPanda teacher (created on first use). */
-export function teacherIdFor(ref: z.infer<typeof TeacherRef> | undefined): string | null {
-  return ref ? sessionForLpUser(ref.id, ref.name).id : null;
+export async function teacherIdFor(ref: z.infer<typeof TeacherRef> | undefined): Promise<string | null> {
+  return ref ? (await sessionForLpUser(ref.id, ref.name)).id : null;
 }
 
 export async function readJson(request: Request): Promise<unknown> {

@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   if (blocked) return blocked;
   const cls = new URL(request.url).searchParams.get("class");
   try {
-    const catalog = loadCatalog();
+    const catalog = await loadCatalog();
     return Response.json({ api_version: API_VERSION, data: cls === "10" || cls === "12" ? { [cls]: catalog[cls] } : catalog });
   } catch {
     return apiError(503, "not_ready", "The syllabus index has not been built.");

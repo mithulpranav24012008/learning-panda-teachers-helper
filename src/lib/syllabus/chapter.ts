@@ -1,4 +1,4 @@
-import { searchDb } from "../search/db";
+import { many } from "../db";
 import { loadCatalog, type CatalogBook } from "./catalog";
 import { chapterPdfUrl, publisherOf } from "./pdf";
 
@@ -27,19 +27,18 @@ export interface ChapterView {
 }
 
 /** A chapter's text in reading order, from the search index. Returns null for an unknown book or chapter. */
-export function loadChapter(bookCode: string, chapter: number): ChapterView | null {
-  const catalog = loadCatalog();
+export async function loadChapter(bookCode: string, chapter: number): Promise<ChapterView | null> {
+  const catalog = await loadCatalog();
   for (const cls of ["10", "12"] as const) {
     for (const s of catalog[cls]) {
       const book = s.books.find((b) => b.book_code === bookCode);
       if (!book) continue;
       const idx = book.chapters.findIndex((c) => c.chapter === chapter);
       if (idx < 0) return null;
-      const rows = searchDb()
-        .prepare(
-          "SELECT page_start, page_end, text, overlap_chars, quality FROM chunks WHERE book_code = ? AND chapter = ? ORDER BY id",
-        )
-        .all(bookCode, chapter) as { page_start: number | null; page_end: number | null; text: string; overlap_chars: number; quality: string }[];
+      const rows = await many<{ page_start: number | null; page_end: number | null; text: string; overlap_chars: number; quality: string }>(
+        "SELECT page_start, page_end, text, overlap_chars, quality FROM chunks WHERE book_code = $1 AND chapter = $2 ORDER BY id",
+        [bookCode, chapter],
+      );
       const pairBook = book.pair_book_code ? s.books.find((b) => b.book_code === book.pair_book_code) : undefined;
       const pairChapter = pairBook?.chapters.find((c) => c.chapter === chapter);
       return {

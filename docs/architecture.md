@@ -14,10 +14,10 @@ flowchart LR
     AGENT[Agent pipeline]
     SEARCH[Hybrid search]
   end
-  subgraph "Local data (data/, git-ignored)"
-    FTS[(SQLite FTS5 index<br/>18,976 chunks + vocabulary)]
-    VEC[(Vectors<br/>multilingual-e5-small, 384 dims)]
-    APP[(app.db<br/>teachers, saved kits)]
+  subgraph "Postgres (Supabase, or local PGlite without DATABASE_URL)"
+    FTS[(chunks + full-text index<br/>18,976 passages + vocabulary)]
+    VEC[(pgvector HNSW<br/>multilingual-e5-small, 384 dims)]
+    APP[(teachers, kits, notes,<br/>question bank)]
   end
   GEMINI[[Google Gemini API<br/>3.1 Flash-Lite, 3.5 Flash-Lite fallback]]
   UI <--> API --> AGENT --> SEARCH
@@ -35,7 +35,7 @@ flowchart TD
   R -->|unsafe| X1[Refusal + safe alternative]
   R -->|prompt injection| X2[Refusal: always grounded, always sourced]
   R -->|off-syllabus / other class| X3[Refusal]
-  R -->|ok| S[Hybrid search<br/>FTS5 BM25 + vectors, reciprocal-rank fusion<br/>+ spelling correction and textbook synonyms]
+  R -->|ok| S[Hybrid search<br/>Postgres full-text + pgvector, reciprocal-rank fusion<br/>+ spelling correction and textbook synonyms]
   S -->|no hits| X4[Not in the books]
   S --> A{Short question<br/>spanning chapters?}
   A -->|yes| C[Clarifying question with chapter options]
@@ -51,7 +51,7 @@ flowchart TD
 | Part | Where | Notes |
 |---|---|---|
 | Ingestion | `scripts/ingest/` | Loads the processed NCERT data repo, re-chunks to ~420 tokens with 50-token overlap, links English ↔ Hindi editions, cleans chapter titles (`data-overrides/`), builds FTS5 + vocabulary, embeds locally |
-| Search | `src/lib/search/` | `keyword.ts` (FTS5, Devanagari-aware tokenizer), `vector.ts` (in-memory cosine), `hybrid.ts` (fusion), `hints.ts` (class/subject/chapter from the question), `spell.ts` (spelling correction, synonyms) |
+| Search | `src/lib/search/` | `keyword.ts` (Postgres full-text search, `ts_rank` weighted by chapter title and section), `vector.ts` (pgvector cosine), `hybrid.ts` (fusion), `hints.ts` (class/subject/chapter from the question), `spell.ts` (spelling correction, synonyms) |
 | Agent | `src/agent/` | `understand.ts`, `router.ts` (rules), `retrieve.ts`, `generate.ts` (Gemini, structured output, fallback model, timeouts), `verify.ts` (grounding check), `schema.ts` (zod kit schema), `index.ts` (pipeline) |
 | Prompts | `prompts/` | System prompts and English/Hindi style examples, written by the team |
 | API | `src/app/api/` | Validated with zod, sign-in required, rate-limited, no question text in logs |

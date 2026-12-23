@@ -189,7 +189,7 @@ export async function runPlanner(req: PlanRequest): Promise<PlanResponse | Refus
       merged.push(h);
     }
   }
-  const sources = addPairLanguage(merged.slice(0, 16), editionFor(lang));
+  const sources = await addPairLanguage(merged.slice(0, 16), editionFor(lang));
 
   // 3. Research findings for a whole lesson on these topics.
   const findings = await findingsFor(req.topics.join("; "), "lesson_plan", 6);

@@ -18,7 +18,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
   const { id } = await ctx.params;
   const parsed = Patch.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json(400, "bad_request", parsed.error.issues[0]?.message ?? "That change could not be saved.");
-  const note = validId(id) ? updateNote(s.id, id, parsed.data) : null;
+  const note = validId(id) ? await updateNote(s.id, id, parsed.data) : null;
   return note ? Response.json({ note }) : json(404, "not_found", "This note is not in your notes.");
 }
 
@@ -30,5 +30,5 @@ export async function DELETE(request: Request, ctx: { params: Promise<{ id: stri
   const s = sessionFromRequest(request);
   if (!s) return json(401, "unauthorized", "Please sign in.");
   const { id } = await ctx.params;
-  return validId(id) && deleteNote(s.id, id) ? Response.json({ ok: true }) : json(404, "not_found", "This note is not in your notes.");
+  return validId(id) && await deleteNote(s.id, id) ? Response.json({ ok: true }) : json(404, "not_found", "This note is not in your notes.");
 }
